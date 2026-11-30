@@ -18,6 +18,8 @@
   h2 { font-size: 1.15rem; margin: 32px 0 6px; padding-top: 14px; border-top: 1px solid var(--line); }
   .num { display: inline-block; min-width: 1.6em; color: var(--muted); }
   a { color: var(--link); }
+  .homebtn { display: inline-block; margin: 0 0 10px; padding: 5px 13px; border: 2px solid var(--link); border-radius: 8px; color: var(--link); font-size: 15px; font-weight: 700; text-decoration: none; }
+  .homebtn:hover { background: var(--box); }
   ol, ul { padding-left: 22px; margin: 6px 0; }
   li { margin: 4px 0; }
   .eg { color: var(--muted); }
@@ -36,8 +38,9 @@
 <main>
   <header>
     <div>
+      <a class="homebtn" href="../index.html" data-hu="← Vissza a főoldalra">← Back to home</a>
       <h1 data-hu="Vizsgaremek, 1. lépés: a csapat repója">Vizsgaremek step 1: your team's repo</h1>
-      <p class="sub" data-hu="Határidő: kedd, december 1., az óra vége. <a href=&quot;concept.html&quot;>Koncepció</a> · <a href=&quot;../index.html&quot;>Vissza a főoldalra</a>">Due: Tuesday 1 December, end of the lesson. <a href="concept.html">Concept</a> · <a href="../index.html">Back to home</a></p>
+      <p class="sub" data-hu="Határidő: kedd, december 1., az óra vége. <a href=&quot;concept.html&quot;>Koncepció</a>">Due: Tuesday 1 December, end of the lesson. <a href="concept.html">Concept</a></p>
     </div>
     <button class="btn" id="btn-lang" lang="hu" title="Magyarra vált">Magyarul</button>
   </header>

@@ -18,6 +18,8 @@
   h2 { font-size: 1.25rem; margin: 40px 0 8px; padding-top: 16px; border-top: 1px solid var(--line); }
   h3 { font-size: 1.05rem; margin: 28px 0 6px; }
   a { color: var(--link); }
+  .homebtn { display: inline-block; margin: 0 0 10px; padding: 5px 13px; border: 2px solid var(--link); border-radius: 8px; color: var(--link); font-size: 15px; font-weight: 700; text-decoration: none; }
+  .homebtn:hover { background: var(--box); }
   code { font: 15px ui-monospace, Consolas, monospace; background: var(--box); padding: 1px 5px; border-radius: 4px; }
   pre { background: var(--box); border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px; overflow-x: auto; margin: 8px 0; }
   pre code { background: none; padding: 0; }
@@ -42,8 +44,9 @@
 <main>
   <header>
     <div>
+      <a class="homebtn" href="../index.html" data-hu="← Vissza a főoldalra">← Back to home</a>
       <h1 data-hu="Git házi: push otthon, pull az iskolában">Git homework: push at home, pull at school</h1>
-      <p class="sub" data-hu="Az első push folytatása. <a href=&quot;../index.html&quot;>Vissza a főoldalra</a>">The follow-up to the first push. <a href="../index.html">Back to home</a></p>
+      <p class="sub" data-hu="Az első push folytatása.">The follow-up to the first push.</p>
     </div>
     <button class="btn" id="btn-lang" lang="hu" title="Magyarra vált">Magyarul</button>
   </header>

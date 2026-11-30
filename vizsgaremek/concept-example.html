@@ -18,6 +18,8 @@
   h2 { font-size: 1.15rem; margin: 32px 0 6px; padding-top: 14px; border-top: 1px solid var(--line); }
   .num { display: inline-block; min-width: 1.6em; color: var(--muted); }
   a { color: var(--link); }
+  .homebtn { display: inline-block; margin: 0 0 10px; padding: 5px 13px; border: 2px solid var(--link); border-radius: 8px; color: var(--link); font-size: 15px; font-weight: 700; text-decoration: none; }
+  .homebtn:hover { background: var(--box); }
   code { font: 14px ui-monospace, Consolas, monospace; background: var(--box); padding: 1px 4px; border-radius: 4px; }
   ol, ul { padding-left: 22px; margin: 6px 0; }
   li { margin: 4px 0; }
@@ -46,8 +48,9 @@
 <main>
   <header>
     <div>
+      <a class="homebtn" href="../index.html" data-hu="← Vissza a főoldalra">← Back to home</a>
       <h1 data-hu="Vizsgaremek koncepció: minta">Vizsgaremek concept: example</h1>
-      <p class="sub" data-hu="<a href=&quot;concept.html&quot;>Mit kell írni</a> · <a href=&quot;../index.html&quot;>Vissza a főoldalra</a>"><a href="concept.html">What to write</a> · <a href="../index.html">Back to home</a></p>
+      <p class="sub" data-hu="<a href=&quot;concept.html&quot;>Mit kell írni</a>"><a href="concept.html">What to write</a></p>
     </div>
     <button class="btn" id="btn-lang" lang="hu" title="Magyarra vált">Magyarul</button>
   </header>

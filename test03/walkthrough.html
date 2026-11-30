@@ -27,6 +27,8 @@
     color: var(--ink);
     font: 16px/1.5 system-ui, "Segoe UI", Arial, sans-serif;
   }
+  header.top a.home { color: #fff; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.7); border-radius: 6px; padding: 5px 14px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  header.top a.home:hover { background: rgba(255,255,255,.3); }
   header.top {
     background: var(--accent);
     color: #fff;
@@ -209,6 +211,7 @@
 </head>
 <body>
 <header class="top">
+  <a class="home" href="../index.html">← Back to home</a>
   <h1>Test 03 · Széchenyi Büfé · javítás</h1>
   <div class="progress" id="progress"></div>
 </header>
