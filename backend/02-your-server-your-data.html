@@ -598,7 +598,7 @@ var PRIMER = [
     say: "Write it live with the class's suggestion for a list. Restart, open localhost:3000/games. Then change the address in app.get but not in the browser: Cannot GET. Same word in both places." },
   { title: "The page comes from the server too", art: "page",
     body: "Your server also hands out the files in <span class=\"mono\">public</span>: open <span class=\"mono\">localhost:3000/</span> and you get <span class=\"mono\">index.html</span>. Its script asks <span class=\"mono\">fetch(\"/games\")</span>: the same server, a different address.<br><br>Double-clicking <span class=\"mono\">index.html</span> opens it as a file (<span class=\"mono\">file:///</span>). A file can't ask a server anything.",
-    say: "Show both: localhost:3000/ works, the double-clicked file says Couldn't load the list: Failed to fetch. The line under the heading on the page says where it came from." },
+    say: "Show both: localhost:3000/ works; the double-clicked file says it was opened as a file and to open http://localhost:3000/. Ask why before you explain: the list lives in the running server, and a page from the disk has no server behind it." },
   { title: "Let the server restart itself", art: "watch",
     body: "You've restarted by hand enough. Programmers got bored of it too: <span class=\"mono\">node --watch server.js</span> restarts the server every time you save.<br><br>And the link the server prints: hold <kbd>Ctrl</kbd> and click it, the browser opens it. No typing addresses.",
     say: "If the lab Node is older than 18.11, --watch gives bad option. Then they restart by hand as in lesson 8; the task accepts that answer too." },
@@ -654,7 +654,7 @@ function why(t){
   if (/SyntaxError/.test(t) && /server\.js:\d+/.test(t)) return "<code>SyntaxError</code> in server.js: a typo. The first line of the error names the line: Ctrl+click it in the VS Code terminal and it opens there.";
   if (/Unexpected token '<'.*not valid JSON/.test(t)) return "<code>Unexpected token '&lt;'</code>: fetch got an HTML page back, not your list. The address in <code>fetch(\"…\")</code> is empty or wrong. Ask that same address in the browser first.";
   if (/Cannot convert undefined or null to object/.test(t)) return "The list came back empty, so there's no first item to make columns from. Put your things in the list.";
-  if (/Failed to fetch/.test(t) && /file:\/\//.test(t)) return "The page was opened as a file (<code>file:///</code>). A file can't ask a server. Open <code>http://localhost:3000/</code> instead.";
+  if (/Failed to fetch|opened as a file/.test(t) && /file:\/\//.test(t)) return "The page was opened as a file (<code>file:///</code>). A file can't ask a server. Open <code>http://localhost:3000/</code> instead.";
   if (/can.t be reached|ERR_CONNECTION_REFUSED|refused to connect|Unable to connect/i.test(t)) return "No server answered. Look at the terminal: do you see <code>$</code>? Then it isn't running.";
   if (/Cannot GET (\S+)/.test(t)) { var a = /Cannot GET (\S+)/.exec(t)[1]; return "<code>Cannot GET " + esc(a) + "</code>: your server has no <code>" + esc(a) + "</code>. Is it exactly the address in your <code>app.get(\"…\")</code>? Saved? (With <code>--watch</code> it restarts itself; without it, Ctrl+C, ↑, Enter.)"; }
   return "";
@@ -715,16 +715,16 @@ var LESSONS = [
     after: function(){ return "Two lists, two routes, one page that shows whichever you point it at. That's the whole idea of an API."; } },
 
   { title: "A teammate's page", kind: "choose", noTerm: true, explorer: false, detective: true,
-    do: "Your teammate: \"My server runs, <code>localhost:3000/games</code> shows my list. But my page says <b>Couldn't load the list: Failed to fetch</b>.\" The line under the heading says: <code>This page came from: file:///H:/13F/lesson09-starter/public/index.html</code>. What should they do?",
-    sub: "Read the line that says where the page came from.",
+    do: "Your teammate double-clicked <code>index.html</code>. The page says <code>This page came from: file:///H:/13F/lesson09-starter/public/index.html</code> and <b>Couldn't load the list: this page was opened as a file (double-clicked), so there is no server behind it to ask for your list.</b> They ask: \"But <code>localhost:3000/games</code> shows my list. Why can't my page get it?\" Which answer is right?",
+    sub: "The page tells them what to do. You explain why.",
     options: [
-      ["Open http://localhost:3000/ instead of double-clicking index.html.", 1],
-      ["Restart the server.", 0, "The server is fine: the route answers in the browser. Which half is broken, then?"],
-      ["Write the whole path in fetch: fetch(\"H:/13F/lesson09-starter/games\").", 0, "H: is a folder, not a server. The list only exists while the server runs. Where must the page come from?"],
-      ["The list is wrong. Check the commas.", 0, "Then /games wouldn't answer in the browser. It does."]
+      ["The list only exists inside the running server. A page from the disk makes fetch(\"/games\") look for /games on H:, not on the server. From localhost:3000/, /games asks that same server.", 1],
+      ["The server answers one tab at a time, and the tab with localhost:3000/games is still open. Close it and the page will get the list.", 0, "The server is fine: it answers every tab, and the route works in the browser. Which half is broken, then?"],
+      ["fetch(\"/games\") is a short name that only works on a server. From a file it needs the whole path: fetch(\"H:/13F/lesson09-starter/games\").", 0, "H: is a folder, not a server. The list only exists while the server runs. Where must the page come from?"],
+      ["The browser doesn't run JavaScript in a page opened from H:, so the fetch never happened. Pages from the disk are blocked.", 0, "It did run: the red message comes from script.js, so fetch ran. Where did /games point?"]
     ],
     build: NONE, solve: function(){ return { answer: "0" }; },
-    hints: ["The route answers in the browser, so the server is fine. Look at the page.", "<code>file:///</code> means it was opened from the disk, by double-click."],
+    hints: ["The route answers in the browser, so the server is fine. Look at the page.", "<code>file:///</code> means it came from the disk. Where does <code>/games</code> point from there?"],
     check: function(st){ var a = st.answer; if (a === "" || a === undefined) return "Pick one."; var o = this.options[Number(a)]; return o[1] ? "" : o[2]; },
     after: function(){ return "A double-clicked file has no server behind it, so <code>fetch(\"/games\")</code> has nobody to ask. Open the page from the server: <code>localhost:3000/</code>. The route answered in the browser, which told you the server half was fine."; } },
 
