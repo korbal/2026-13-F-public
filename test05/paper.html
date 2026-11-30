@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Test 05 – Kifogások</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  .homebtn{display:inline-block;padding:5px 13px;border:2px solid #1a5fb4;border-radius:8px;color:#1a5fb4;font-weight:700;text-decoration:none}
+@media print{.homebtn{display:none}}
+</style>
+</head>
+<body>
+<p><a class="homebtn" href="../index.html">← Back to home</a></p>
+<h1 id="test-05-kifogások-data-from-a-server-into-a-table">Test 05 –
+Kifogások: data from a server into a table</h1>
+<p>You load excuses from the class API and put them on the page in a
+table.</p>
+<h2 id="conditions">Conditions</h2>
+<ul>
+<li>Only W3Schools is allowed. No AI, no other websites, no phone.</li>
+<li>Time: 30 minutes.</li>
+<li>Graded.</li>
+</ul>
+<h2 id="read-this-first">Read this first</h2>
+<ul>
+<li>You get a finished page: <code>index.html</code>,
+<code>style.css</code>, and <code>script.js</code>. Open
+<code>index.html</code> in the browser, and keep the Console open (F12)
+the whole time.</li>
+<li>You only write in <code>script.js</code>, inside the two empty
+functions: <code>load()</code> (Features A, C and D) and
+<code>drawTable(list)</code> (Feature B). Both are already called at the
+bottom of the file. Do not change the address, the <code>sample</code>
+data or the two calls.</li>
+<li><code>sample</code> is a small list of 3 excuses that looks exactly
+like the data on the server. Read it to see what one excuse looks
+like.</li>
+<li>Every feature is scored on its own. If you get stuck on one, move to
+the next. Feature B does not need Feature A.</li>
+<li>Check every feature in the browser or the Console before you move
+on. Save (Ctrl+S) and reload the page (F5).</li>
+<li>A red error in the Console can stop your code. Fix or comment out
+the broken part before you save. Partial work scores; commented-out code
+does not.</li>
+<li>Save before the time is up. Files saved after the end of the test
+score 0.</li>
+</ul>
+<h2 id="scoring-30-points">Scoring (30 points)</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A · Get the data</td>
+<td>7</td>
+</tr>
+<tr>
+<td>B · Table from the sample</td>
+<td>11</td>
+</tr>
+<tr>
+<td>C · Server data into the table</td>
+<td>5</td>
+</tr>
+<tr>
+<td>D · Summary</td>
+<td>7</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>30</strong></td>
+</tr>
+<tr>
+<td>BONUS · Most believable first</td>
+<td>+4, not required</td>
+</tr>
+</tbody>
+</table>
+<p>The bonus can only add points. It can never lower your grade, so do
+the four features first.</p>
+<h2 id="setup">Setup</h2>
+<ol type="1">
+<li>Create the folder <code>test05_vezeteknev_keresztnev</code> in your
+<code>Webdev</code> folder (lowercase, no accents, <code>_</code> for
+spaces).</li>
+<li>Copy <code>index.html</code>, <code>style.css</code> and
+<code>script.js</code> from
+<code>K:\Diákoknak\13F1\Frontend-Backend\2026\Test05</code> into
+it.</li>
+<li>In VS Code: <em>File → Open Folder</em>, and open your test folder.
+Open <code>index.html</code> in the browser.</li>
+</ol>
+<hr />
+<h2 id="feature-a-get-the-data-7-pts">FEATURE A — Get the data (7
+pts)</h2>
+<p>Inside <code>load()</code>: fetch the excuses from
+<code>address</code>, turn the answer into a list, and print the list in
+the Console.</p>
+<p><strong>Done when:</strong> the Console shows a list with 16 items,
+and you can open one and see its fields.</p>
+<h2 id="feature-b-table-from-the-sample-11-pts">FEATURE B — Table from
+the sample (11 pts)</h2>
+<p>Inside <code>drawTable(list)</code>: use a loop to add one row to
+<code>&lt;tbody id="excuse-rows"&gt;</code> for every item in
+<code>list</code>.</p>
+<ul>
+<li><p>The row is a <code>&lt;tr&gt;</code>. Inside it, three
+<code>&lt;td&gt;</code> cells in the order of the header: the excuse,
+its category, its believability.</p></li>
+<li><p>Use <code>list</code>, not <code>sample</code>, inside the
+function. The function must work with any list it is given.</p></li>
+<li><p><em>Hint:</em> <code>list[0]</code> is one excuse.
+<code>list.excuse</code> does not exist.</p></li>
+<li><p><em>Hint:</em> create the cells, put them in the row, then put
+the row in the <code>&lt;tbody&gt;</code>. An element you create but
+never add does not show.</p></li>
+</ul>
+<p><strong>Done when:</strong> the table shows 3 rows, and the first one
+is <em>A billentyűzetemről leesett az Enter. / technika / 5</em>.</p>
+<h2 id="feature-c-server-data-into-the-table-5-pts">FEATURE C — Server
+data into the table (5 pts)</h2>
+<p>Inside <code>load()</code>, after Feature A: put the excuses from the
+server into the table too, using your <code>drawTable</code> function.
+Do not write a second loop.</p>
+<p><strong>Done when:</strong> the table shows 19 rows: the 3 sample
+rows first, then the 16 from the server.</p>
+<h2 id="feature-d-summary-7-pts">FEATURE D — Summary (7 pts)</h2>
+<p>Inside <code>load()</code>: count the excuses from the server that
+the teacher has <strong>not</strong> heard yet, and show the result in
+<code>&lt;p id="summary"&gt;</code> under the table:</p>
+<p><code>Ebből 9 kifogást a tanár még nem hallott.</code></p>
+<p>Find in the data which field says whether the teacher has heard an
+excuse. The number must come from the data: typing 9 does not count.</p>
+<p><strong>Done when:</strong> the sentence above shows under the
+table.</p>
+<h2 id="bonus-most-believable-first-4-pts-not-required">BONUS — Most
+believable first (+4 pts, not required)</h2>
+<p>Show the 16 server rows sorted by believability, the highest first.
+The 3 sample rows stay as they are, at the top.</p>
+<p>Do not sort by hand and do not change the data on the server: your
+code sorts the list it got.</p>
+<p><strong>Done when:</strong> the 4th row has believability 9, and
+going down the table from there, the believability never goes up.</p>
+<hr />
+<h2 id="submission">Submission</h2>
+<p>Your folder <code>test05_vezeteknev_keresztnev</code> contains
+<code>index.html</code>, <code>style.css</code> and
+<code>script.js</code>. Check that all three are saved.</p>
+</body>
+</html>

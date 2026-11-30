@@ -1,0 +1,1130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test 05 walkthrough</title>
+<style>
+  :root {
+    --bg: #f5f3ee;
+    --panel: #ffffff;
+    --ink: #1f2328;
+    --muted: #5d636b;
+    --line: #d9d5cc;
+    --accent: #2b2d42;
+    --ok: #1a7f37;
+    --ok-bg: #e6f4ea;
+    --bad: #b42318;
+    --bad-bg: #fdecea;
+    --hint-bg: #fff7e0;
+    --code-bg: #1e1f29;
+    --code-ink: #e8e8ec;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.5 system-ui, "Segoe UI", Arial, sans-serif;
+  }
+  header.top a.home { color: #fff; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.7); border-radius: 6px; padding: 5px 14px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  header.top a.home:hover { background: rgba(255,255,255,.3); }
+  header.top {
+    background: var(--accent);
+    color: #fff;
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+  }
+  header.top h1 { font-size: 20px; margin: 0; font-weight: 600; }
+  header.top .progress { margin-left: auto; font-size: 15px; opacity: .9; }
+  nav.steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel);
+  }
+  nav.steps button {
+    border: 2px solid var(--line);
+    background: var(--panel);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  nav.steps button.current { border-color: var(--accent); font-weight: 600; }
+  nav.steps button.done { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  nav.steps button.done.revealed { background: #fff4d6; border-color: #b7791f; color: #8a5a00; }
+  nav.steps button.extra { border-style: dashed; }
+  .solution { background: #fff4d6; border: 1px solid #e3c27a; border-radius: 8px; padding: 12px 16px; margin: 0 0 12px; }
+  .solution h4 { margin: 0 0 6px; font-size: 16px; }
+  .solution p { margin: 0 0 8px; }
+  .solution pre { margin: 0 0 10px; background: #fff; border: 1px solid #e3c27a; border-radius: 6px; padding: 8px 0; font: 14px/1.5 Consolas, "Cascadia Mono", "Courier New", monospace; overflow-x: auto; }
+  .solution pre div { white-space: pre; padding: 0 12px; }
+  .solution pre div.new { background: #d3f0dc; box-shadow: inset 4px 0 #1a7f37; }
+  .solution button, .stuck { font: inherit; border-radius: 6px; padding: 7px 14px; cursor: pointer; border: 1px solid #b7791f; background: #fff; color: #8a5a00; }
+  .stuck { margin: 0 0 12px; }
+  main {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 20px 24px 40px;
+  }
+  .intro { color: var(--muted); margin: 0 0 16px; }
+  .task-head h2 { margin: 0 0 4px; font-size: 24px; }
+  .task-head .tag { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .goal {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 12px 0 16px;
+  }
+  .goal p { margin: 0 0 6px; }
+  .goal p:last-child { margin-bottom: 0; }
+  .goal ul { margin: 0 0 6px; padding-left: 22px; }
+  .goal h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 14px 0 6px; }
+  .goal h3:first-child { margin-top: 0; }
+  .goal .paper { border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; }
+  .goal .now { color: var(--bad); font-weight: 600; }
+  .goal .count { float: right; font-size: 13px; color: var(--muted); background: var(--bg); border-radius: 999px; padding: 2px 10px; margin-left: 12px; }
+  .goal .learn { background: #eef3fb; border-radius: 6px; padding: 10px 14px; }
+  .goal .learn pre { margin: 6px 0; background: rgba(255,255,255,.7); border-radius: 4px; padding: 6px 10px; font: 14px/1.5 Consolas, "Cascadia Mono", "Courier New", monospace; overflow-x: auto; }
+  table.exp { border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+  table.exp th, table.exp td { border: 1px solid var(--line); padding: 4px 10px; text-align: left; }
+  table.exp th { background: var(--bg); font-weight: 600; }
+  table.exp code { white-space: pre; }
+  pre.snippet {
+    margin: 0 0 12px;
+    background: #f0eee8;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font: 14px/1.5 Consolas, "Cascadia Mono", "Courier New", monospace;
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid > div { min-width: 0; }
+  .block { margin-top: 16px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .label { font-size: 13px; color: var(--muted); margin: 0 0 6px; font-weight: 600; }
+  textarea.code {
+    width: 100%;
+    min-height: 300px;
+    resize: vertical;
+    background: var(--code-bg);
+    color: var(--code-ink);
+    border: 0;
+    border-radius: 8px;
+    padding: 14px;
+    font: 15px/1.55 Consolas, "Cascadia Mono", "Courier New", monospace;
+    tab-size: 2;
+  }
+  .buttons { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+  .buttons button {
+    font: inherit;
+    border-radius: 6px;
+    padding: 8px 16px;
+    cursor: pointer;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--ink);
+  }
+  .buttons button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .buttons .kbd { align-self: center; font-size: 13px; color: var(--muted); }
+  .result { border-radius: 8px; padding: 12px 16px; margin: 6px 0 12px; }
+  .result.ok { background: var(--ok-bg); color: var(--ok); }
+  .result.bad { background: var(--bad-bg); color: var(--bad); }
+  .result ul { margin: 6px 0 0; padding-left: 20px; }
+  .result code, .goal code, .hint code, table.exp code, .measure code { background: rgba(0,0,0,.06); padding: 1px 4px; border-radius: 3px; }
+  .hint { background: var(--hint-bg); border-radius: 8px; padding: 12px 16px; margin: 0 0 12px; }
+  .preview-host {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+  }
+  .preview-host .frame { transform-origin: 0 0; }
+  .measure { background: var(--panel); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 8px 8px; padding: 8px 14px; font-size: 14px; margin: -6px 0 0; }
+  .measure .bad { color: var(--bad); font-weight: 600; }
+  .measure .good { color: var(--ok); font-weight: 600; }
+  .console {
+    background: var(--code-bg);
+    color: var(--code-ink);
+    border-radius: 8px;
+    min-height: 300px;
+    padding: 14px;
+    font: 15px/1.55 Consolas, "Cascadia Mono", "Courier New", monospace;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .console .err { color: #ff8a80; }
+  .console .dim { color: #8b8fa3; }
+  .next { margin-top: 4px; }
+  .finished {
+    background: var(--ok-bg);
+    color: var(--ok);
+    border-radius: 8px;
+    padding: 16px;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+  .goal .bridge { background: #f3f0fa; border-radius: 6px; padding: 10px 14px 10px 8px; }
+  .goal .bridge ol { margin: 0; padding-left: 26px; }
+  .goal .bridge li { margin: 0 0 6px; }
+  .goal .bridge li:last-child { margin-bottom: 0; }
+  .goal .bridge code { background: rgba(0,0,0,.06); padding: 1px 4px; border-radius: 3px; }
+  .listing {
+    margin: 0 0 12px;
+    background: #f0eee8;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 0;
+    font: 13px/1.45 Consolas, "Cascadia Mono", "Courier New", monospace;
+    overflow-x: auto;
+  }
+  .listing .ln { white-space: pre; padding: 0 12px 0 0; display: flex; }
+  .listing .gut { flex: 0 0 46px; display: flex; gap: 3px; justify-content: flex-end; align-items: center; padding-right: 10px; }
+  .listing .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .matches { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+  .matches ul { list-style: none; margin: 0; padding: 0; }
+  .matches li { padding: 6px 4px; border-bottom: 1px solid var(--line); cursor: default; }
+  .matches li:last-child { border-bottom: 0; }
+  .matches li:hover { background: var(--bg); }
+  .matches .chip { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+  .matches .file { color: var(--muted); font-size: 13px; }
+  .matches .zero { color: var(--bad); font-weight: 600; }
+  .matches .okk { color: var(--ok); font-weight: 600; }
+  .matches .tags { font: 13px/1.5 Consolas, "Cascadia Mono", "Courier New", monospace; color: var(--muted); margin: 2px 0 0 18px; white-space: pre-wrap; }
+  .matches .note2 { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+  .matches code { background: rgba(0,0,0,.06); padding: 1px 4px; border-radius: 3px; }
+  footer.bottom { text-align: center; color: var(--muted); font-size: 13px; padding: 0 0 24px; }
+  footer.bottom button { font: inherit; background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; }
+  .frame-host { background: #fff; border: 1px solid var(--line); border-radius: 8px 8px 0 0; overflow: hidden; }
+  .frame-host iframe { display: block; width: 100%; height: 460px; border: 0; }
+  .console.small { min-height: 90px; border-radius: 0 0 8px 8px; font-size: 14px; padding: 10px 14px; }
+  .console .alert { color: #ffd479; }
+  .files { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin: 0 0 16px; }
+  .files a { margin-right: 14px; white-space: nowrap; }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="../index.html">← Back to home</a>
+  <h1>Test 05 · Kifogások · walkthrough</h1>
+  <div class="progress" id="progress"></div>
+</header>
+<nav class="steps" id="steps"></nav>
+<main>
+  <p class="intro">Every task holds broken code, and every one of these mistakes really happened in the Test 05 tests. Read what the paper asked, what happens now, and step by step what the code does now. On the right the page is live, with its Console under it (red = error). Fix the code in the dark box and press <b>Check</b>. The check loads a fresh page, and where a typed-in answer could pass, it runs your code again with other data. Green: move on. Red: you get a hint. The starred task is extra.<br>The server's answer comes from this page (the same 16 excuses as <code>excuses.json</code>), so it works without the internet too.</p>
+  <div class="files"><b>The full solution:</b> <a href="solution/index.html">the finished page (try it)</a><a href="solution/script.js">script.js</a><a href="solution/style.css">style.css</a><a href="test05-megoldas.zip">all three files (zip)</a><br><b>For practice</b> (unzip, and write the whole test again without the solution): <a href="paper.html">the paper</a><a href="test05-kiindulo.zip">the starting files (zip)</a></div>
+  <div id="finished"></div>
+  <section id="task"></section>
+</main>
+<footer class="bottom"><button id="resetAll">Reset all tasks</button></footer>
+
+<script>
+"use strict";
+
+// ---------- The Test 05 page (given files) ----------
+
+const ADDRESS = "https://korbal.github.io/2026-13-F-public/api/excuses.json";
+
+const SAMPLE = [
+  { id: 101, excuse: "A billentyűzetemről leesett az Enter.", category: "technika", believability: 5, teacherHeardIt: false },
+  { id: 102, excuse: "A macskám átírta a kódot.", category: "család", believability: 2, teacherHeardIt: true },
+  { id: 103, excuse: "A villamos a 13F1 helyett a 13F2-be vitt.", category: "közlekedés", believability: 3, teacherHeardIt: false }
+];
+
+// The 16 excuses of the class API (excuses.json, 2026-11-30).
+const SERVER = [
+  { id: 1, excuse: "A laptopom frissített. Még most is frissít.", category: "technika", believability: 7, teacherHeardIt: true },
+  { id: 2, excuse: "Megcsináltam, csak nem mentettem el.", category: "technika", believability: 4, teacherHeardIt: true },
+  { id: 3, excuse: "Nálam működött.", category: "technika", believability: 6, teacherHeardIt: true },
+  { id: 4, excuse: "A git push lefutott, csak nem tudom, hova.", category: "technika", believability: 6, teacherHeardIt: false },
+  { id: 5, excuse: "Elmentettem, csak a Letöltések mappába, a többi 4000 fájl közé.", category: "technika", believability: 8, teacherHeardIt: false },
+  { id: 6, excuse: "Papírra írtam meg, de a papír nem futtatható.", category: "technika", believability: 3, teacherHeardIt: false },
+  { id: 7, excuse: "A kutyám megette. Nincs kutyám, ez engem is aggaszt.", category: "család", believability: 1, teacherHeardIt: true },
+  { id: 8, excuse: "A tesómnak kellett a gép, mert holnap neki is határideje van. Neki sincs kész.", category: "család", believability: 6, teacherHeardIt: false },
+  { id: 9, excuse: "Anya szerint aludnom kellett. Anyának mindig igaza van.", category: "család", believability: 7, teacherHeardIt: true },
+  { id: 10, excuse: "Nem jött a busz, és vele együtt a motivációm sem.", category: "közlekedés", believability: 5, teacherHeardIt: true },
+  { id: 11, excuse: "A vonat késett, így a tanulásra szánt idő is késik.", category: "közlekedés", believability: 4, teacherHeardIt: false },
+  { id: 12, excuse: "Edzésem volt. Minden nap. Egész nap.", category: "sport", believability: 3, teacherHeardIt: true },
+  { id: 13, excuse: "Azt hittem, a határidő csak egy javaslat.", category: "egzisztenciális", believability: 2, teacherHeardIt: false },
+  { id: 14, excuse: "Megnyitottam a VS Code-ot, és ezzel elfogyott az aznapi energiám.", category: "egzisztenciális", believability: 9, teacherHeardIt: false },
+  { id: 15, excuse: "Elfelejtettem, hogy emlékeznem kellene rá.", category: "egzisztenciális", believability: 6, teacherHeardIt: false },
+  { id: 16, excuse: "Elkezdtem, de a console.log azt írta, hogy undefined, és ezt személyesnek vettem.", category: "egzisztenciális", believability: 8, teacherHeardIt: false }
+];
+
+// Other data: a fix that only works with the given numbers or texts fails here.
+const OTHER_SAMPLE = [
+  { id: 201, excuse: "Elfogyott a tinta a billentyűzetből.", category: "technika", believability: 4, teacherHeardIt: false },
+  { id: 202, excuse: "A szomszéd wifije lassú volt.", category: "technika", believability: 6, teacherHeardIt: true }
+];
+const OTHER_SERVER = [
+  { id: 31, excuse: "A felhő elvitte a fájljaimat.", category: "technika", believability: 3, teacherHeardIt: true },
+  { id: 32, excuse: "A nagymamám születésnapja volt, kétszer.", category: "család", believability: 8, teacherHeardIt: false },
+  { id: 33, excuse: "Eltévedtem a mappák között.", category: "technika", believability: 1, teacherHeardIt: true },
+  { id: 34, excuse: "A kódom önálló életre kelt.", category: "egzisztenciális", believability: 10, teacherHeardIt: false },
+  { id: 35, excuse: "A busz sofőrje is kifogást keresett.", category: "közlekedés", believability: 5, teacherHeardIt: true }
+];
+const OTHER = { sample: OTHER_SAMPLE, server: OTHER_SERVER };
+
+const PAGE_CSS = `* { box-sizing: border-box; }
+body { font-family: Arial, sans-serif; margin: 0; background: #f4f4f8; color: #222; }
+header { background: #3b2a8f; color: white; padding: 16px 24px; }
+main { max-width: 960px; margin: 0 auto; padding: 16px; }
+section { background: white; border-radius: 8px; padding: 16px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid #ddd; }
+th { background: #3b2a8f; color: white; }
+#summary { font-weight: bold; margin-top: 16px; }
+footer { text-align: center; padding: 16px; }`;
+
+const PAGE_BODY = `<header>
+    <h1>Kifogások gyűjteménye</h1>
+  </header>
+  <main>
+    <section>
+      <h2>Miért nincs kész a házi?</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Kifogás</th>
+            <th>Kategória</th>
+            <th>Hihetőség</th>
+          </tr>
+        </thead>
+        <tbody id="excuse-rows"></tbody>
+      </table>
+      <p id="summary"></p>
+    </section>
+  </main>
+  <footer>
+    <p>13F1 · Frontend-Backend</p>
+  </footer>`;
+
+// What the student sees above the editor: the start of the given script.js.
+const GIVEN_TOP = `// Test 05 – Kifogások
+// Do not change the address or the sample data.
+
+const address = "${ADDRESS}";
+
+const sample = [
+  { id: 101, excuse: "A billentyűzetemről leesett az Enter.", category: "technika", believability: 5, teacherHeardIt: false },
+  { id: 102, excuse: "A macskám átírta a kódot.", category: "család", believability: 2, teacherHeardIt: true },
+  { id: 103, excuse: "A villamos a 13F1 helyett a 13F2-be vitt.", category: "közlekedés", believability: 3, teacherHeardIt: false }
+];`;
+
+// ---------- Running a page in an iframe ----------
+
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+let frameSeq = 0;
+// The page with the given data and the student's code. fetch() is replaced by a stand-in that answers with opts.server after 30 ms.
+// Console lines and red errors are collected in window.__out and sent to this page; writes to #summary are counted.
+function buildDoc(js, opts, id) {
+  const safe = s => String(s).replace(/<\/script/gi, "<\\/script");
+  const server = JSON.stringify(opts.server || SERVER);
+  const sample = JSON.stringify(opts.sample || SAMPLE, null, 2);
+  const pre = `(function () {
+  var out = window.__out = [];
+  function show(x) {
+    if (Array.isArray(x)) { var s = JSON.stringify(x); return "Array(" + x.length + ") " + (s.length > 70 ? s.slice(0, 70) + "…" : s); }
+    if (x && typeof x === "object") { try { var t = JSON.stringify(x); return t.length > 90 ? t.slice(0, 90) + "…" : t; } catch (e) { return String(x); } }
+    return String(x);
+  }
+  function push(k, m, extra) {
+    var rec = { k: k, m: String(m) };
+    if (extra) for (var key in extra) rec[key] = extra[key];
+    out.push(rec);
+    try { parent.postMessage({ w5: ${id}, k: k, m: String(m) }, "*"); } catch (e) {}
+  }
+  window.addEventListener("error", function (e) { push("err", "Uncaught " + e.message.replace(/^Uncaught /, "")); });
+  window.addEventListener("unhandledrejection", function (e) {
+    var r = e.reason;
+    push("err", "Uncaught (in promise) " + (r && r.message ? r.name + ": " + r.message : String(r)));
+  });
+  console.log = function () {
+    var args = [].slice.call(arguments);
+    push("log", args.map(show).join(" "), { arrLen: Array.isArray(args[0]) ? args[0].length : -1 });
+  };
+  var SERVER = ${server};
+  window.fetch = function (url) {
+    return new Promise(function (resolve) {
+      setTimeout(function () {
+        if (String(url).indexOf("excuses.json") < 0) {
+          resolve({ ok: false, status: 404, json: function () { return Promise.reject(new SyntaxError("Unexpected token '<', \\"<!DOCTYPE \\"... is not valid JSON")); } });
+          return;
+        }
+        resolve({ ok: true, status: 200, json: function () { return Promise.resolve(JSON.parse(JSON.stringify(SERVER))); } });
+      }, 30);
+    });
+  };
+  window.__sumWrites = 0;
+})();`;
+  const spy = `(function () {
+  var el = document.getElementById("summary");
+  if (!el) return;
+  [["textContent", Node.prototype], ["innerText", HTMLElement.prototype], ["innerHTML", Element.prototype]].forEach(function (pp) {
+    var d = Object.getOwnPropertyDescriptor(pp[1], pp[0]);
+    Object.defineProperty(el, pp[0], { configurable: true, get: function () { return d.get.call(this); }, set: function (v) { window.__sumWrites++; d.set.call(this, v); } });
+  });
+})();`;
+  return `<!doctype html><html lang="hu"><head><meta charset="utf-8"><style>${PAGE_CSS}</style><script>${pre}<\/script></head><body>
+${PAGE_BODY}
+<script>${spy}
+const address = "${ADDRESS}";
+const sample = ${safe(sample)};<\/script>
+<script>${safe(js)}\n<\/script>
+</body></html>`;
+}
+
+// Load a page into an iframe; resolves once its scripts ran and the stand-in server has answered.
+function makeFrame(host, js, opts) {
+  return new Promise(resolve => {
+    const id = ++frameSeq;
+    const fr = document.createElement("iframe");
+    fr.title = "The page";
+    host.appendChild(fr);
+    fr.addEventListener("load", async () => {
+      await sleep(300);
+      const win = fr.contentWindow, doc = fr.contentDocument;
+      const f = {
+        id, fr, win, doc,
+        out: () => win.__out || [],
+        errors: () => (win.__out || []).filter(x => x.k === "err").map(x => x.m),
+        logs: () => (win.__out || []).filter(x => x.k === "log"),
+        rows: () => [...doc.querySelectorAll("#excuse-rows tr")].map(tr => [...tr.children].map(td => td.textContent.trim())),
+        summary: () => { const e = doc.getElementById("summary"); return e ? e.textContent.trim() : null; },
+        sumWrites: () => win.__sumWrites || 0,
+      };
+      resolve(f);
+    }, { once: true });
+    fr.srcdoc = buildDoc(js, opts || {}, id);
+  });
+}
+
+let checkHost;
+async function checkFrame(js, opts) {
+  if (!checkHost) {
+    checkHost = document.createElement("div");
+    checkHost.style.cssText = "position:absolute;left:-10000px;top:0;width:1200px;height:900px;overflow:hidden";
+    document.body.appendChild(checkHost);
+  }
+  return makeFrame(checkHost, js, opts);
+}
+function dropFrame(f) { if (f && f.fr) f.fr.remove(); }
+
+const errLine = f => f.errors().length ? [`There is a red error in the Console: <code>${esc(f.errors()[0])}</code>`] : [];
+const cells = x => [x.excuse, x.category, String(x.believability)];
+const SENT = n => `Ebből ${n} kifogást a tanár még nem hallott.`;
+const unheard = list => list.filter(x => x.teacherHeardIt === false).length;
+const byScore = list => list.slice().sort((a, b) => b.believability - a.believability);
+
+// The rows the table should show: the sample first, then the server's.
+function rowProblems(f, want, what) {
+  const got = f.rows();
+  const p = [];
+  if (got.length !== want.length) {
+    p.push(`The table has ${got.length} rows${what ? " " + what : ""}; it should have ${want.length}${want.length === 19 ? " (3 sample rows, then the 16 from the server)" : ""}.`);
+    const empty = got.filter(r => r.join("") === "").length;
+    if (empty) p.push(`${empty} of them are empty: check that every row is closed with <code>&lt;/tr&gt;</code>.`);
+    return p;
+  }
+  for (let i = 0; i < want.length; i++) {
+    const w = cells(want[i]);
+    if (got[i].join(" | ") !== w.join(" | ")) {
+      p.push(`Row ${i + 1} is <code>${esc(got[i].join(" | ") || "(empty)")}</code>; it should be <code>${esc(w.join(" | "))}</code>.`);
+      break;
+    }
+  }
+  return p;
+}
+async function otherData(code, test) {
+  const g = await checkFrame(code, OTHER);
+  const bad = test(g);
+  dropFrame(g);
+  return bad;
+}
+
+// ---------- Tasks ----------
+// Each task: id, title, tag, count, paper, now, bridge, learn, start, check(f, code) -> problems (async), hint, solution, why.
+
+const B_FN = `function drawTable(list) {
+  const tbody = document.getElementById("excuse-rows");
+
+  for (let i = 0; i < list.length; i++) {
+    const row = document.createElement("tr");
+
+    const excuseCell = document.createElement("td");
+    excuseCell.textContent = list[i].excuse;
+    row.appendChild(excuseCell);
+
+    const categoryCell = document.createElement("td");
+    categoryCell.textContent = list[i].category;
+    row.appendChild(categoryCell);
+
+    const scoreCell = document.createElement("td");
+    scoreCell.textContent = list[i].believability;
+    row.appendChild(scoreCell);
+
+    tbody.appendChild(row);
+  }
+}`;
+
+const A_LINES = `  const response = await fetch(address);
+  const excuses = await response.json();
+  console.log(excuses);`;
+
+const ABC_OK = `async function load() {
+${A_LINES}
+
+  drawTable(excuses);
+}
+
+${B_FN}
+
+load();
+drawTable(sample);`;
+
+const D_OK = `  const summary = document.getElementById("summary");
+  let count = 0;
+  for (let i = 0; i < excuses.length; i++) {
+    if (excuses[i].teacherHeardIt === false) {
+      count++;
+    }
+  }
+  summary.textContent = "Ebből " + count + " kifogást a tanár még nem hallott.";`;
+
+const withD = d => `async function load() {
+${A_LINES}
+
+  drawTable(excuses);
+
+${d}
+}
+
+${B_FN}
+
+load();
+drawTable(sample);`;
+
+// Shared checks for the D tasks: the sentence with 9, with the other data the sentence with 2, the table untouched.
+async function summaryProblems(f, code, extra) {
+  const p = errLine(f);
+  const s = f.summary();
+  if (s !== SENT(9)) p.push(`The summary says <code>${esc(s || "(empty)")}</code>; it should say <code>${SENT(9)}</code>.`);
+  if (extra) p.push(...extra(f));
+  if (!p.length) {
+    const bad = await otherData(code, g => g.summary() !== SENT(unheard(OTHER_SERVER)));
+    if (bad) p.push(`With other data (5 excuses, 2 of them not heard yet) the summary should say <code>${SENT(2)}</code>, but it doesn't: the number must come from counting the data, not be typed in.`);
+  }
+  if (!p.length) p.push(...rowProblems(f, SAMPLE.concat(SERVER)));
+  return p;
+}
+
+const TASKS = [
+  {
+    id: "log",
+    title: "1. Show the list in the Console",
+    tag: "A · Get the data",
+    count: "5 tests (2 never logged, 1 logged <code>typeof</code>, 2 logged item by item)",
+    paper: `Inside <code>load()</code>: fetch the excuses from <code>address</code>, turn the answer into a list, and print the list in the Console.<br><b>Done when:</b> the Console shows a list with 16 items, and you can open one and see its fields.`,
+    now: `The table fills up, so the data arrived. But the Console only says <code>object</code>: no list, no 16, no fields.`,
+    bridge: `<ol>
+<li><code>await fetch(address)</code> sends the request and waits for the answer. <code>response</code> is the wrapped answer, not the list yet.</li>
+<li><code>await response.json()</code> unwraps it: <code>excuses</code> is now the list (an array) of 16 objects.</li>
+<li><code>typeof excuses</code> asks: <i>what kind of value is this?</i> The answer is one word, <code>"object"</code> (in JavaScript an array is a kind of object). It says nothing about what is <b>in</b> the list.</li>
+<li><code>console.log(excuses)</code> prints the list itself. In the real Console you see <code>(16) [{…}, {…}, …]</code> and can open it with the small arrow to see each excuse's fields.</li>
+<li>Two tests logged the items one by one in a loop. That shows 16 separate lines, but not the list and its length in one place, which is what the paper asked for.</li>
+</ol>`,
+    learn: `<p><code>console.log(x)</code> shows the value of <code>x</code>. <code>typeof x</code> only shows its type.</p><pre>const scores = [3, 5, 8];
+console.log(typeof scores);  // object
+console.log(scores);         // (3) [3, 5, 8]</pre><p>Logging is how you <b>see</b> data you didn't type: after every fetch, log the result before you use it.</p>`,
+    start: `async function load() {
+  const response = await fetch(address);
+  const excuses = await response.json();
+  console.log(typeof excuses);
+
+  drawTable(excuses);
+}
+
+${B_FN}
+
+load();
+drawTable(sample);`,
+    hint: `In the <code>console.log</code> line, log <code>excuses</code> itself, not <code>typeof excuses</code>.`,
+    solution: ABC_OK,
+    why: `<code>console.log(typeof excuses)</code> became <code>console.log(excuses)</code>: the list itself, with its 16 items.`,
+    async check(f, code) {
+      const p = errLine(f);
+      if (!f.logs().some(l => l.arrLen === 16)) p.push("The Console doesn't show a list of 16: log the whole <code>excuses</code> list, once.");
+      if (!p.length) {
+        const bad = await otherData(code, g => !g.logs().some(l => l.arrLen === 5));
+        if (bad) p.push("With other data (a list of 5) the Console should show a list of 5: log the list you got from the server.");
+      }
+      if (!p.length) p.push(...rowProblems(f, SAMPLE.concat(SERVER)));
+      return p;
+    },
+  },
+  {
+    id: "import",
+    title: "2. Fix the first red error, then the next",
+    tag: "Every feature · the red error",
+    count: "1 test, but it lost the whole page: the code below it was mostly right",
+    paper: `A red error in the Console can stop your code. Fix or comment out the broken part before you save. Partial work scores; commented-out code does not.`,
+    now: `Nothing at all: no rows, and one red line in the Console: <code>require is not defined</code>.`,
+    bridge: `<ol>
+<li>The browser runs <code>script.js</code> from the top. Line 1 calls <code>require(...)</code>. <code>require</code> exists in Node.js (the server side, as in the Express lessons), <b>not in the browser</b>: that is the red <code>ReferenceError</code>.</li>
+<li>A red error stops the whole file. The two calls at the bottom, <code>load();</code> and <code>drawTable(sample);</code>, never run, so nothing else happens, even though most of the code is right.</li>
+<li>Nobody typed that line on purpose. When you type <code>createElement</code> and accept VS Code's suggestion that mentions <b>react</b> or <b>Add import</b>, VS Code writes an import line at the top of the file for you. Watch the top of the file after accepting a suggestion, or press Esc and type the name yourself.</li>
+<li>Delete line 1. The page reloads with a <b>new</b> red error: <code>document.getElemenrById is not a function</code>. A typo: the method is <code>getElementById</code>. Fix it.</li>
+<li>Next red error: <code>list.json is not a function</code>. <code>.json()</code> belongs to the server's answer (<code>response.json()</code>), and it already happened in <code>load()</code>. <code>list</code> is a ready list: delete that line too. One red error at a time, always the first one.</li>
+</ol>`,
+    learn: `<p>Two red errors you will meet all the time:</p><ul><li><code>X is not defined</code>: there is no variable or function with that name here (a typo, a name that only exists elsewhere, or something that only exists in Node.js).</li><li><code>X is not a function</code>: the thing before the brackets is not a function (a typo in a method name, or a method of another kind of value).</li></ul><p>The routine: <b>save, reload, read the first red line, fix it, again.</b> The error after it may only appear once the first one is gone.</p>`,
+    start: `const { createElement } = require("react");
+
+async function load() {
+${A_LINES}
+
+  drawTable(excuses);
+}
+
+function drawTable(list) {
+  const tbody = document.getElemenrById("excuse-rows");
+  list.json();
+
+  for (let i = 0; i < list.length; i++) {
+    const row = document.createElement("tr");
+
+    const excuseCell = document.createElement("td");
+    excuseCell.textContent = list[i].excuse;
+    row.appendChild(excuseCell);
+
+    const categoryCell = document.createElement("td");
+    categoryCell.textContent = list[i].category;
+    row.appendChild(categoryCell);
+
+    const scoreCell = document.createElement("td");
+    scoreCell.textContent = list[i].believability;
+    row.appendChild(scoreCell);
+
+    tbody.appendChild(row);
+  }
+}
+
+load();
+drawTable(sample);`,
+    hint: `Delete the <code>require</code> line. Then the next red error: the spelling of <code>getElementById</code>. Then the next: delete <code>list.json();</code>.`,
+    solution: ABC_OK,
+    why: `Three lines changed: the <code>require("react")</code> line is gone, <code>getElemenrById</code> is <code>getElementById</code>, and <code>list.json();</code> is gone.`,
+    async check(f, code) {
+      const p = errLine(f).concat(rowProblems(f, SAMPLE.concat(SERVER)));
+      if (!p.length) {
+        const bad = await otherData(code, g => rowProblems(g, OTHER_SAMPLE.concat(OTHER_SERVER)).length > 0);
+        if (bad) p.push("With other data the table is wrong: read every cell from <code>list[i]</code>.");
+      }
+      return p;
+    },
+  },
+  {
+    id: "param",
+    title: "3. Inside the function, use list",
+    tag: "B · Table from the sample",
+    count: "2 tests (the sample rows never showed)",
+    paper: `Inside <code>drawTable(list)</code>: use a loop to add one row to <code>&lt;tbody id="excuse-rows"&gt;</code> for every item in <code>list</code>.<ul><li>Use <code>list</code>, not <code>sample</code>, inside the function. The function must work with any list it is given.</li></ul>And from the top of the paper: <i>Both are already called at the bottom of the file. Do not change the address, the <code>sample</code> data or the two calls.</i><br><b>Done when:</b> the table shows 3 rows, and the first one is <i>A billentyűzetemről leesett az Enter. / technika / 5</i>.`,
+    now: `The 16 server rows show up, but the 3 sample rows (<i>A billentyűzetemről leesett az Enter.</i> …) are missing.`,
+    bridge: `<ol>
+<li>At the bottom only <code>load();</code> is called. The given <code>drawTable(sample);</code> call is gone, so nothing asks for the sample.</li>
+<li><code>drawTable</code> is written <b>inside</b> <code>load()</code>, so only <code>load()</code> can see it. From the bottom of the file, <code>drawTable(sample)</code> would be a red <code>drawTable is not defined</code>.</li>
+<li>Inside <code>drawTable</code> the loop and the cells use <code>excuses</code>, not <code>list</code>. So even when it is called with the sample, it draws the server data again: the parameter <code>list</code> is never used.<table class="exp"><tr><th>The call</th><th><code>list</code> is</th><th>Rows wanted</th></tr><tr><td><code>drawTable(sample)</code></td><td>the 3 sample excuses</td><td>3</td></tr><tr><td><code>drawTable(excuses)</code></td><td>the 16 from the server</td><td>16</td></tr></table></li>
+<li>So the function body may only use <code>list</code>: <code>i &lt; list.length</code>, <code>list[i].excuse</code>, and so on. Then one function draws whatever it is handed.</li>
+<li>The fix: move <code>drawTable</code> out of <code>load()</code> (after it), use <code>list</code> everywhere inside it, and put <code>drawTable(sample);</code> back under <code>load();</code>.</li>
+</ol>`,
+    learn: `<p>A <b>parameter</b> is a name for whatever the call hands in. The same function, two calls, two values:</p><pre>function greet(name) {
+  console.log("Szia, " + name + "!");
+}
+greet("Anna");   // Szia, Anna!
+greet("Bence");  // Szia, Bence!</pre><p>And a variable made inside a function (<code>const excuses</code> in <code>load()</code>) only exists inside that function.</p>`,
+    start: `async function load() {
+${A_LINES}
+
+  function drawTable(list) {
+    const tbody = document.getElementById("excuse-rows");
+
+    for (let i = 0; i < excuses.length; i++) {
+      const row = document.createElement("tr");
+
+      const excuseCell = document.createElement("td");
+      excuseCell.textContent = excuses[i].excuse;
+      row.appendChild(excuseCell);
+
+      const categoryCell = document.createElement("td");
+      categoryCell.textContent = excuses[i].category;
+      row.appendChild(categoryCell);
+
+      const scoreCell = document.createElement("td");
+      scoreCell.textContent = excuses[i].believability;
+      row.appendChild(scoreCell);
+
+      tbody.appendChild(row);
+    }
+  }
+
+  drawTable(excuses);
+}
+
+load();`,
+    hint: `Cut the whole <code>function drawTable(list) { ... }</code> out of <code>load()</code> and paste it after <code>load()</code>'s closing <code>}</code>. Inside it, change every <code>excuses</code> to <code>list</code>. At the bottom, add <code>drawTable(sample);</code> under <code>load();</code>.`,
+    solution: ABC_OK,
+    why: `<code>drawTable</code> now stands on its own after <code>load()</code>, uses only <code>list</code>, and the <code>drawTable(sample);</code> call is back at the bottom.`,
+    async check(f, code) {
+      const p = errLine(f).concat(rowProblems(f, SAMPLE.concat(SERVER)));
+      if (!p.length) {
+        const bad = await otherData(code, g => rowProblems(g, OTHER_SAMPLE.concat(OTHER_SERVER)).length > 0);
+        if (bad) p.push("With other data (2 sample rows, 5 from the server) the table is wrong: inside the function, use only <code>list</code>.");
+      }
+      return p;
+    },
+  },
+  {
+    id: "reuse",
+    title: "4. Reuse the function: no second loop",
+    tag: "C · Server data into the table",
+    count: "4 tests (2 copied the loop, 1 fetched again inside <code>drawTable</code>, 1 drew the server data inside it)",
+    paper: `Inside <code>load()</code>, after Feature A: put the excuses from the server into the table too, using your <code>drawTable</code> function. <b>Do not write a second loop.</b><br><b>Done when:</b> the table shows 19 rows: the 3 sample rows first, then the 16 from the server.`,
+    now: `The page looks right: 19 rows. But there are two loops that do the same job, and the paper asked for the function. The test gave 3 of C's 5 points for the call.`,
+    bridge: `<ol>
+<li><code>drawTable(list)</code> already knows how to turn <b>any</b> list into rows. At the bottom it is called with <code>sample</code>.</li>
+<li>In <code>load()</code>, after the fetch, the same job is written a second time: another loop, building rows another way (with <code>innerHTML</code>).</li>
+<li>Two copies means two places to change. If the table gets a fourth column, or a bug is fixed in one loop, the other one stays wrong, and the two halves of the table start to differ.</li>
+<li>That is why the function has a parameter: <code>drawTable(excuses)</code> hands it the server's list, and the same loop draws those 16 rows too.</li>
+<li>The fix: delete the <code>tbody</code> line and the whole loop from <code>load()</code>, and write one line in their place: <code>drawTable(excuses);</code>.</li>
+</ol>`,
+    learn: `<p>Write a job <b>once</b>, as a function, and call it with different data:</p><pre>function showList(items) { /* builds the &lt;li&gt;s */ }
+
+showList(fruits);
+showList(vegetables);   // the same code, another list</pre><p>If you notice you are copying a loop you already wrote, call the function instead.</p>`,
+    start: `async function load() {
+${A_LINES}
+
+  const tbody = document.getElementById("excuse-rows");
+  for (let i = 0; i < excuses.length; i++) {
+    tbody.innerHTML += "<tr><td>" + excuses[i].excuse + "</td><td>" + excuses[i].category + "</td><td>" + excuses[i].believability + "</td></tr>";
+  }
+}
+
+${B_FN}
+
+load();
+drawTable(sample);`,
+    hint: `In <code>load()</code>, replace the <code>tbody</code> line and the whole <code>for</code> loop with one line: <code>drawTable(excuses);</code>.`,
+    solution: ABC_OK,
+    why: `The second loop in <code>load()</code> is gone; one call, <code>drawTable(excuses);</code>, draws the server's 16 rows with the same function.`,
+    async check(f, code) {
+      const p = errLine(f).concat(rowProblems(f, SAMPLE.concat(SERVER)));
+      const loadBody = (code.split(/function\s+drawTable/)[0] || "");
+      if (!/drawTable\s*\(\s*\w+\s*\)/.test(loadBody.replace(/^[\s\S]*?async\s+function\s+load[^{]*\{/, ""))) p.push("<code>load()</code> doesn't call <code>drawTable</code> with the server's list.");
+      const loops = (code.match(/\bfor\s*\(|\.forEach\s*\(|\bwhile\s*\(/g) || []).length;
+      if (loops > 1) p.push(`The code has ${loops} loops: one is enough, the one in <code>drawTable</code>.`);
+      if (/fetch\s*\(/.test(code.split(/function\s+drawTable/)[1] || "")) p.push("<code>drawTable</code> shouldn't fetch: it only draws the list it gets.");
+      return p;
+    },
+  },
+  {
+    id: "loopif",
+    title: "5. The if needs its loop",
+    tag: "D · Summary",
+    count: "3 tests (<code>i is not defined</code>, or an item read without <code>[i]</code>)",
+    paper: `Inside <code>load()</code>: count the excuses from the server that the teacher has <b>not</b> heard yet, and show the result in <code>&lt;p id="summary"&gt;</code> under the table:<br><code>Ebből 9 kifogást a tanár még nem hallott.</code><br>The number must come from the data: typing 9 does not count.`,
+    now: `The table is fine, but the summary stays empty, and the Console says <code>Uncaught (in promise) ReferenceError: i is not defined</code>.`,
+    bridge: `<ol>
+<li><code>i</code> only exists inside a <code>for (let i = 0; ...)</code> loop. Here there is no loop, so <code>excuses[i]</code> asks for an item by a name that doesn't exist: the red error, and <code>load()</code> stops on that line.</li>
+<li>Even with an <code>i</code>, one <code>if</code> looks at <b>one</b> excuse. We need to look at all 16 and count the ones that match.</li>
+<li><code>excuses[i].length</code> isn't a count either: one excuse is an object with five fields, and none of them is <code>length</code>.</li>
+<li>Counting always has three parts: a counter <b>before</b> the loop (<code>let count = 0;</code>), the <code>if</code> <b>inside</b> the loop (<code>count++</code> when <code>teacherHeardIt</code> is <code>false</code>), and the sentence <b>after</b> the loop, once.<table class="exp"><tr><th><code>i</code></th><th><code>excuses[i].teacherHeardIt</code></th><th><code>count</code> after the round</th></tr><tr><td>0</td><td>true</td><td>0</td></tr><tr><td>1</td><td>true</td><td>0</td></tr><tr><td>2</td><td>true</td><td>0</td></tr><tr><td>3</td><td>false</td><td>1</td></tr><tr><td>4</td><td>false</td><td>2</td></tr><tr><td>…</td><td>…</td><td>…</td></tr><tr><td>15</td><td>false</td><td>9</td></tr></table></li>
+</ol>`,
+    learn: `<p>The counting pattern, with other data: how many students passed?</p><pre>let passed = 0;                                  // 1. before the loop
+for (let i = 0; i &lt; results.length; i++) {
+  if (results[i].score &gt;= 40) {                 // 2. inside: one item, [i]
+    passed++;
+  }
+}
+info.textContent = passed + " students passed."; // 3. after the loop</pre>`,
+    start: withD(`  const summary = document.getElementById("summary");
+  if (excuses[i].teacherHeardIt === false) {
+    summary.textContent = "Ebből " + excuses[i].length + " kifogást a tanár még nem hallott.";
+  }`),
+    hint: `Before the <code>if</code>: <code>let count = 0;</code> and a <code>for (let i = 0; i &lt; excuses.length; i++) {</code>. Inside the <code>if</code>: only <code>count++;</code>. After the loop's <code>}</code>: the sentence, with <code>count</code> as the number.`,
+    solution: withD(D_OK),
+    why: `A counter before the loop, the <code>if</code> inside a loop over <code>excuses</code> (so <code>i</code> exists), and the sentence after the loop with <code>count</code> in it.`,
+    async check(f, code) { return summaryProblems(f, code); },
+  },
+  {
+    id: "after",
+    title: "6. Count inside the loop, write after it",
+    tag: "D · Summary",
+    count: "3 tests (1 empty summary, 2 rewrote the sentence on every match)",
+    paper: `Count the excuses from the server that the teacher has <b>not</b> heard yet, and show the result in <code>&lt;p id="summary"&gt;</code>:<br><code>Ebből 9 kifogást a tanár még nem hallott.</code>`,
+    now: `The summary stays empty, and there is no red error.`,
+    bridge: `<ol>
+<li>The loop's condition is <code>i &lt; excuses[i].length</code>. In the first round <code>excuses[0]</code> is one excuse, an object with no <code>length</code>, so it is <code>undefined</code>. <code>0 &lt; undefined</code> is <code>false</code>: the loop runs <b>zero</b> times. The list's length is <code>excuses.length</code> (16).</li>
+<li>Fix that, and the summary says <code>Ebből 1 kifogást…</code>. Why 1? <code>let count = 0;</code> is <b>inside</b> the loop, so every round makes a brand new counter at 0. It can never get past 1. The counter belongs <b>before</b> the loop.</li>
+<li>The sentence is written inside the <code>if</code>, so it is written again on every match: 1, then 2, … then 9. The last one happens to be right, but the paragraph is rewritten 9 times. Write it <b>once</b>, after the loop, when the count is finished.</li>
+</ol>`,
+    learn: `<p>Where a line stands decides how often it runs:</p><table class="exp"><tr><th>Where</th><th>Runs</th><th>Good for</th></tr><tr><td>before the loop</td><td>once</td><td>the counter: <code>let count = 0;</code></td></tr><tr><td>inside the loop</td><td>once per item</td><td>looking at one item: <code>if (list[i]...) count++;</code></td></tr><tr><td>after the loop</td><td>once</td><td>the result: <code>p.textContent = ...</code></td></tr></table>`,
+    start: withD(`  const summary = document.getElementById("summary");
+  for (let i = 0; i < excuses[i].length; i++) {
+    let count = 0;
+    if (excuses[i].teacherHeardIt === false) {
+      count++;
+      summary.textContent = "Ebből " + count + " kifogást a tanár még nem hallott.";
+    }
+  }`),
+    hint: `Three moves: <code>excuses[i].length</code> → <code>excuses.length</code>; <code>let count = 0;</code> up, before the <code>for</code>; the <code>summary.textContent = ...</code> line down, after the loop's closing <code>}</code>.`,
+    solution: withD(D_OK),
+    why: `The loop runs to <code>excuses.length</code>, the counter is made once before it, and the sentence is written once after it.`,
+    async check(f, code) {
+      return summaryProblems(f, code, g => g.sumWrites() > 1 ? [`The summary was written ${g.sumWrites()} times: write it once, after the loop.`] : []);
+    },
+  },
+  {
+    id: "flip",
+    title: "7. true means heard: count the false ones",
+    tag: "D · Summary",
+    count: "1 test (7 instead of 9)",
+    paper: `Count the excuses from the server that the teacher has <b>not</b> heard yet, and show the result in <code>&lt;p id="summary"&gt;</code> under the table:<br><code>Ebből 9 kifogást a tanár még nem hallott.</code><br>Find in the data which field says whether the teacher has heard an excuse.`,
+    now: `The sentence shows, but with <b>7</b>, not 9. And the page now has a paragraph inside the paragraph.`,
+    bridge: `<ol>
+<li>The field is <code>teacherHeardIt</code>: <code>true</code> = the teacher <b>has</b> heard it, <code>false</code> = not yet. The first few from the server:<table class="exp"><tr><th>Excuse</th><th><code>teacherHeardIt</code></th></tr><tr><td>A laptopom frissített…</td><td>true</td></tr><tr><td>Megcsináltam, csak nem mentettem el.</td><td>true</td></tr><tr><td>Nálam működött.</td><td>true</td></tr><tr><td>A git push lefutott…</td><td>false</td></tr></table></li>
+<li><code>if (excuses[i].teacherHeardIt)</code> means <i>if the teacher has heard it</i>. Of the 16, 7 are heard and 9 are not: the code counts the 7.</li>
+<li>We want the <code>false</code> ones: <code>if (excuses[i].teacherHeardIt === false)</code>, or the short form <code>if (!excuses[i].teacherHeardIt)</code> (<code>!</code> = not).</li>
+<li><code>&lt;p id="summary"&gt;</code> is already a paragraph waiting for its text. <code>createElement("p")</code> + <code>appendChild</code> puts a new paragraph inside it, which HTML doesn't allow. Set the text of <code>summary</code> itself.</li>
+</ol>`,
+    learn: `<p>An <code>if</code> on a true/false field:</p><pre>if (task.done)          { ... }   // done
+if (task.done === false) { ... }  // not done
+if (!task.done)          { ... }  // not done, short form</pre><p>Check the meaning in the data (log it first), and check the result against the paper: 7 ≠ 9 is the sign.</p>`,
+    start: withD(`  const summary = document.getElementById("summary");
+  const line = document.createElement("p");
+  let count = 0;
+  for (let i = 0; i < excuses.length; i++) {
+    if (excuses[i].teacherHeardIt) {
+      count++;
+    }
+  }
+  line.textContent = "Ebből " + count + " kifogást a tanár még nem hallott.";
+  summary.appendChild(line);`),
+    hint: `Change the condition to <code>excuses[i].teacherHeardIt === false</code>. Delete the <code>line</code> paragraph: write the sentence with <code>summary.textContent = ...</code>.`,
+    solution: withD(D_OK),
+    why: `The condition counts the <code>false</code> ones, and the sentence goes straight into <code>summary</code>, without a new paragraph.`,
+    async check(f, code) {
+      return summaryProblems(f, code, g => {
+        const el = g.doc.getElementById("summary");
+        return el && el.children.length ? ["There is an element inside <code>&lt;p id=\"summary\"&gt;</code>: set its text, don't add a paragraph into it."] : [];
+      });
+    },
+  },
+  {
+    id: "sort",
+    extra: true,
+    title: "★ Most believable first",
+    tag: "Bonus",
+    count: "2 tests sorted, 1 tried by hand, 17 didn't try",
+    paper: `Show the 16 server rows sorted by believability, the highest first. The 3 sample rows stay as they are, at the top.<br>Do not sort by hand and do not change the data on the server: your code sorts the list it got.<br><b>Done when:</b> the 4th row has believability 9, and going down the table from there, the believability never goes up.`,
+    now: `Nothing changes: the 4th row is still <i>A laptopom frissített…</i> with 7.`,
+    bridge: `<ol>
+<li><code>sort()</code> with nothing in the brackets compares the items <b>as text</b>. An object as text is <code>"[object Object]"</code>, the same for all 16, so they are all "equal" and the order stays.</li>
+<li>Give <code>sort</code> a compare function. It gets two items, <code>a</code> and <code>b</code>, and returns a number: <b>negative</b> → <code>a</code> comes first, <b>positive</b> → <code>b</code> comes first.</li>
+<li><code>b.believability - a.believability</code>: if <code>b</code> is more believable, the result is positive, so <code>b</code> moves up. That gives highest first. (<code>a - b</code> would give lowest first.)</li>
+<li>Sort before <code>drawTable(excuses)</code>, and sort only <code>excuses</code>: the sample is drawn by its own call and stays as it is.</li>
+</ol>`,
+    learn: `<p>Sorting a list of objects by a number field (W3Schools: JavaScript Array Sort, "Sorting Object Arrays"):</p><pre>products.sort(function (a, b) {
+  return a.price - b.price;   // cheapest first
+});</pre>`,
+    start: `async function load() {
+${A_LINES}
+
+  excuses.sort();
+
+  drawTable(excuses);
+}
+
+${B_FN}
+
+load();
+drawTable(sample);`,
+    hint: `Put a function into <code>sort( )</code>: <code>function (a, b) { return b.believability - a.believability; }</code>.`,
+    solution: `async function load() {
+${A_LINES}
+
+  excuses.sort(function (a, b) {
+    return b.believability - a.believability;
+  });
+
+  drawTable(excuses);
+}
+
+${B_FN}
+
+load();
+drawTable(sample);`,
+    why: `<code>sort()</code> got a compare function: <code>b.believability - a.believability</code> puts the higher number first.`,
+    async check(f, code) {
+      const p = errLine(f);
+      const sortedOk = (g, sample, server) => {
+        const got = g.rows();
+        if (got.length !== sample.length + server.length) return false;
+        if (got.slice(0, sample.length).map(r => r.join("|")).join("/") !== sample.map(x => cells(x).join("|")).join("/")) return false;
+        const scores = got.slice(sample.length).map(r => Number(r[2]));
+        const want = byScore(server).map(x => x.believability);
+        return scores.join(",") === want.join(",");
+      };
+      if (!sortedOk(f, SAMPLE, SERVER)) {
+        const got = f.rows();
+        p.push(`The table should be the 3 sample rows as they are, then the 16 server rows from 9 down. Now the 4th row is <code>${esc((got[3] || []).join(" | ") || "(missing)")}</code> and the server scores read <code>${esc(got.slice(3).map(r => r[2]).join(", "))}</code>.`);
+      }
+      if (!p.length) {
+        const bad = await otherData(code, g => !sortedOk(g, OTHER_SAMPLE, OTHER_SERVER));
+        if (bad) p.push("With other data the order is wrong: sort the list you got, by <code>believability</code>, highest first.");
+      }
+      return p;
+    },
+  },
+];
+
+// ---------- State (per browser, optional) ----------
+
+const KEY = "test05-walkthrough-v1";
+let state = { code: {}, done: {}, current: 0, fails: {}, revealed: {} };
+try {
+  const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+  if (saved && typeof saved === "object") state = Object.assign(state, saved);
+} catch (e) { /* storage unavailable: start fresh */ }
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+}
+
+// ---------- UI ----------
+
+const $steps = document.getElementById("steps");
+const $task = document.getElementById("task");
+const $progress = document.getElementById("progress");
+const $finished = document.getElementById("finished");
+
+function renderSteps() {
+  $steps.innerHTML = "";
+  TASKS.forEach((t, i) => {
+    const b = document.createElement("button");
+    b.textContent = (state.done[t.id] ? "✓ " : "") + t.title;
+    if (state.revealed[t.id]) b.classList.add("revealed");
+    if (i === state.current) b.classList.add("current");
+    if (state.done[t.id]) b.classList.add("done");
+    if (t.extra) b.classList.add("extra");
+    b.addEventListener("click", () => { state.current = i; save(); renderAll(); });
+    $steps.appendChild(b);
+  });
+  const required = TASKS.filter(t => !t.extra);
+  const n = required.filter(t => state.done[t.id]).length;
+  const shown = required.filter(t => state.done[t.id] && state.revealed[t.id]).length;
+  const extras = TASKS.filter(t => t.extra && state.done[t.id]).length;
+  $progress.textContent = `Done: ${n} / ${required.length}` + (shown ? ` (${shown} with the solution)` : "") + (extras ? ` + ${extras} extra ★` : "");
+  $finished.innerHTML = n === required.length
+    ? `<div class="finished">All ${required.length} tasks done. If you have time, try the ★ extra task.</div>`
+    : "";
+}
+
+function renderTask() {
+  const t = TASKS[state.current];
+  const code = state.code[t.id] ?? t.start;
+  $task.innerHTML = `
+    <div class="task-head">
+      <div class="tag">${esc(t.tag)}</div>
+      <h2>${esc(t.title)}</h2>
+    </div>
+    <div class="goal">
+      <span class="count">Happened in: ${t.count}</span>
+      <h3>What the paper said</h3>
+      <div class="paper">${t.paper}</div>
+      <h3>What happens now</h3>
+      <p class="now">${t.now}</p>
+      <h3>Step by step: what the code does now</h3>
+      <div class="bridge">${t.bridge}</div>
+      <h3>What to know</h3>
+      <div class="learn">${t.learn}</div>
+    </div>
+    <div class="grid">
+      <div>
+        <p class="label">Start of script.js (given, don't change it)</p>
+        <pre class="snippet">${esc(GIVEN_TOP)}</pre>
+        <p class="label">The rest of script.js: fix this</p>
+        <textarea class="code" id="code" spellcheck="false" wrap="off"></textarea>
+        <div class="buttons">
+          <button class="primary" id="check">Check</button>
+          <button id="reset">Reset</button>
+          <span class="kbd">or Ctrl+Enter</span>
+        </div>
+        <div id="result"></div>
+        <div id="hint"></div>
+        <div id="solution"></div>
+      </div>
+      <div>
+        <p class="label">The page (it scrolls)</p>
+        <div id="out" class="frame-host"></div>
+        <div id="console" class="console small"></div>
+      </div>
+    </div>`;
+  const $code = document.getElementById("code");
+  $code.value = code;
+  const fit = () => { $code.style.height = "auto"; $code.style.height = Math.max(300, $code.scrollHeight + 4) + "px"; };
+  fit();
+  let timer;
+  $code.addEventListener("input", fit);
+  $code.addEventListener("input", () => {
+    state.code[t.id] = $code.value; save();
+    clearTimeout(timer); timer = setTimeout(() => runOutput(t), 400);
+  });
+  $code.addEventListener("keydown", e => {
+    if (e.key === "Tab") {
+      e.preventDefault();
+      const s = $code.selectionStart, en = $code.selectionEnd;
+      $code.value = $code.value.slice(0, s) + "  " + $code.value.slice(en);
+      $code.selectionStart = $code.selectionEnd = s + 2;
+      $code.dispatchEvent(new Event("input"));
+    }
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); doCheck(t); }
+  });
+  document.getElementById("check").addEventListener("click", () => doCheck(t));
+  document.getElementById("reset").addEventListener("click", () => {
+    delete state.code[t.id];
+    save();
+    renderTask();
+  });
+  runOutput(t);
+  if (state.revealed[t.id]) showSolution(t);
+}
+
+// Live page: a fresh iframe for the current code. Its Console lines arrive by postMessage.
+let liveId = 0;
+const consoleLines = [];
+function renderConsole() {
+  const $c = document.getElementById("console");
+  if (!$c) return;
+  $c.innerHTML = '<span class="dim">Console</span>\n' + (consoleLines.length
+    ? consoleLines.map(x => x.k === "err" ? `<span class="err">${esc(x.m)}</span>` : esc(x.m)).join("\n")
+    : '<span class="dim">(empty, no errors)</span>');
+}
+window.addEventListener("message", e => {
+  if (!e.data || e.data.w5 !== liveId) return;
+  consoleLines.push({ k: e.data.k, m: e.data.m });
+  renderConsole();
+});
+async function runOutput(t) {
+  const out = document.getElementById("out");
+  if (!out) return;
+  const code = document.getElementById("code").value;
+  out.innerHTML = "";
+  consoleLines.length = 0;
+  renderConsole();
+  const pending = makeFrame(out, code, {});
+  liveId = frameSeq;
+  await pending;
+}
+
+async function runCheck(t, code) {
+  const f = await checkFrame(code, {});
+  let problems;
+  try { problems = await t.check(f, code); }
+  catch (e) { problems = ["Something went wrong during the check: " + esc(e.message) + "."]; }
+  dropFrame(f);
+  return problems;
+}
+
+async function doCheck(t) {
+  const code = document.getElementById("code").value;
+  const $r = document.getElementById("result");
+  const $h = document.getElementById("hint");
+  $r.innerHTML = `<div class="result">Checking...</div>`;
+  const problems = await runCheck(t, code);
+  if (TASKS[state.current] !== t) return;
+  if (problems.length === 0) {
+    state.done[t.id] = true;
+    save();
+    const nextIdx = TASKS.findIndex((x, i) => i > state.current && !state.done[x.id]);
+    $r.innerHTML = `<div class="result ok"><b>Done, that's right!</b>${nextIdx >= 0 ? ` <button class="next" id="next">Next: ${esc(TASKS[nextIdx].title)} →</button>` : ""}</div>`;
+    $h.innerHTML = "";
+    if (nextIdx >= 0) document.getElementById("next").addEventListener("click", () => {
+      state.current = nextIdx; save(); renderAll();
+    });
+    renderSteps();
+  } else {
+    $r.innerHTML = `<div class="result bad"><b>Not yet.</b><ul>${problems.map(x => `<li>${x}</li>`).join("")}</ul></div>`;
+    state.fails[t.id] = (state.fails[t.id] || 0) + 1;
+    save();
+    $h.innerHTML = `<div class="hint"><b>Hint:</b> ${t.hint}</div>`;
+    if (state.fails[t.id] >= STUCK_AFTER && !state.revealed[t.id]) {
+      $h.innerHTML += `<button class="stuck" id="stuck">I'm stuck, show me the solution</button>`;
+      document.getElementById("stuck").addEventListener("click", () => {
+        if (!confirm("Sure? Read the \"Step by step\" part and the hint once more first. If you open the solution, this task will be marked amber when it's done.")) return;
+        document.getElementById("stuck").remove();
+        state.revealed[t.id] = true;
+        save();
+        showSolution(t);
+        renderSteps();
+      });
+    }
+  }
+}
+
+// After this many failed checks the student may open the solution.
+const STUCK_AFTER = 2;
+
+// The solution, with the lines that differ from the broken start marked.
+function showSolution(t) {
+  const before = t.start.split("\n").map(l => l.trim());
+  const lines = t.solution.split("\n").map(l =>
+    `<div${l.trim() && !before.includes(l.trim()) ? ' class="new"' : ""}>${esc(l) || " "}</div>`).join("");
+  const $s = document.getElementById("solution");
+  $s.innerHTML = `<div class="solution">
+    <h4>Solution</h4>
+    <p>${t.why}</p>
+    <pre>${lines}</pre>
+    <p>The green lines changed. Type them in yourself, or load them and try them on the page.</p>
+    <button id="load">Load it into the editor</button>
+  </div>`;
+  document.getElementById("load").addEventListener("click", () => {
+    const $code = document.getElementById("code");
+    $code.value = t.solution;
+    state.code[t.id] = t.solution; save();
+    runOutput(t);
+    doCheck(t);
+  });
+}
+
+function renderAll() { renderSteps(); renderTask(); }
+
+document.getElementById("resetAll").addEventListener("click", () => {
+  if (!confirm("Reset all the tasks?")) return;
+  state = { code: {}, done: {}, current: 0, fails: {}, revealed: {} };
+  save();
+  renderAll();
+});
+
+// For the automated check of this page: run a task's check on any code.
+window.__w5 = { TASKS, runCheck };
+
+if (!(state.current >= 0 && state.current < TASKS.length)) state.current = 0;
+renderAll();
+</script>
+</body>
+</html>
