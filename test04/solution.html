@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test 04 solution</title>
+<style>
+  :root {
+    --bg: #f5f3ee;
+    --panel: #ffffff;
+    --ink: #1f2328;
+    --muted: #5d636b;
+    --line: #d9d5cc;
+    --accent: #2b2d42;
+    --code-bg: #1e1f29;
+    --code-ink: #e8e8ec;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, "Segoe UI", Arial, sans-serif; }
+  header.top { background: var(--accent); color: #fff; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+  header.top a.home { color: #fff; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.7); border-radius: 6px; padding: 5px 14px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  header.top a.home:hover { background: rgba(255,255,255,.3); }
+  header.top h1 { font-size: 20px; margin: 0; font-weight: 600; }
+  header.top nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 15px; }
+  header.top nav a { color: #fff; opacity: .9; }
+  main { max-width: 1500px; margin: 0 auto; padding: 18px 24px 40px; }
+  .intro { color: var(--muted); margin: 0 0 16px; max-width: 980px; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 8px; }
+  .tabs button { font: inherit; font-size: 15px; border: 2px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px; padding: 5px 16px; cursor: pointer; font-family: Consolas, "Cascadia Mono", "Courier New", monospace; }
+  .tabs button.current { border-color: var(--accent); background: var(--accent); color: #fff; }
+  .tabs .spacer { flex: 1; }
+  .tabs .tool { font-family: inherit; font-size: 14px; border-radius: 6px; }
+  .code { display: flex; background: var(--code-bg); color: var(--code-ink); border-radius: 8px; overflow: auto; font: 15px/1.55 Consolas, "Cascadia Mono", "Courier New", monospace; }
+  .code pre { margin: 0; padding: 14px 0; white-space: pre; tab-size: 2; }
+  .code .gut { color: #6b6f85; text-align: right; padding: 14px 10px 14px 14px; user-select: none; border-right: 1px solid #33354a; }
+  .code .src { padding: 14px 18px; flex: 1; }
+  .c { color: #a6e3a1; }          /* comments: the explanation, so they stay bright */
+  .k { color: #cba6f7; }          /* keywords */
+  .s { color: #f9e2af; }          /* strings */
+  .n { color: #fab387; }          /* numbers */
+  .t { color: #89b4fa; }          /* HTML tags, CSS selectors */
+  .a { color: #f5c2e7; }          /* HTML attributes, CSS properties */
+  .side { position: sticky; top: 12px; }
+  .side .label { font-size: 13px; color: var(--muted); font-weight: 600; margin: 0 0 8px; display: flex; gap: 12px; align-items: center; }
+  .side .label button, .side .label a { font: inherit; font-weight: 400; font-size: 13px; }
+  .side .label button { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 3px 10px; cursor: pointer; }
+  .frame { background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .frame iframe { display: block; width: 100%; height: 640px; border: 0; }
+  .note { font-size: 14px; color: var(--muted); margin: 8px 0 0; }
+  .error { background: #fdecea; color: #b42318; border-radius: 8px; padding: 12px 16px; }
+</style>
+</head>
+<body data-test="Test 04 · Diáknap 2026" data-zip="test04-megoldas.zip?v=2" data-starter="test04-kiindulo.zip" data-paper="paper.html" data-walkthrough="walkthrough.html" data-first="script.js">
+<header class="top">
+  <a class="home" href="../index.html">← Back to home</a>
+  <h1 id="title">Solution</h1>
+  <nav id="links"></nav>
+</header>
+<main>
+  <p class="intro">This is the full solution. Read <b>script.js</b> from top to bottom: every step has a comment (in green, in Hungarian) that says what it does and why. On the right the finished page runs, so you can try it while you read. Then close this page and write the whole test again from the starting files, without looking.</p>
+  <div class="grid">
+    <div>
+      <div class="tabs" id="tabs"></div>
+      <div id="code"></div>
+    </div>
+    <div class="side">
+      <p class="label">The finished page <button id="reload">↻ Reload</button> <a href="solution/index.html" target="_blank">Open in its own tab</a></p>
+      <div class="frame"><iframe id="page" src="solution/index.html" title="The finished page"></iframe></div>
+      <p class="note">Press F12 in the new tab to see its Console too.</p>
+    </div>
+  </div>
+</main>
+
+<script>
+"use strict";
+
+// Shows solution/index.html, style.css and script.js with colours and line numbers, next to the running page.
+// The files are read from the solution/ folder, so this page never goes out of date.
+const cfg = document.body.dataset;
+const FILES = ["script.js", "index.html", "style.css"];
+
+document.title = cfg.test.split(" · ")[0] + " solution";
+document.getElementById("title").textContent = cfg.test + " · solution";
+document.getElementById("links").innerHTML =
+  `<a href="${cfg.walkthrough}">Walkthrough</a><a href="${cfg.paper}">The paper</a>` +
+  `<a href="${cfg.starter}">Starting files (zip)</a><a href="${cfg.zip}">Solution files (zip)</a>`;
+
+function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+// Wrap each regex match in a span; group n of the regex gets classes[n - 1]. Text between matches is escaped as it is.
+function paint(src, re, classes) {
+  let out = "", last = 0, m;
+  re.lastIndex = 0;
+  while ((m = re.exec(src))) {
+    if (m[0] === "") { re.lastIndex++; continue; }
+    out += esc(src.slice(last, m.index));
+    const g = m.slice(1).findIndex(x => x !== undefined);
+    out += g >= 0 && classes[g] ? `<span class="${classes[g]}">${esc(m[0])}</span>` : esc(m[0]);
+    last = m.index + m[0].length;
+  }
+  return out + esc(src.slice(last));
+}
+
+const JS = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|\b(const|let|var|function|async|await|return|if|else|for|of|in|while|new|true|false|null|undefined|this)\b|\b(\d+(?:\.\d+)?)\b/g;
+const CSS = /(\/\*[\s\S]*?\*\/)|([^{}\s][^{}]*?)(?=\s*\{)|([a-z-]+)(?=\s*:)|(#[0-9a-fA-F]{3,8}\b|-?\b\d+(?:\.\d+)?(?:px|%|em|rem|vh|vw|s)?\b)/g;
+
+function paintHTML(src) {
+  // Comments, then whole tags; inside a tag: the name, attribute names, quoted values.
+  return src.split(/(<!--[\s\S]*?-->|<[^>]+>)/).map(part => {
+    if (part.startsWith("<!--")) return `<span class="c">${esc(part)}</span>`;
+    if (!part.startsWith("<")) return esc(part);
+    return part.replace(/^(<\/?!?)([\w-]+)|("[^"]*")|([\w-]+)(?==)|(\/?>)$/g, (m, open, name, str, attr, close) => {
+      if (name) return `<span class="t">${esc(open + name)}</span>`;
+      if (str) return `<span class="s">${esc(str)}</span>`;
+      if (attr) return `<span class="a">${esc(attr)}</span>`;
+      return `<span class="t">${esc(m)}</span>`;
+    }).replace(/<(?!\/?span)/g, "&lt;");
+  }).join("");
+}
+
+function highlight(name, src) {
+  if (name.endsWith(".js")) return paint(src, JS, ["c", "s", "k", "n"]);
+  if (name.endsWith(".css")) return paint(src, CSS, ["c", "t", "a", "n"]);
+  return paintHTML(src);
+}
+
+const cache = {};
+let current = cfg.first || "script.js";
+
+async function show(name) {
+  current = name;
+  renderTabs();
+  const $code = document.getElementById("code");
+  try {
+    if (!(name in cache)) {
+      const r = await fetch("solution/" + name, { cache: "no-cache" });
+      if (!r.ok) throw new Error(r.status);
+      cache[name] = (await r.text()).replace(/\r\n/g, "\n").replace(/\n$/, "");
+    }
+  } catch (e) {
+    $code.innerHTML = `<div class="error">Couldn't load <code>solution/${esc(name)}</code>. Open this page from the website (it can't read files from a folder on your computer), or open the file directly: <a href="solution/${esc(name)}">${esc(name)}</a>.</div>`;
+    return;
+  }
+  if (current !== name) return;
+  const src = cache[name];
+  const n = src.split("\n").length;
+  $code.innerHTML = `<div class="code"><pre class="gut">${Array.from({ length: n }, (_, i) => i + 1).join("\n")}</pre><pre class="src">${highlight(name, src)}</pre></div>`;
+}
+
+function renderTabs() {
+  const $t = document.getElementById("tabs");
+  $t.innerHTML = FILES.map(f => `<button data-f="${f}"${f === current ? ' class="current"' : ""}>${f}</button>`).join("") +
+    `<span class="spacer"></span><button class="tool" id="copy">Copy this file</button>`;
+  $t.querySelectorAll("button[data-f]").forEach(b => b.addEventListener("click", () => show(b.dataset.f)));
+  document.getElementById("copy").addEventListener("click", async e => {
+    if (!(current in cache)) return;
+    try { await navigator.clipboard.writeText(cache[current]); e.target.textContent = "Copied ✓"; }
+    catch (err) { e.target.textContent = "Select the code and copy it"; }
+    setTimeout(() => { e.target.textContent = "Copy this file"; }, 1600);
+  });
+}
+
+document.getElementById("reload").addEventListener("click", () => {
+  const fr = document.getElementById("page");
+  fr.src = "solution/index.html?r=" + Date.now();
+});
+
+show(current);
+</script>
+</body>
+</html>
