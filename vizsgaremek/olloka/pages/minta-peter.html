@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Foglalások</title>
+</head>
+<body>
+  <h1>Foglalások</h1>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Időpont</th>
+        <th>Szolgáltatás (id)</th>
+        <th>Fodrász (id)</th>
+        <th>Állapot</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <script>
+    const address = "../data/foglalas.json";
+
+    async function load() {
+      const response = await fetch(address);
+      const list = await response.json();
+      const tbody = document.getElementById("rows");
+
+      for (let i = 0; i < list.length; i++) {
+        const row = document.createElement("tr");
+
+        const cell1 = document.createElement("td");
+        cell1.textContent = list[i].kezdes;
+        row.appendChild(cell1);
+
+        const cell2 = document.createElement("td");
+        cell2.textContent = list[i].szolgaltatas_id;
+        row.appendChild(cell2);
+
+        const cell3 = document.createElement("td");
+        cell3.textContent = list[i].fodrasz_id;
+        row.appendChild(cell3);
+
+        const cell4 = document.createElement("td");
+        cell4.textContent = list[i].allapot;
+        row.appendChild(cell4);
+
+        tbody.appendChild(row);
+      }
+    }
+
+    load();
+  </script>
+</body>
+</html>

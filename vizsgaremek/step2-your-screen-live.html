@@ -3,21 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vizsgaremek step 2: your screen, your data, live</title>
+<title>Vizsgaremek step 2: your first screen, live</title>
 <style>
-  :root { --bg: #fafaf8; --fg: #1d1d1b; --muted: #6b6b66; --line: #e2e2dc; --link: #1a5fb4; --box: #f0f0ec; --warn: #fff4d6; --warn-line: #e0c36a; --code: #ecece6; --now: #e6f0fb; --now-line: #9dbfe6; --later: #eef6ea; --later-line: #a9cf98; }
+  :root { --bg: #fafaf8; --fg: #1d1d1b; --muted: #6b6b66; --line: #e2e2dc; --link: #1a5fb4; --box: #f0f0ec; --warn: #fff4d6; --warn-line: #e0c36a; --code: #ecece6; --now: #e6f0fb; --now-line: #9dbfe6; --later: #eef6ea; --later-line: #a9cf98; --hl: #ffe9a8; --hl2: #cfe4ff; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #18181a; --fg: #ececea; --muted: #9a9a95; --line: #2e2e31; --link: #78aeed; --box: #232326; --warn: #2e2a1c; --warn-line: #7a6a35; --code: #2a2a2e; --now: #1c2836; --now-line: #3d5f86; --later: #1e2a1c; --later-line: #4c6e40; }
+    :root { --bg: #18181a; --fg: #ececea; --muted: #9a9a95; --line: #2e2e31; --link: #78aeed; --box: #232326; --warn: #2e2a1c; --warn-line: #7a6a35; --code: #2a2a2e; --now: #1c2836; --now-line: #3d5f86; --later: #1e2a1c; --later-line: #4c6e40; --hl: #4a3e12; --hl2: #1d3552; }
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.55 system-ui, sans-serif; }
-  main { max-width: 720px; margin: 0 auto; padding: 32px 16px 64px; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
   header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; }
   h1 { font-size: 1.6rem; margin: 0 0 4px; }
   .sub { color: var(--muted); margin: 0 0 24px; }
-  h2 { font-size: 1.15rem; margin: 36px 0 6px; padding-top: 14px; border-top: 1px solid var(--line); }
-  h3 { font-size: 1rem; margin: 20px 0 4px; }
-  .num { display: inline-block; min-width: 1.6em; color: var(--muted); }
+  h2 { font-size: 1.25rem; margin: 40px 0 6px; padding-top: 14px; border-top: 2px solid var(--line); }
+  h3 { font-size: 1.05rem; margin: 26px 0 4px; }
+  .num { display: inline-block; min-width: 2em; color: var(--muted); }
   a { color: var(--link); }
   .homebtn { display: inline-block; margin: 0 0 10px; padding: 5px 13px; border: 2px solid var(--link); border-radius: 8px; color: var(--link); font-size: 15px; font-weight: 700; text-decoration: none; }
   .homebtn:hover { background: var(--box); }
@@ -36,17 +36,35 @@
   .copy { margin-top: 2px; }
   .done li { list-style: none; margin-left: -22px; }
   .done li::before { content: "☐ "; }
-  /* the picture: now vs later */
+  /* now vs later */
   .flow { border-radius: 8px; padding: 10px 12px; margin: 10px 0; }
   .flow.now { background: var(--now); border: 1px solid var(--now-line); }
   .flow.later { background: var(--later); border: 1px solid var(--later-line); }
   .flow .when { font-weight: 700; font-size: 14px; margin-bottom: 6px; }
   .chain { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .node { background: var(--bg); border: 1.5px solid var(--fg); border-radius: 6px; padding: 4px 9px; font-size: 14px; }
-  .node.faint { border-style: dashed; color: var(--muted); border-color: var(--muted); }
-  .node b { font-weight: 700; }
   .arr { color: var(--muted); font-size: 14px; white-space: nowrap; }
   .cap { color: var(--muted); font-size: 15px; margin: 4px 0 0; }
+  /* tables in the example */
+  .scroll { overflow-x: auto; margin: 8px 0; }
+  table.t { border-collapse: collapse; font-size: 15px; }
+  table.t caption { text-align: left; font-weight: 700; font-size: 14px; padding-bottom: 4px; }
+  table.t caption code { font-weight: 400; }
+  table.t th, table.t td { text-align: left; padding: 4px 10px; border: 1px solid var(--line); }
+  table.t th { background: var(--box); font-weight: 600; }
+  .hl { background: var(--hl); }
+  .hl2 { background: var(--hl2); }
+  .map td:first-child { white-space: nowrap; }
+  .things { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .thing { border: 1.5px solid var(--fg); border-radius: 18px; padding: 3px 12px; font-size: 15px; }
+  .thing small { color: var(--muted); }
+  .story { border-left: 4px solid var(--now-line); padding: 4px 12px; margin: 8px 0; }
+  .story u { text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .shot { border: 1.5px solid var(--fg); border-radius: 10px; padding: 8px 14px 12px; margin: 8px 0; background: #fff; color: #000; font-family: "Times New Roman", serif; max-width: 380px; }
+  .shot h1 { font-size: 1.6rem; margin: 6px 0; }
+  .shot table { border-collapse: separate; font-size: 16px; }
+  .shot th { text-align: center; padding: 1px 3px; }
+  .shot td { padding: 1px 3px; }
   @media print { .homebtn, .btn { display: none; } }
 </style>
 </head>
@@ -55,128 +73,185 @@
   <header>
     <div>
       <a class="homebtn" href="../index.html" data-hu="← Vissza a főoldalra">← Back to home</a>
-      <h1 data-hu="Vizsgaremek, 2. lépés: a te képernyőd, a te adataiddal, élesben">Vizsgaremek step 2: your screen, your data, live</h1>
+      <h1 data-hu="Vizsgaremek, 2. lépés: az első képernyőtök, élesben">Vizsgaremek step 2: your first screen, live</h1>
       <p class="sub" data-hu="Határidő: kedd, december 8., az óra eleje. Előtte: <a href=&quot;step1-team-repo.html&quot;>1. lépés</a>">Due: Tuesday 8 December, start of the lesson. Before this: <a href="step1-team-repo.html">Step 1</a></p>
     </div>
     <button class="btn" id="btn-lang" lang="hu" title="Magyarra vált">Magyarul</button>
   </header>
 
   <div class="box">
-    <p data-hu="<b>Ezen a héten:</b> mindenki megépíti az appja <b>egy képernyőjét</b>, a <b>saját adataival</b>, és az kint lesz az interneten: egy link, ami bármelyik telefonon megnyílik.">
-      <b>This week:</b> everyone builds <b>one screen</b> of your app, with <b>your own data</b>, and it goes on the internet: a link that opens on any phone.</p>
-    <p data-hu="Négy rész: <b>a csapatvezető</b> bekapcsolja a weboldalt (1), <b>minden tag</b> megír egy adatfájlt (2) és egy oldalt (3), és terminálból pushol (4).">
-      Four parts: <b>the leader</b> switches the website on (1), <b>every member</b> writes a data file (2) and a page (3), and pushes from the terminal (4).</p>
-    <p data-hu="<b>A szabály ugyanaz:</b> mindenki csak a saját fájljait szerkeszti.">
-      <b>Same rule as before:</b> everyone edits only their own files.</p>
+    <p data-hu="<b>Csapatban dolgozzátok fel, együtt, felülről lefelé.</b> Az A rész olvasás: egy kitalált csapat, az Ollóka, végigcsinálja ezt a lépést. A B rész a ti feladatotok: ugyanazt csináljátok a saját appotokkal.">
+      <b>Work through this page as a team, together, top to bottom.</b> Part A is reading: a made-up team, Ollóka, does this whole step. Part B is your job: you do the same with your own app.</p>
+    <p data-hu="A végén mindenkinek lesz egy oldala az interneten, ami a csapat adataiból mutat egy táblázatot. A legtöbb munka: lemásolni a példát, és átírni a neveket.">
+      At the end everyone has a page on the internet that shows a table of your team's data. Most of the work is copying the example and changing the names.</p>
   </div>
 
-  <h2 data-hu="Miért ezt csináljuk?">Why are we doing this?</h2>
-
-  <p data-hu="Az appotok a vizsgán három részből áll: egy <b>adatbázis</b>, egy <b>szerver</b> (Express), ami az adatbázisból JSON-t küld, és egy <b>oldal</b>, ami ezt a JSON-t <code>fetch</code>-csel lekéri és kirakja. Ezen a héten az utolsó darabot építitek meg, és egy JSON-fájl játssza a szerver szerepét:">
-    At the exam your app has three parts: a <b>database</b>, a <b>server</b> (Express) that sends JSON from the database, and a <b>page</b> that asks for that JSON with <code>fetch</code> and puts it on the screen. This week you build the last piece, and a JSON file plays the part of the server:</p>
+  <h2 data-hu="Egy szándékos rövidítés">A shortcut, on purpose</h2>
+  <p data-hu="A kész appotok így fog működni: az adatok egy <b>adatbázisban</b> vannak, egy <b>szerver</b> kiolvassa és JSON-ként elküldi, az <b>oldal</b> pedig kirakja. Az adatbázist és a szervert még nem tanultuk meg rendesen. Ha megvárnátok, tavaszig nem lenne semmi a képernyőn.">
+    Your finished app will work like this: the data sits in a <b>database</b>, a <b>server</b> reads it and sends it as JSON, and the <b>page</b> puts it on the screen. We haven't properly learnt the database or the server yet. If you waited for them, there'd be nothing on the screen until spring.</p>
+  <p data-hu="Ezért most <b>egy JSON-fájl játssza az adatbázist és a szervert</b>. Az oldal ugyanúgy <code>fetch</code>-csel kéri le, mint a 4. és 5. órán. Az oldal nem tudja, hogy egy fájltól kapja.">
+    So for now <b>a JSON file plays the database and the server</b>. Your page asks for it with <code>fetch</code>, as in Lessons 4 and 5. The page can't tell it's only a file.</p>
 
   <div class="flow now">
-    <div class="when" data-hu="Most (ez a hét)">Now (this week)</div>
+    <div class="when" data-hu="Most (ideiglenes)">Now (temporary)</div>
     <div class="chain">
       <span class="node"><code>data/szolgaltatas.json</code></span>
       <span class="arr">— fetch →</span>
-      <span class="node" data-hu="<b>a te oldalad</b>"><b>your page</b></span>
+      <span class="node" data-hu="<b>az oldalad</b>"><b>your page</b></span>
     </div>
   </div>
   <div class="flow later">
-    <div class="when" data-hu="Januártól">From January</div>
+    <div class="when" data-hu="Később (az igazi)">Later (the real thing)</div>
     <div class="chain">
-      <span class="node" data-hu="MySQL tábla: <code>szolgaltatas</code>">MySQL table <code>szolgaltatas</code></span>
+      <span class="node" data-hu="adatbázis">database</span>
       <span class="arr">→</span>
-      <span class="node" data-hu="Express útvonal: <code>/api/szolgaltatas</code>">Express route <code>/api/szolgaltatas</code></span>
+      <span class="node" data-hu="szerver (Express)">server (Express)</span>
       <span class="arr">— JSON →</span>
       <span class="node" data-hu="<b>ugyanaz az oldal</b>"><b>the same page</b></span>
     </div>
   </div>
-  <p class="cap" data-hu="Az oldal nem változik. Csak a cím a <code>fetch</code>-ben: <code>&quot;../data/szolgaltatas.json&quot;</code> helyett <code>&quot;/api/szolgaltatas&quot;</code>.">The page doesn't change. Only the address in <code>fetch</code> does: <code>"../data/szolgaltatas.json"</code> becomes <code>"/api/szolgaltatas"</code>.</p>
+  <p class="cap" data-hu="A fájl ideiglenes, ki fogjuk dobni. Az oldal megmarad: később csak a <code>fetch</code> címe változik.">The file is temporary; we'll throw it away. The page stays: later only the address in <code>fetch</code> changes.</p>
+  <p data-hu="<b>Nem kell, hogy a tábláitok tökéletesek legyenek.</b> Változni fognak. Ez a lépés arra jó, hogy legyen valami a képernyőn, és hogy elkezdjetek gondolkodni az adataitokon.">
+    <b>Your tables don't have to be perfect.</b> They will change. This step is for getting something on the screen, and for starting to think about your data.</p>
 
-  <h3 data-hu="Miért nem adatbázis még?">Why not the database yet?</h3>
-  <ul>
-    <li data-hu="<b>Az oldalad sosem lát adatbázist.</b> Csak JSON-t kap. Ha most JSON-ra építed, januárban kész, és csak a címet cseréled.">
-      <b>Your page never sees a database.</b> It only ever gets JSON. Build it on JSON now and it's ready in January; you only swap the address.</li>
-    <li data-hu="<b>Valódi sorok megírása a legjobb teszt a tábláidra.</b> Ha nem tudod beleírni a forgatókönyved szereplőjét (nevét, idejét, árát), a tábla rossz. Egy JSON-fájlt egy perc kijavítani. Egy adatbázist, amire már egy szerver épül, egy délután.">
-      <b>Writing real rows is the best test of your tables.</b> If you can't fit the person from your scenario in (their name, time, price), the table is wrong. A JSON file takes a minute to fix. A database with a server built on it takes an afternoon.</li>
-    <li data-hu="<b>A JSON a megállapodás a frontend és a backend között.</b> Amit most beleírtok, azt kell majd a szervernek pontosan így küldenie. Ha te csinálod a backendet, ez a fájl a te útvonalad válasza.">
-      <b>The JSON is the agreement between frontend and backend.</b> What you write now is exactly what the server will have to send later. If your part is the backend, this file is your route's answer.</li>
-    <li data-hu="Az SQL a backend órák után jön. Addig is haladtok.">SQL comes after the backend lessons. Meanwhile you keep moving.</li>
-  </ul>
+  <!-- ================= PART A ================= -->
+  <h2 data-hu="A rész: az Ollóka, a történettől az oldalig">Part A: Ollóka, from the story to the page</h2>
+  <p data-hu="Az Ollóka a <a href=&quot;concept-example.html&quot;>koncepció-minta</a> csapata: egy időpontfoglaló app egy kis fodrászszalonnak. Két tag: Példa Zsófia és Minta Péter. Olvassátok el együtt, és mindegyik pontnál álljatok meg egy percre.">
+    Ollóka is the team from the <a href="concept-example.html">concept example</a>: a booking app for a small hair salon. Two members: Példa Zsófia and Minta Péter. Read it together and stop for a moment at each point.</p>
 
-  <h3 data-hu="Miért élesben, egy linken?">Why live, on a link?</h3>
-  <p data-hu="A vizsgán egy valódi Android és egy iPhone is lesz a teremben, és a mobilos kliens ugyanannyi pontot ér, mint a backend. Ha az oldalad egy linken él, bármikor megnyitod a telefonodon, és látod, milyen ott. Ezt fogom én is csinálni ellenőrzéskor.">At the exam there's a real Android and a real iPhone in the room, and the mobile client is worth as many points as the backend. When your page lives on a link, you can open it on your phone any time and see what it's like there. That's how I'll check it too.</p>
+  <h3><span class="num">A1</span><span data-hu="A történet">The story</span></h3>
+  <p class="story" data-hu="<u>Kiss Anna</u> foglal egy <u>női hajvágást</u> <u>Pethő Gáborhoz</u>, csütörtök 17:00-ra. Csütörtök reggel Gábor megnyitja a napi listáját, és ott van benne <u>Anna foglalása</u>.">
+    <u>Kiss Anna</u> books a <u>women's haircut</u> with <u>Pethő Gábor</u> for Thursday 17:00. On Thursday morning Gábor opens his daily list, and <u>Anna's booking</u> is in it.</p>
 
-  <h3 data-hu="Miért terminálból?">Why from the terminal?</h3>
-  <p data-hu="Januártól mindent VS Code-ban írtok, és terminálból pusholtok, mert egy szervert nem lehet a böngészőben megírni. A commit-történetből látszik a vizsgán, ki mit csinált (a csapatmunka is pontot ér). Én látom, melyik commit jött a böngészőből és melyik a terminálból.">From January you write everything in VS Code and push from the terminal, because you can't write a server in the browser. At the exam the commit history shows who did what (team work is worth points too). I can see which commits came from the browser and which from the terminal.</p>
+  <h3><span class="num">A2</span><span data-hu="Keressétek meg a dolgokat">Find the things</span></h3>
+  <p data-hu="Húzzátok alá, amire az appnak <b>emlékeznie kell</b> (fent már alá van húzva). Mindegyik egy <b>fajta dolog</b>:">Underline what the app has to <b>remember</b> (it's underlined above). Each one is a <b>kind of thing</b>:</p>
+  <div class="things">
+    <span class="thing" data-hu="Kiss Anna → <b>vendég</b> <small>(felhasznalo)</small>">Kiss Anna → <b>customer</b> <small>(felhasznalo)</small></span>
+    <span class="thing" data-hu="Pethő Gábor → <b>fodrász</b> <small>(fodrasz)</small>">Pethő Gábor → <b>hairdresser</b> <small>(fodrasz)</small></span>
+    <span class="thing" data-hu="női hajvágás → <b>szolgáltatás</b> <small>(szolgaltatas)</small>">women's haircut → <b>service</b> <small>(szolgaltatas)</small></span>
+    <span class="thing" data-hu="Anna foglalása → <b>foglalás</b> <small>(foglalas)</small>">Anna's booking → <b>booking</b> <small>(foglalas)</small></span>
+  </div>
+  <p data-hu="<b>Egy fajta dolog = egy tábla.</b> Az Ollókának négy táblája van. A foglalás is dolog: ami megtörtént, és meg kell jegyezni, az is egy tábla.">
+    <b>One kind of thing = one table.</b> Ollóka has four tables. The booking is a thing too: something that happened and has to be remembered is a table as well.</p>
 
-  <h2><span class="num">1</span><span data-hu="A csapatvezető: kapcsold be a weboldalt">The leader: switch the website on</span></h2>
-  <ol>
-    <li data-hu="A repóban: <b>Settings</b> → <b>Pages</b>. A <b>Build and deployment</b> alatt: Source: <b>Deploy from a branch</b>, Branch: <b>main</b>, mappa: <b>/ (root)</b> → <b>Save</b>.">In the repo: <b>Settings</b> → <b>Pages</b>. Under <b>Build and deployment</b>: Source: <b>Deploy from a branch</b>, Branch: <b>main</b>, folder: <b>/ (root)</b> → <b>Save</b>.</li>
-    <li data-hu="Várj 1–2 percet, és frissítsd az oldalt. Fent megjelenik: <i>Your site is live at</i> <code>https://felhasznalonev.github.io/vizsgaremek/</code>. Ez a csapat címe.">Wait 1–2 minutes and reload. At the top it says: <i>Your site is live at</i> <code>https://username.github.io/vizsgaremek/</code>. That's your team's address.</li>
-    <li data-hu="A <code>README.md</code>-be írj egy <b>Live pages</b> részt, tagonként egy linkkel. A linket már most beírhatod: amint a társad pushol, működik.">In <code>README.md</code>, add a <b>Live pages</b> section with one link per member. You can write the links now: each one works as soon as that member pushes.</li>
-  </ol>
-<pre>## Live pages
-
-- Példa Zsófia, price list: https://username.github.io/vizsgaremek/pages/pelda-zsofia.html
-- Minta Péter, bookings (admin): https://username.github.io/vizsgaremek/pages/minta-peter.html</pre>
-  <ol start="4">
-    <li data-hu="Te felelsz azért, hogy mindenki tudjon terminálból pusholni (4. rész). Hozzád fordulnak először.">You make sure everyone can push from the terminal (part 4). They come to you first.</li>
-  </ol>
-
-  <h2><span class="num">2</span><span data-hu="Minden tag: az adatfájlod">Every member: your data file</span></h2>
-  <ol>
-    <li data-hu="Válaszd ki <b>az egyik saját tábládat</b> (a <code>members/</code> fájlodban van). A fájl: <code>data/tablanev.json</code>, pontosan a koncepció szerinti névvel, kisbetűvel, ékezet nélkül.">Pick <b>one of your own tables</b> (it's in your <code>members/</code> file). The file: <code>data/tablename.json</code>, with exactly the name from your concept, lower case, no accents.</li>
-    <li data-hu="Egy lista <code>[ ]</code>, benne <b>3–6 objektum</b> <code>{ }</code>, soronként egy. A kulcsok az oszlopaid. <b>Minden sornak van <code>id</code>-ja</b>, és minden sorban ugyanazok a kulcsok.">A list <code>[ ]</code> with <b>3–6 objects</b> <code>{ }</code>, one per row. The keys are your columns. <b>Every row has an <code>id</code></b>, and every row has the same keys.</li>
-    <li data-hu="<b>Valódi adatok a forgatókönyvetekből:</b> a szereplők nevei, a valódi árak, dátumok, címek. A forgatókönyv szereplője legyen benne. Jelszót ne írj bele, azt az oszlopot hagyd ki.">
-      <b>Real data from your scenario:</b> the people's names, real prices, dates, addresses. The person from your scenario must be in it. No passwords: leave that column out.</li>
-    <li data-hu="<b>Kapcsolatok:</b> ha egy oszlopod egy társad táblájára mutat (<code>&quot;fodrasz_id&quot;: 2</code>), akkor az ő fájljában legyen egy sor <code>&quot;id&quot;: 2</code>-vel. Az id-kat beszéljétek meg a csapatban.">
-      <b>Links:</b> if one of your columns points at a teammate's table (<code>"fodrasz_id": 2</code>), their file must have a row with <code>"id": 2</code>. Agree the ids in your team.</li>
-    <li data-hu="<b>Ha a sorok írása közben kiderül, hogy a tábla rossz</b> (lista egy cellában, id helyett bemásolt név, hiányzó oszlop): javítsd ki. Ezért csináljuk. Írj egy sort a <code>members/</code> fájlodba: <code>Changed: ...</code>, hogy mit és miért.">
-      <b>If writing the rows shows the table is wrong</b> (a list in a cell, a copied name instead of an id, a missing column): fix it. That's what this step is for. Add a line to your <code>members/</code> file: <code>Changed: ...</code>, what and why.</li>
-  </ol>
-  <p class="eg" data-hu="Példa (Ollóka, a koncepció-mintából): Példa Zsófia táblája a <code>szolgaltatas</code>, a fájlja <code>data/szolgaltatas.json</code>:">Example (Ollóka, from the concept example): Példa Zsófia's table is <code>szolgaltatas</code>, her file is <code>data/szolgaltatas.json</code>:</p>
+  <h3><span class="num">A3</span><span data-hu="Egy tábla egy lista, egy sor egy valódi dolog">A table is a list, a row is one real thing</span></h3>
+  <p data-hu="A <code>szolgaltatas</code> tábla kétféleképpen. Fent ahogy ti rajzolnátok, lent ahogy JSON-ban leírjuk. Ugyanaz.">The <code>szolgaltatas</code> table two ways. On top as you'd draw it, below as we write it in JSON. Same thing.</p>
+  <div class="side">
+    <div class="scroll">
+      <table class="t">
+        <tr><th>id</th><th>nev</th><th>ar</th><th>perc</th></tr>
+        <tr><td>1</td><td>Férfi hajvágás</td><td>4500</td><td>30</td></tr>
+        <tr><td>2</td><td>Gyerek hajvágás</td><td>3500</td><td>30</td></tr>
+        <tr><td>3</td><td>Festés</td><td>14000</td><td>90</td></tr>
+        <tr class="hl"><td>4</td><td>Női hajvágás</td><td>6500</td><td>45</td></tr>
+      </table>
+    </div>
 <pre>[
   { "id": 1, "nev": "Férfi hajvágás", "ar": 4500, "perc": 30 },
   { "id": 2, "nev": "Gyerek hajvágás", "ar": 3500, "perc": 30 },
   { "id": 3, "nev": "Festés", "ar": 14000, "perc": 90 },
   { "id": 4, "nev": "Női hajvágás", "ar": 6500, "perc": 45 }
 ]</pre>
-  <p class="eg" data-hu="Minta Péter táblája a <code>foglalas</code>. Kiss Anna foglalása a forgatókönyvből a 88-as sor: a 4-es szolgáltatásra mutat (Zsófia fájljában ez a Női hajvágás), és a 2-es fodrászra (Péter <code>fodrasz.json</code>-jában ez Pethő Gábor):">Minta Péter's table is <code>foglalas</code>. Kiss Anna's booking from the scenario is row 88: it points at service 4 (in Zsófia's file that's Női hajvágás) and at hairdresser 2 (in Péter's <code>fodrasz.json</code> that's Pethő Gábor):</p>
-<pre>[
-  { "id": 87, "felhasznalo_id": 9, "fodrasz_id": 1, "szolgaltatas_id": 1, "kezdes": "2026-11-26 16:00", "allapot": "aktiv" },
-  { "id": 88, "felhasznalo_id": 12, "fodrasz_id": 2, "szolgaltatas_id": 4, "kezdes": "2026-11-26 17:00", "allapot": "aktiv" },
-  { "id": 89, "felhasznalo_id": 12, "fodrasz_id": 2, "szolgaltatas_id": 3, "kezdes": "2026-12-10 09:00", "allapot": "lemondva" }
-]</pre>
-  <p data-hu="A VS Code pirossal aláhúzza a JSON-hibát (hiányzó vessző, vessző az utolsó sor után, egyszeres idézőjel). Javítsd, mielőtt továbbmész.">VS Code underlines JSON mistakes in red (a missing comma, a comma after the last row, single quotes). Fix them before you go on.</p>
+  </div>
+  <div class="scroll">
+    <table class="t map">
+      <tr><th data-hu="Táblában">In the table</th><th data-hu="JSON-ban">In JSON</th><th data-hu="A példában">In the example</th></tr>
+      <tr><td data-hu="az egész tábla">the whole table</td><td data-hu="egy lista <code>[ ]</code>">a list <code>[ ]</code></td><td data-hu="minden szolgáltatás">all the services</td></tr>
+      <tr><td data-hu="egy sor">one row</td><td data-hu="egy objektum <code>{ }</code>">an object <code>{ }</code></td><td data-hu="a női hajvágás">the women's haircut</td></tr>
+      <tr><td data-hu="egy oszlop">one column</td><td data-hu="egy kulcs">a key</td><td><code>"ar"</code></td></tr>
+      <tr><td data-hu="egy cella">one cell</td><td data-hu="egy érték">a value</td><td><code>6500</code></td></tr>
+    </table>
+  </div>
 
-  <h2><span class="num">3</span><span data-hu="Minden tag: az oldalad">Every member: your page</span></h2>
+  <h3><span class="num">A4</span><span data-hu="Minden sornak van id-ja">Every row gets an id</span></h3>
+  <p data-hu="Egy szám, ami csak az övé, és soha nem változik. Miért nem elég a név? Mert lehet két Kiss Anna. Mert Szabó Edit férjhez megy, és más lesz a neve. A név változhat, az id nem.">
+    A number that's only that row's and never changes. Why isn't the name enough? Because there can be two Kiss Annas. Because Szabó Edit gets married and her name changes. The name can change; the id doesn't.</p>
+
+  <h3><span class="num">A5</span><span data-hu="Mutatás másolás helyett">Pointing instead of copying</span></h3>
+  <p data-hu="Anna foglalása a <code>foglalas</code> táblában a 88-as sor. Nem írja bele, hogy „Női hajvágás, 6500 Ft”, hanem csak azt, hogy <code>szolgaltatas_id: 4</code>: „nézd meg a 4-es sort a <code>szolgaltatas</code> táblában”.">
+    Anna's booking is row 88 in the <code>foglalas</code> table. It doesn't say “Női hajvágás, 6500 Ft”; it only says <code>szolgaltatas_id: 4</code>: “look up row 4 in the <code>szolgaltatas</code> table”.</p>
+  <div class="scroll">
+    <table class="t">
+      <caption><code>foglalas</code></caption>
+      <tr><th>id</th><th>felhasznalo_id</th><th>fodrasz_id</th><th>szolgaltatas_id</th><th>kezdes</th><th>allapot</th></tr>
+      <tr><td>87</td><td>9</td><td>1</td><td>1</td><td>2026-11-26 16:00</td><td>aktiv</td></tr>
+      <tr class="hl2"><td>88</td><td>12</td><td>2</td><td class="hl">4</td><td>2026-11-26 17:00</td><td>aktiv</td></tr>
+      <tr><td>89</td><td>12</td><td>2</td><td>3</td><td>2026-12-10 09:00</td><td>lemondva</td></tr>
+    </table>
+  </div>
+  <p class="eg" data-hu="A sárga <b>4</b> → a fenti <code>szolgaltatas</code> tábla sárga sora: Női hajvágás, 6500, 45. A <code>felhasznalo_id: 12</code> ugyanígy Kiss Annára mutat, a <code>fodrasz_id: 2</code> Pethő Gáborra.">
+    The yellow <b>4</b> → the yellow row of the <code>szolgaltatas</code> table above: Női hajvágás, 6500, 45. In the same way <code>felhasznalo_id: 12</code> points at Kiss Anna and <code>fodrasz_id: 2</code> at Pethő Gábor.</p>
+  <p data-hu="<b>Miért nem másoljuk be?</b> Ha a női hajvágás 7000 Ft lesz, és minden foglalásba be van írva az ár, mindenhol át kell írni, és valahol kimarad. Ha csak a 4-esre mutatnak, egy sort írsz át.">
+    <b>Why not copy it in?</b> If the haircut goes up to 7000 Ft and the price is written into every booking, you have to change it everywhere, and you'll miss one. If they only point at row 4, you change one row.</p>
+  <p data-hu="Ez az adatbázisok legnehezebb gondolata. <b>Ezen a héten nem kell jól csinálnotok.</b> Elég, ha tudjátok: egy <code>_id</code>-re végződő oszlop azt jelenti, „ezt az id-t keresd meg abban a másik táblában”.">
+    This is the hardest idea in databases. <b>You don't have to get it right this week.</b> It's enough to know: a column ending in <code>_id</code> means “look up this id in that other table”.</p>
+
+  <h3><span class="num">A6</span><span data-hu="Mit csinált az Ollóka ezen a héten">What Ollóka did this week</span></h3>
+  <p data-hu="Mindenki egy táblát és egy oldalt. A csapatvezető (Zsófia) bekapcsolta a weboldalt. A repójuk így néz ki:">Everyone one table and one page. The leader (Zsófia) switched the website on. Their repo looks like this:</p>
+<pre>vizsgaremek/
+  README.md                <span class="c" data-hu="← a csapatvezető: a linkek">← the leader's: the links</span>
+  members/  ...            <span class="c" data-hu="← az 1. lépésből">← from step 1</span>
+  data/
+    szolgaltatas.json      <span class="c">← Zsófia</span>
+    foglalas.json          <span class="c">← Péter</span>
+  pages/
+    pelda-zsofia.html      <span class="c" data-hu="← Zsófia: árlista">← Zsófia: price list</span>
+    minta-peter.html       <span class="c" data-hu="← Péter: foglalások">← Péter: bookings</span></pre>
+  <p data-hu="Nézzétek meg élőben, és nézzétek meg a kódjukat is (<b>Ctrl+U</b>): <a href=&quot;olloka/pages/pelda-zsofia.html&quot;>Zsófia árlistája</a> · <a href=&quot;olloka/pages/minta-peter.html&quot;>Péter foglalásai</a> · <a href=&quot;olloka/data/foglalas.json&quot;>foglalas.json</a>">
+    See them live, and look at their code too (<b>Ctrl+U</b>): <a href="olloka/pages/pelda-zsofia.html">Zsófia's price list</a> · <a href="olloka/pages/minta-peter.html">Péter's bookings</a> · <a href="olloka/data/foglalas.json">foglalas.json</a></p>
+  <p data-hu="Ilyen Zsófia oldala. Csúnya, és ez így jó. Péter oldalán a szolgáltatás és a fodrász csak számként látszik (4, 2): ez most rendben van.">This is Zsófia's page. It's ugly, and that's fine. On Péter's page the service and the hairdresser show only as numbers (4, 2): that's fine for now.</p>
+  <div class="shot">
+    <h1>Árlista</h1>
+    <table>
+      <tr><th>Szolgáltatás</th><th>Ár</th><th>Időtartam</th></tr>
+      <tr><td>Férfi hajvágás</td><td>4500 Ft</td><td>30 perc</td></tr>
+      <tr><td>Gyerek hajvágás</td><td>3500 Ft</td><td>30 perc</td></tr>
+      <tr><td>Festés</td><td>14000 Ft</td><td>90 perc</td></tr>
+      <tr><td>Női hajvágás</td><td>6500 Ft</td><td>45 perc</td></tr>
+    </table>
+  </div>
+
+  <!-- ================= PART B ================= -->
+  <h2 data-hu="B rész: most ti">Part B: your turn</h2>
+
+  <h3><span class="num">B1</span><span data-hu="Együtt: keressétek meg a dolgaitokat">Together: find your things</span></h3>
+  <p data-hu="Vegyétek elő a koncepciótok forgatókönyvét, és csináljátok meg az A2-t: mire kell emlékeznie az appnak? Aztán <b>mindenki választ egy dolgot</b> (ha lehet, az egyik saját tábláját a <code>members/</code> fájljából). Ha nem biztos, akármit a történetből. Két tag ne válassza ugyanazt.">
+    Take your concept's scenario and do A2: what does your app have to remember? Then <b>each member picks one thing</b> (if possible, one of your own tables from your <code>members/</code> file). Not sure? Anything from your story. No two members pick the same one.</p>
+
+  <h3><span class="num">B2</span><span data-hu="A csapatvezető: kapcsold be a weboldalt">The leader: switch the website on</span></h3>
   <ol>
-    <li data-hu="Válaszd ki <b>az egyik saját képernyődet</b> (a <code>members/</code> fájlodból). A fájl: <code>pages/vezeteknev-keresztnev.html</code>, ugyanaz a név, mint a <code>members/</code> fájlodé.">Pick <b>one of your own screens</b> (from your <code>members/</code> file). The file: <code>pages/surname-firstname.html</code>, the same name as your <code>members/</code> file.</li>
-    <li data-hu="<b>Backend a részed, nincs képernyőd?</b> Csinálj egy admin nézetet a tábládhoz: egy sima táblázat az összes sorral. Januárban ezen látod majd, hogy a szervered jót küld.">
-      <b>Your part is the backend and you have no screen?</b> Make an admin view of your table: a plain table of all its rows. In January this is where you'll see that your server sends the right thing.</li>
-    <li data-hu="Másold be a mintát, és cseréld ki benne ezt a négyet: a címet és a <code>h1</code>-et, a <code>fetch</code> címét, a fejléc celláit (<code>th</code>), és a cellákat a ciklusban. A lista neve legyen a tábládé (<code>services</code> helyett pl. <code>bookings</code>).">
-      Copy the template and change these four things: the title and the <code>h1</code>, the address in <code>fetch</code>, the header cells (<code>th</code>), and the cells in the loop. Name the list after your table (<code>bookings</code> instead of <code>services</code>, say).</li>
-    <li data-hu="<b>A sorokat a ciklus építi a JSON-ból.</b> HTML-be kézzel beírt sor nem számít. A próba: írd át egy értéket a JSON-ban, pushold, frissítsd az oldalt. Ha változik, jó.">
-      <b>The loop builds the rows from the JSON.</b> Rows typed into the HTML don't count. The test: change one value in the JSON, push, reload. If the page changes, it's right.</li>
-    <li data-hu="Lehet csúnya. CSS nem kell. A <code>viewport</code> sort hagyd benne: nélküle a telefon egy apró asztali oldalt mutat.">It can be ugly. No CSS needed. Keep the <code>viewport</code> line: without it the phone shows a tiny desktop page.</li>
+    <li data-hu="A repóban: <b>Settings</b> → <b>Pages</b> → Branch: <b>main</b>, <b>/ (root)</b> → <b>Save</b>.">In the repo: <b>Settings</b> → <b>Pages</b> → Branch: <b>main</b>, <b>/ (root)</b> → <b>Save</b>.</li>
+    <li data-hu="1–2 perc múlva frissítsd: fent ott a csapat címe, pl. <code>https://felhasznalonev.github.io/vizsgaremek/</code>.">Reload after 1–2 minutes: your team's address is at the top, e.g. <code>https://username.github.io/vizsgaremek/</code>.</li>
+    <li data-hu="A README-be írd be tagonként a linket (már most, akkor is, ha még nem működik):">Put one link per member in the README (now, even if it doesn't work yet):</li>
   </ol>
+<pre>## Live pages
+
+- Példa Zsófia: https://username.github.io/vizsgaremek/pages/pelda-zsofia.html
+- Minta Péter: https://username.github.io/vizsgaremek/pages/minta-peter.html</pre>
+
+  <h3><span class="num">B3</span><span data-hu="Mindenki: a JSON-fájlod">Each member: your JSON file</span></h3>
+  <ul>
+    <li data-hu="Fájl: <code>data/adolgod.json</code>, kisbetűvel, ékezet nélkül (pl. <code>data/szolgaltatas.json</code>).">File: <code>data/yourthing.json</code>, lower case, no accents (e.g. <code>data/szolgaltatas.json</code>).</li>
+    <li data-hu="Másold le Zsófia fájlját, és írd át: <b>3–5 sor</b>, mindegyiknek <b>id</b>, a többi kulcs a te dolgod adatai.">Copy Zsófia's file and change it: <b>3–5 rows</b>, each with an <b>id</b>, the other keys are your thing's facts.</li>
+    <li data-hu="Hihető adatok a ti appotokból (nevek, árak, dátumok), ne <code>asdf</code>. Jelszó ne legyen benne.">Believable data from your app (names, prices, dates), not <code>asdf</code>. No passwords.</li>
+    <li data-hu="Ha a dolgod egy másikra mutat, mint a foglalás a szolgáltatásra: <code>valami_id</code>. Nem kötelező.">If your thing points at another one, like the booking at the service: <code>something_id</code>. Not required.</li>
+  </ul>
+
+  <h3><span class="num">B4</span><span data-hu="Mindenki: az oldalad">Each member: your page</span></h3>
+  <p data-hu="Fájl: <code>pages/vezeteknev-keresztnev.html</code>. Másold be ezt, és csináld meg a négy <code>CHANGE</code>-et:">File: <code>pages/surname-firstname.html</code>. Copy this in and do the four <code>CHANGE</code>s:</p>
 <pre id="tpl">&lt;!DOCTYPE html&gt;
 &lt;html lang="hu"&gt;
 &lt;head&gt;
   &lt;meta charset="UTF-8"&gt;
   &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
-  &lt;title&gt;Árlista&lt;/title&gt;
+  &lt;title&gt;Árlista&lt;/title&gt; &lt;!-- CHANGE 1: the name of your screen --&gt;
 &lt;/head&gt;
 &lt;body&gt;
-  &lt;h1&gt;Árlista&lt;/h1&gt;
-  &lt;p&gt;Who uses this screen: a guest, on their phone, before booking.&lt;/p&gt;
+  &lt;h1&gt;Árlista&lt;/h1&gt; &lt;!-- CHANGE 1: here too --&gt;
 
   &lt;table&gt;
     &lt;thead&gt;
-      &lt;tr&gt;
+      &lt;tr&gt; &lt;!-- CHANGE 3: one th per column you show --&gt;
         &lt;th&gt;Szolgáltatás&lt;/th&gt;
         &lt;th&gt;Ár&lt;/th&gt;
         &lt;th&gt;Időtartam&lt;/th&gt;
@@ -186,27 +261,28 @@
   &lt;/table&gt;
 
   &lt;script&gt;
-    const address = "../data/szolgaltatas.json";
+    const address = "../data/szolgaltatas.json"; // CHANGE 2: your file
 
     async function load() {
       const response = await fetch(address);
-      const services = await response.json();
+      const list = await response.json();
       const tbody = document.getElementById("rows");
 
-      for (let i = 0; i &lt; services.length; i++) {
+      for (let i = 0; i &lt; list.length; i++) {
         const row = document.createElement("tr");
 
-        const nameCell = document.createElement("td");
-        nameCell.textContent = services[i].nev;
-        row.appendChild(nameCell);
+        // CHANGE 4: one block per column, with your keys (nev, ar, perc...)
+        const cell1 = document.createElement("td");
+        cell1.textContent = list[i].nev;
+        row.appendChild(cell1);
 
-        const priceCell = document.createElement("td");
-        priceCell.textContent = services[i].ar + " Ft";
-        row.appendChild(priceCell);
+        const cell2 = document.createElement("td");
+        cell2.textContent = list[i].ar + " Ft";
+        row.appendChild(cell2);
 
-        const timeCell = document.createElement("td");
-        timeCell.textContent = services[i].perc + " perc";
-        row.appendChild(timeCell);
+        const cell3 = document.createElement("td");
+        cell3.textContent = list[i].perc + " perc";
+        row.appendChild(cell3);
 
         tbody.appendChild(row);
       }
@@ -217,92 +293,52 @@
 &lt;/body&gt;
 &lt;/html&gt;</pre>
   <button class="btn copy" id="btn-copy" data-hu="Másolás">Copy</button>
-  <p data-hu="<b>Miért <code>../data/</code>?</b> Az oldalad a <code>pages/</code> mappában van. A <code>..</code> egy mappával feljebb lép (mint a <code>cd ..</code>), onnan jön a <code>data/</code>.">
-    <b>Why <code>../data/</code>?</b> Your page is in the <code>pages/</code> folder. <code>..</code> goes one folder up (like <code>cd ..</code>), and <code>data/</code> is there.</p>
-  <p data-hu="<b>Duplakattintással nem fog menni</b> (<code>file:///</code>, mint a 9. órán: egy fájl nem tud kérdezni). Pushold, és nyisd meg az élő linket. A GitHub 1–2 perc alatt frissít; frissítés: <b>Ctrl+Shift+R</b>. Ha üres, <b>F12 → Console</b>.">
-    <b>Double-clicking won't work</b> (<code>file:///</code>, as in Lesson 9: a file can't ask anything). Push, then open the live link. GitHub updates within 1–2 minutes; reload with <b>Ctrl+Shift+R</b>. If it's empty, <b>F12 → Console</b>.</p>
+  <p data-hu="<b>Duplakattintással nem megy</b> (mint a 9. órán: egy fájl nem tud kérdezni). Pushold (B5), és nyisd meg az élő linket. 1–2 perc, mire frissül; újratöltés: <b>Ctrl+Shift+R</b>.">
+    <b>Double-clicking won't work</b> (as in Lesson 9: a file can't ask anything). Push it (B5) and open the live link. It takes 1–2 minutes to update; reload with <b>Ctrl+Shift+R</b>.</p>
 
-  <h2><span class="num">4</span><span data-hu="Minden tag: push a terminálból">Every member: push from the terminal</span></h2>
-  <p data-hu="Ezt a lépést csináld VS Code-ban, és pusholj terminálból. <b>Legalább egy saját commitod a terminálból jöjjön.</b> Ha elakadsz, a csapatvezetőd segít.">Do this step in VS Code and push from the terminal. <b>At least one of your commits must come from the terminal.</b> If you get stuck, your leader helps.</p>
-  <p data-hu="Az első alkalommal egy gépen (az iskolában ez a H: meghajtó, egyszer elég; otthon a saját géped). Az e-mail <b>a GitHub-fiókod e-mail-címe</b> legyen, különben a commit nem a te neveddel jelenik meg. Részletek: <a href=&quot;../git/first-push.html&quot;>First push</a>.">
-    The first time on a computer (at school that's your H: drive, once is enough; at home your own computer). The email must be <b>your GitHub account's email</b>, or the commit won't show up under your name. Details: <a href="../git/first-push.html">First push</a>.</p>
-<pre>git config --global user.name "Kovács Anna"
-git config --global user.email "the-email-of-your-github-account"</pre>
-  <p data-hu="Lehozod a csapat repóját (egyszer). <code>LEADER</code> helyére a csapatvezető felhasználóneve kerül:">Get the team's repo (once). Put the leader's username in place of <code>LEADER</code>:</p>
+  <h3><span class="num">B5</span><span data-hu="Mindenki: push a terminálból">Each member: push from the terminal</span></h3>
+  <p data-hu="A csapatvezető segít. Git Bash, egyszer: <code>LEADER</code> helyére a csapatvezető felhasználóneve.">Your leader helps. Git Bash, once: put the leader's username in place of <code>LEADER</code>.</p>
 <pre>cd ~
 git clone https://github.com/LEADER/vizsgaremek.git
-cd vizsgaremek
-git log --oneline</pre>
-  <p data-hu="A <code>git log</code> mutatja a társaid 1. lépéses commitjait: jó helyen vagy. VS Code: <b>File → Open Folder</b> → a <code>vizsgaremek</code> mappa. Hozd létre benne a két fájlodat. Aztán a terminálban:">
-    <code>git log</code> shows your teammates' step 1 commits: you're in the right place. VS Code: <b>File → Open Folder</b> → the <code>vizsgaremek</code> folder. Create your two files in it. Then, in the terminal:</p>
-<pre><span class="c"># what changed? only your own files should show</span>
-git status
-<span class="c"># your two files, by name (Tab finishes the names)</span>
-git add data/szolgaltatas.json pages/pelda-zsofia.html
-git commit -m "Price list page with the services data"
-<span class="c"># get what your teammates pushed in the meantime</span>
+cd vizsgaremek</pre>
+  <p data-hu="VS Code: <b>File → Open Folder</b> → <code>vizsgaremek</code>. Hozd létre a két fájlodat. Aztán:">VS Code: <b>File → Open Folder</b> → <code>vizsgaremek</code>. Create your two files. Then:</p>
+<pre>git add data pages
+git commit -m "My first page"
 git pull --rebase
 git push</pre>
-  <p data-hu="Minden további változtatás ugyanígy: <code>git add</code>, <code>git commit</code>, <code>git pull --rebase</code>, <code>git push</code>. Ha már megvan a mappa (pl. egy másik napon), a munka előtt: <code>cd ~/vizsgaremek</code> és <code>git pull --rebase</code>. Az iskolában <a href=&quot;../git/first-push.html&quot;>jelentkezz ki</a>, mielőtt otthagyod a gépet.">
-    Every later change goes the same way: <code>git add</code>, <code>git commit</code>, <code>git pull --rebase</code>, <code>git push</code>. If you already have the folder (on another day, say), before you start: <code>cd ~/vizsgaremek</code> and <code>git pull --rebase</code>. At school, <a href="../git/first-push.html">log out</a> before you leave the computer.</p>
+  <p class="eg" data-hu="A <code>git pull --rebase</code> lehozza, amit a társaid közben pusholtak. Új gépen először a <code>git config</code> (név, és a GitHub-fiókod e-mail-címe), lásd <a href=&quot;../git/first-push.html&quot;>First push</a>. Az iskolában jelentkezz ki a végén.">
+    <code>git pull --rebase</code> brings down what your teammates pushed in the meantime. On a new computer, first <code>git config</code> (your name, and your GitHub account's email), see <a href="../git/first-push.html">First push</a>. At school, log out at the end.</p>
 
-  <h2><span class="num">5</span><span data-hu="Kész, ha">Done means</span></h2>
+  <h2 data-hu="Kész, ha">Done means</h2>
   <ul class="done">
-    <li data-hu="<b>Csapatvezető:</b> a Pages be van kapcsolva, a README-ben van egy <b>Live pages</b> rész minden tag linkjével.">
-      <b>Leader:</b> Pages is on, and the README has a <b>Live pages</b> section with every member's link.</li>
-    <li data-hu="<b>Te:</b> <code>data/tablanev.json</code> az egyik saját tábládból: 3–6 valódi sor a forgatókönyvetekből, minden sornak van <code>id</code>-ja, és amire mutatsz, az létezik.">
-      <b>You:</b> <code>data/tablename.json</code> from one of your own tables: 3–6 real rows from your scenario, every row has an <code>id</code>, and every id you point at exists.</li>
-    <li data-hu="<b>Te:</b> a linked telefonon is megnyílik, és a te soraidat mutatja, a ciklus építi a JSON-ból.">
-      <b>You:</b> your link opens on a phone and shows your rows, built by the loop from the JSON.</li>
-    <li data-hu="<b>Te:</b> legalább egy commitod terminálból jött, és a GitHubon a te felhasználóneved áll mellette.">
-      <b>You:</b> at least one of your commits came from the terminal, and GitHub shows your username next to it.</li>
-    <li data-hu="<b>Te:</b> csak a saját fájljaidhoz nyúltál.">
-      <b>You:</b> you only touched your own files.</li>
+    <li data-hu="A README-ben ott van minden tag linkje.">The README has every member's link.</li>
+    <li data-hu="Mindenki linkje megnyílik a telefonon, és egy táblázatot mutat a saját JSON-fájljából.">Every member's link opens on a phone and shows a table from their own JSON file.</li>
+    <li data-hu="Mindenki legalább egyszer pusholt a terminálból.">Every member pushed from the terminal at least once.</li>
   </ul>
-  <p data-hu="<b>Így ellenőrzöm:</b> megnyitom a README-t, a telefonomon rábökök a linkedre. Ha látom a soraidat, kész vagy.">
-    <b>How I check:</b> I open your README and tap your link on my phone. If I see your rows, you're done.</p>
+  <p data-hu="<b>Így ellenőrzöm:</b> megnyitom a README-t, és a telefonomon rábökök a linketekre.">
+    <b>How I check:</b> I open your README and tap your links on my phone.</p>
 
   <div class="warn">
     <b data-hu="Nem fogadom el, ha:">Not accepted if:</b>
     <ul>
       <li data-hu="a sorok kézzel vannak beírva a HTML-be, nem a JSON-ból jönnek,">the rows are typed into the HTML instead of coming from the JSON,</li>
-      <li data-hu="az adat kamu (<code>teszt1</code>, <code>asdf</code>, <code>aaa</code>, Lorem ipsum), vagy nem a ti forgatókönyvetekből van,">the data is fake (<code>test1</code>, <code>asdf</code>, <code>aaa</code>, Lorem ipsum) or not from your scenario,</li>
-      <li data-hu="az Ollóka példát másoltad át,">you copied the Ollóka example,</li>
-      <li data-hu="a fájljaidat más commitolta, vagy te más fájljához nyúltál,">someone else committed your files, or you touched someone else's,</li>
-      <li data-hu="csak a te gépeden működik.">it only works on your computer.</li>
+      <li data-hu="az adat <code>asdf</code>, <code>teszt1</code>, vagy az Ollóka adatai,">the data is <code>asdf</code>, <code>test1</code>, or Ollóka's,</li>
+      <li data-hu="valaki más fájlját szerkesztetted.">you edited someone else's file.</li>
     </ul>
   </div>
 
-  <h2 data-hu="Ha kész vagy és van kedved">Done and want more?</h2>
-  <ul>
-    <li data-hu="<b>A. Név az id helyett.</b> A soraid id-kat tartalmaznak (<code>fodrasz_id: 2</code>)? Kérd le a társad fájlját is, és a táblában a név álljon (Pethő Gábor), ne a 2-es. Ez lesz januárban a JOIN.">
-      <b>A. The name instead of the id.</b> Do your rows hold ids (<code>fodrasz_id: 2</code>)? Fetch your teammate's file too, and show the name in the table (Pethő Gábor), not the 2. In January this becomes a JOIN.</li>
-    <li data-hu="<b>B. Kártyák a táblázat helyett,</b> ha a képernyőd telefonra készül (mint a 4. órán). Nyisd meg a telefonodon: olvasható?">
-      <b>B. Cards instead of a table,</b> if your screen is meant for a phone (as in Lesson 4). Open it on your phone: can you read it?</li>
-    <li data-hu="<b>C. Egy második képernyő</b> a saját képernyőid közül: <code>pages/vezeteknev-keresztnev-2.html</code>, a linkje a README-be (szólj a vezetőnek).">
-      <b>C. A second screen</b> from your own screens: <code>pages/surname-firstname-2.html</code>, its link in the README (ask your leader).</li>
-  </ul>
-
   <h2 data-hu="Elakadtál?">Stuck?</h2>
   <ul>
-    <li data-hu="<b>Üres az oldal:</b> F12 → Console. Ott van a hiba első sora; olvasd el.">
-      <b>The page is empty:</b> F12 → Console. The first line of the error is there; read it.</li>
-    <li data-hu="<b><code>404</code> a <code>.json</code>-ra:</b> a cím vagy a fájlnév nem stimmel. A GitHub megkülönbözteti a kis- és nagybetűt: <code>Szolgaltatas.json</code> nem ugyanaz, mint <code>szolgaltatas.json</code>. Az oldal a <code>pages/</code>-ben van, ezért a cím <code>../data/</code>-val kezdődik.">
-      <b><code>404</code> for the <code>.json</code>:</b> the address or the file name is off. GitHub cares about capitals: <code>Szolgaltatas.json</code> is not <code>szolgaltatas.json</code>. The page is in <code>pages/</code>, so the address starts with <code>../data/</code>.</li>
-    <li data-hu="<b><code>SyntaxError</code> és JSON:</b> a JSON-fájl hibás. Hiányzó vessző két sor között, vessző az utolsó után, vagy nem dupla idézőjel. Nyisd meg VS Code-ban: pirossal látod.">
-      <b><code>SyntaxError</code> and JSON:</b> the JSON file is broken. A missing comma between two rows, a comma after the last one, or quotes that aren't double. Open it in VS Code: you'll see it in red.</li>
-    <li data-hu="<b><code>undefined</code> a cellákban:</b> a kulcs a kódban nem pontosan az, ami a JSON-ban (betűzés, kis- és nagybetű). Írd ki: <code>console.log(services[i])</code> a ciklusban.">
-      <b><code>undefined</code> in the cells:</b> the key in your code isn't exactly the one in the JSON (spelling, capitals). Print it: <code>console.log(services[i])</code> inside the loop.</li>
-    <li data-hu="<b>404 az élő linken:</b> várj 2 percet (a repó <b>Actions</b> fülén látod, kész-e). Nézd meg a mappát és a fájlnevet a repóban. Bekapcsolta a vezető a Pages-et?">
-      <b>404 on the live link:</b> wait 2 minutes (the repo's <b>Actions</b> tab shows whether it's finished). Check the folder and the file name in the repo. Did the leader switch Pages on?</li>
-    <li data-hu="<b><code>rejected ... (fetch first)</code> pushnál:</b> egy társad előbb pusholt. <code>git pull --rebase</code>, aztán újra <code>git push</code>.">
-      <b><code>rejected ... (fetch first)</code> on push:</b> a teammate pushed first. <code>git pull --rebase</code>, then <code>git push</code> again.</li>
-    <li data-hu="<b><code>403</code> vagy <code>Permission denied</code> pushnál:</b> nem fogadtad el a meghívót, vagy a gép valaki más nevében van bejelentkezve (<a href=&quot;../git/first-push.html&quot;>First push</a>, kijelentkezés).">
-      <b><code>403</code> or <code>Permission denied</code> on push:</b> you haven't accepted the invitation, or the computer is signed in as someone else (<a href="../git/first-push.html">First push</a>, logging out).</li>
-    <li data-hu="<b>A commitod mellett szürke ikon van, nem a neved:</b> a <code>user.email</code> nem a GitHub-fiókod címe. Javítsd a <code>git config</code> sorral; a következő commit már jó lesz.">
-      <b>Your commit shows a grey icon, not your name:</b> your <code>user.email</code> isn't your GitHub account's email. Fix it with the <code>git config</code> line; your next commit will be right.</li>
-    <li data-hu="<b>Tele lett a terminál <code>~</code> jelekkel:</b> kimaradt a <code>-m &quot;...&quot;</code>, és megnyílt a Vim. Írd be: <code>:wq</code>, Enter.">
-      <b>The terminal filled up with <code>~</code> signs:</b> you left out <code>-m "..."</code> and Vim opened. Type <code>:wq</code>, Enter.</li>
+    <li data-hu="<b>Üres az oldal:</b> F12 → Console, és olvasd el a hiba első sorát.">
+      <b>The page is empty:</b> F12 → Console, and read the first line of the error.</li>
+    <li data-hu="<b><code>404</code> a <code>.json</code>-ra:</b> a fájlnév nem pontosan az, ami a <code>fetch</code>-ben (a GitHub megkülönbözteti a kis- és nagybetűt). A cím <code>../data/</code>-val kezdődik.">
+      <b><code>404</code> for the <code>.json</code>:</b> the file name isn't exactly what's in <code>fetch</code> (GitHub cares about capitals). The address starts with <code>../data/</code>.</li>
+    <li data-hu="<b><code>SyntaxError</code> és JSON:</b> hiányzó vessző két sor között, vagy vessző az utolsó után. A VS Code pirossal mutatja.">
+      <b><code>SyntaxError</code> and JSON:</b> a missing comma between two rows, or a comma after the last one. VS Code shows it in red.</li>
+    <li data-hu="<b><code>undefined</code> a cellákban:</b> a kulcs a kódban nem pontosan az, ami a JSON-ban.">
+      <b><code>undefined</code> in the cells:</b> the key in your code isn't exactly the one in the JSON.</li>
+    <li data-hu="<b>A push <code>rejected</code>:</b> <code>git pull --rebase</code>, aztán újra <code>git push</code>. <b><code>403</code>:</b> nem fogadtad el a meghívót, vagy a gép valaki más nevében van bejelentkezve.">
+      <b>Push <code>rejected</code>:</b> <code>git pull --rebase</code>, then <code>git push</code> again. <b><code>403</code>:</b> you haven't accepted the invitation, or the computer is signed in as someone else.</li>
   </ul>
 </main>
 <script>

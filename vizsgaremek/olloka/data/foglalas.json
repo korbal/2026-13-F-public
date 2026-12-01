@@ -1,0 +1,5 @@
+[
+  { "id": 87, "felhasznalo_id": 9, "fodrasz_id": 1, "szolgaltatas_id": 1, "kezdes": "2026-11-26 16:00", "allapot": "aktiv" },
+  { "id": 88, "felhasznalo_id": 12, "fodrasz_id": 2, "szolgaltatas_id": 4, "kezdes": "2026-11-26 17:00", "allapot": "aktiv" },
+  { "id": 89, "felhasznalo_id": 12, "fodrasz_id": 2, "szolgaltatas_id": 3, "kezdes": "2026-12-10 09:00", "allapot": "lemondva" }
+]

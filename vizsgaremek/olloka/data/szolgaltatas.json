@@ -1,0 +1,6 @@
+[
+  { "id": 1, "nev": "Férfi hajvágás", "ar": 4500, "perc": 30 },
+  { "id": 2, "nev": "Gyerek hajvágás", "ar": 3500, "perc": 30 },
+  { "id": 3, "nev": "Festés", "ar": 14000, "perc": 90 },
+  { "id": 4, "nev": "Női hajvágás", "ar": 6500, "perc": 45 }
+]
