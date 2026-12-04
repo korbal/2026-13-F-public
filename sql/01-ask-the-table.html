@@ -45,6 +45,25 @@ button,input,textarea{font:inherit}
 .pdot.cur{background:var(--accent)}
 .slide .keys{font-size:12px;color:var(--muted);margin-top:10px}
 .slide.wide{max-width:1180px}
+.jrny{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr) 34px minmax(0,1fr);align-items:stretch}
+.jarrow{display:flex;align-items:center;justify-content:center;font-size:26px;color:#9aa0a6}
+.jbox{border:2px solid #cfd6df;border-radius:12px;padding:12px 14px;background:#fff}
+.jbox.today{border-color:#d97706;background:#fffbeb;box-shadow:0 0 0 4px #fde68a}
+.jtag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:#e7f6ec;color:#15803d}
+.jbox.today .jtag{background:#d97706;color:#fff}
+.jbox h4{margin:8px 0 2px;font-size:22px}
+.jsub{font-size:14px;color:var(--muted);margin-bottom:8px}
+.jbox ul{margin:0;padding-left:18px;font-size:15px;line-height:1.5}
+.jbox pre{margin:10px 0 0;background:#1e1e1e;color:#d4d4d4;border-radius:8px;padding:8px 10px;font:14px/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap}
+.jprob{margin-top:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center;border:2px dashed #d97706;border-radius:12px;padding:12px 14px;background:#fff}
+.jprob pre{margin:0;background:#1e1e1e;color:#d4d4d4;border-radius:8px;padding:8px 10px;font:14px/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap}
+.jprob p{margin:0!important;font-size:16px!important}
+.jroad{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:14px;font-size:14px}
+.jroad span{border:1px solid var(--line);border-radius:999px;padding:4px 11px;background:#fff}
+.jroad span.d{color:#15803d;border-color:#bfe3cb;background:#f1faf4}
+.jroad span.t{color:#fff;background:#d97706;border-color:#d97706;font-weight:700}
+.jroad i{font-style:normal;color:#9aa0a6}
+@media (max-width:760px){.jrny{grid-template-columns:1fr}.jarrow{transform:rotate(90deg);height:30px}.jprob{grid-template-columns:1fr}}
 .kw{color:var(--accent)}
 .shop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:center}
 .shop-l{border:2px solid #cfd6df;border-radius:12px;padding:14px;background:#fff}
@@ -311,6 +330,19 @@ function kw(s){ return esc(s).replace(/\b(SELECT|FROM|WHERE|ORDER BY|AND|DESC|LI
 
 /* Slide pictures. A function returns SVG or HTML; MOUNT[name], if there is one, wires it up after it is on the page. */
 var ART = {
+  journey: function(){
+    function box(cls, tag, h, sub, items, code){ return '<div class="jbox' + cls + '"><span class="jtag">' + tag + '</span><h4>' + h + '</h4><div class="jsub">' + sub + '</div><ul>' + items.map(function(x){ return '<li>' + x + '</li>'; }).join("") + '</ul><pre>' + code + '</pre></div>'; }
+    return '<div class="jrny">' +
+      box("", "✓ done", "1 · The page", "frontend: what you see in the browser", ["<code>fetch</code> asks a server for data", "the data comes as JSON", "you put it on the screen: cards, a table"], 'const res = await fetch("/cats");\nconst cats = await res.json();') +
+      '<div class="jarrow">→</div>' +
+      box("", "✓ done", "2 · The server", "backend: a program that answers", ["<code>node server.js</code> starts it", "a route sends a list as JSON", "<code>/cats/2</code> sends one cat"], 'app.get("/cats", (req, res) => {\n  res.json(cats);\n});') +
+      '<div class="jarrow">→</div>' +
+      box(" today", "● today", "3 · The database", "where the data is kept", ["data in tables: rows and columns", "you ask it questions in <b>SQL</b>", "it answers with rows"], kw("SELECT name, age FROM cats\nWHERE color = 'black';")) +
+      '</div>' +
+      '<div class="jprob"><pre>// server.js so far: the cats typed in by hand\nconst cats = [\n  { id: 1, name: "Füge", age: 4 },\n  { id: 2, name: "Cirmi", age: 3 }\n];</pre>' +
+      '<p>Where did the server get its cats? <b>You typed them into the code.</b> A webshop has 10,000 products, and new users sign up every minute. Nobody types those into server.js. They live in a <b>database</b>, and the server asks it.</p></div>' +
+      '<div class="jroad"><span class="d">✓ show data on the page</span><i>→</i><span class="d">✓ your own server sends it</span><i>→</i><span class="t">today: ask the database in SQL</span><i>→</i><span>next: all three joined up</span><i>→</i><span>then: add, change, delete</span></div>';
+  },
   shop: function(){
     var colors = ["", "black", "white", "grey", "ginger", "tabby"];
     return '<div class="shop"><div class="shop-l"><div class="shop-h">Cat shelter: adopt a cat</div>' +
@@ -380,6 +412,9 @@ var MOUNT = {
 };
 
 var PRIMER = [
+  { title: "Where we are: the three parts of a web app", art: "journey",
+    body: "Every web app you use (a webshop, Netflix, Instagram) has the same three parts. So far you built the first two: the <b>page</b> that shows data, and the <b>server</b> that sends it. Today the third part: the <b>database</b>, where the data really lives. You'll learn to ask it questions in a language called <b>SQL</b>.<br>After that the three parts join up: the page asks the server, the server asks the database, and the answer comes back to the screen.",
+    say: "Walk left to right. Page: what did we do there? (fetch, JSON, cards and tables.) Server: what did we do? (node server.js, a route sends the list, /cats/2.) Then point at the yellow box: where did the server's cats come from? (typed into server.js.) Ask: when you sign up on Instagram, does someone type your name into their code? Where does it go? That is the database. Today only box 3, nothing to install. Next lesson the server reads its cats from a database instead of the typed list, and the page shows them: the whole chain once." },
   { title: "Every filter is a question", art: "shop",
     body: "A cat shelter's page. Change the color or the order: the list changes, and so does the sentence on the right. That sentence is what the page sends to the database. It's written in <b>SQL</b>.<br>You don't have to read it yet. By the end of the lesson you'll write it yourself.",
     say: "Change the filters live: white, then any, then youngest first. Ask what changed in the sentence each time. Don't explain the words yet, only that the page asks and the database answers." },
@@ -808,7 +843,7 @@ function showPrimer(on){ $("primer").classList.toggle("hidden", !on); if (on) re
 function renderPrimer(){
   var Pr = PRIMER[primerIdx], lastP = primerIdx === PRIMER.length - 1, dots = "";
   for (var i = 0; i < PRIMER.length; i++) dots += '<span class="pdot' + (i === primerIdx ? " cur" : "") + '" data-slide="' + i + '"></span>';
-  $("primer").innerHTML = '<div class="slide' + (Pr.demo || Pr.art === "shop" || Pr.art === "rows" ? " wide" : "") + '">' + '<a class="homebtn" href="../index.html">← Back to home</a>' +
+  $("primer").innerHTML = '<div class="slide' + (Pr.demo || Pr.art === "shop" || Pr.art === "rows" || Pr.art === "journey" ? " wide" : "") + '">' + '<a class="homebtn" href="../index.html">← Back to home</a>' +
     '<div class="kicker">' + LESSON + ' · ' + (primerIdx + 1) + ' of ' + PRIMER.length + '</div>' +
     '<h2>' + esc(Pr.title) + '</h2>' +
     (Pr.art ? '<div class="art">' + ART[Pr.art]() + '</div>' : "") +
