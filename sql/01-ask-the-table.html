@@ -147,6 +147,14 @@ table.dbt td{padding:4px 8px;border:1px solid #e6e9ed;white-space:nowrap}
 table.dbt td.num{text-align:right}
 table.dbt tr.lit td{background:#fef3c7}
 .right{display:flex;flex-direction:column;min-height:0;min-width:0}
+.steps{margin:0;padding-left:22px;font-size:15px;line-height:1.55}
+.steps li{margin:0 0 8px}
+.steps a{color:var(--accent);font-weight:700}
+.steps code{background:#e9edf2;border-radius:4px;padding:0 4px}
+.steps kbd,.slide kbd{font-size:12.5px;border:1px solid #cfd4da;border-bottom-width:2px;border-radius:4px;padding:1px 5px;background:#fff}
+.machinehead{font-weight:800;font-size:16px;margin:0 0 8px}
+.hardbtn{border-color:#1c2430;background:#1c2430;color:#fff;text-decoration:none}
+.hardbtn:hover{background:#000}
 .solbox{flex:none;border-bottom:2px solid #f2b04a;background:#fffaf0;padding:8px 14px;font-size:14px}
 .solbox h4{margin:0 0 4px;color:var(--warn);font-size:13px;text-transform:uppercase;letter-spacing:.05em}
 .solbox pre{margin:4px 0 0;white-space:pre-wrap;font:13.5px ui-monospace,Consolas,monospace;background:#fff;border:1px solid #f5e2b0;border-radius:6px;padding:6px 8px}
@@ -189,7 +197,7 @@ table.dbt tr.lit td{background:#fef3c7}
       <div class="kicker" id="t-kicker"></div>
       <div class="ltitle" id="t-title"></div>
       <div class="dots" id="dots"></div>
-      <div class="links"><a id="l-slides">Slides</a><a id="l-again">Start task again</a><a id="l-wrap" class="hidden">What you can do now</a><a id="l-reset">Reset all</a></div>
+      <div class="links"><a id="l-slides">Slides</a><a id="l-again">Start task again</a><a id="l-wrap" class="hidden">What you can do now</a><a id="l-reset">Reset all</a><a id="l-mode"></a></div>
     </div>
     <div class="do">
       <div class="sentence" id="t-do"></div>
@@ -205,7 +213,7 @@ table.dbt tr.lit td{background:#fef3c7}
     <div class="right">
       <div class="solbox hidden" id="solbox"></div>
       <div class="editor">
-        <div class="edtabs"><div class="edtab">query.sql</div><div class="sp"></div><button class="runbtn" id="run" title="Ctrl+Enter">▶ Run</button></div>
+        <div class="edtabs"><div class="edtab" id="edtab">query.sql</div><div class="sp"></div><button class="runbtn" id="run" title="Ctrl+Enter">▶ Run</button></div>
         <textarea id="sql" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Your SQL query"></textarea>
         <div class="edbar"><span><b>Ctrl+Enter</b> runs</span><span><b>Ctrl+/</b> comments a line</span><span><b>Tab</b> indents</span></div>
       </div>
@@ -221,8 +229,10 @@ table.dbt tr.lit td{background:#fef3c7}
 
 var $ = function(id){ return document.getElementById(id); };
 var PREP = /[?&]prep(=|&|$)/.test(location.search);
-var LESSON = "Lesson 11 · Ask the table";
-var SHORT = "Lesson 11";
+// ?hard: the hardcore version. Same slides, same cats, harder tasks, no hints, its own progress.
+var HARD = /[?&]hard(=|&|$)/.test(location.search);
+var LESSON = "Lesson 11 · Ask the table" + (HARD ? " · Hardcore" : "");
+var SHORT = "Lesson 11" + (HARD ? " · Hardcore" : "");
 
 function esc(s){ return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
@@ -252,6 +262,14 @@ var OTHER = [
   [6, "Bolha", 3, "black", "sleeping"],
   [7, "Tigris", 10, "tabby", "birds"]
 ];
+// A third table for hardcore checks: two cats share the top age, and nobody is older than 6.
+var TIE = [
+  [1, "Kormi", 6, "black", "yarn"],
+  [2, "Hópihe", 6, "white", "boxes"],
+  [3, "Paprika", 1, "ginger", "birds"],
+  [4, "Szürke", 4, "grey", "sleeping"],
+  [5, "Bendegúz", 2, "black", "sleeping"]
+];
 function q(v){ return typeof v === "number" ? String(v) : "'" + String(v).replace(/'/g, "''") + "'"; }
 function seedSql(rows){
   return "CREATE TABLE cats (id INTEGER PRIMARY KEY, name TEXT, age INTEGER, color TEXT, hobby TEXT);\n" +
@@ -279,6 +297,56 @@ function runSql(sql, rows){
   } catch (e) {
     return { error: String(e && e.message || e) };
   } finally { db.close(); }
+}
+
+// Every query in sql, each with its own answer (as ask.js prints them). { list: [{ cols, rows }] } or { error }.
+function runAll(sql, rows){
+  var db = new SQL.Database();
+  try {
+    db.run(seedSql(rows || CATS));
+    var list = [];
+    for (var st of db.iterateStatements(sql)) {
+      var cols = st.getColumnNames(), out = [];
+      while (st.step()) out.push(st.get());
+      if (cols.length) list.push({ cols: cols, rows: out });
+    }
+    return { list: list };
+  } catch (e) {
+    return { error: String(e && e.message || e) };
+  } finally { db.close(); }
+}
+
+// What node ask.js prints for this query.sql (the same text as the starter's ask.js). For ?prep and the tests.
+function askOutput(sql){
+  var out = ["ask.js · node v22.11.0 · folder: lesson11-starter", "----- query.sql -----", String(sql).trim()];
+  var r = runAll(sql);
+  if (r.error) return out.concat(["----- answer -----", "Error: " + r.error.replace(/^Error: /, ""), "Fix query.sql, save it (Ctrl+S), then run node ask.js again."]).join("\n");
+  r.list.forEach(function(a, i){
+    out.push(r.list.length > 1 ? "----- answer " + (i + 1) + " of " + r.list.length + " -----" : "----- answer -----");
+    var cells = [a.cols].concat(a.rows).map(function(row){ return row.map(function(v){ return v === null ? "NULL" : String(v); }); });
+    var w = a.cols.map(function(c, j){ return Math.max.apply(null, cells.map(function(row){ return row[j].length; })); });
+    var line = function(row){ return row.map(function(v, j){ return v + " ".repeat(w[j] - v.length); }).join("  ").replace(/\s+$/, ""); };
+    out.push(line(cells[0]));
+    out.push(w.map(function(n){ return "-".repeat(n); }).join("  "));
+    cells.slice(1).forEach(function(row){ out.push(line(row)); });
+    out.push(a.rows.length + (a.rows.length === 1 ? " row" : " rows"));
+  });
+  return out.join("\n");
+}
+
+// The pasted terminal text, taken apart: the query ask.js read, the error it printed, the row counts.
+function parseAsk(text){
+  var t = String(text || "").replace(/\r/g, ""), p = { signed: /ask\.js .{1,3} ?node v\d/.test(t) };
+  var a = t.indexOf("----- query.sql -----");
+  if (a < 0) return p;
+  var b = t.indexOf("\n----- answer", a);
+  if (b < 0) { p.cut = true; return p; }
+  p.sql = t.slice(a + 21, b).trim();
+  var rest = t.slice(b), em = /^Error: (.*)$/m.exec(rest);
+  if (em) p.error = em[1].trim();
+  p.counts = [];
+  rest.replace(/^(\d+) rows?\s*$/gm, function(_, n){ p.counts.push(Number(n)); });
+  return p;
 }
 
 // The query without comments and without what's inside quotes: for looking at the shape of it.
@@ -447,8 +515,8 @@ var PRIMER = [
     body: "<code>ORDER BY</code> sorts: small to big, A to Z. <code>DESC</code> after the column turns it round: big first. It goes at the end.",
     say: "Predict who's first each time. The last Try has the parts in the wrong order on purpose: syntax error near WHERE. That's the next slide." },
   { title: "The recipe", art: "recipe",
-    body: "The parts always go in this order. Only SELECT and FROM are a must.<br>The habit for today: <b>start wide</b>. Write <code>SELECT * FROM cats</code>, run it, then add one part at a time and run after each. Wrong answer? Compare it with the table: which rows are missing, which are extra?<br><kbd>Ctrl</kbd>+<kbd>/</kbd> turns a line into a comment (<code>--</code>): it stays there but doesn't run.",
-    say: "Now the tasks. Task 1 is the same as the first-question and columns slides, so nobody is lost at the start. The slides stay open from the Slides link: the Try boxes work there too." }
+    body: "The parts always go in this order. Only SELECT and FROM are a must.<br>The habit for today: <b>start wide</b>. Write <code>SELECT * FROM cats</code>, run it, then add one part at a time and run after each. Wrong answer? Compare it with the table: which rows are missing, which are extra?<br><kbd>Ctrl</kbd>+<kbd>/</kbd> turns a line into a comment (<code>--</code>): it stays there but doesn't run.<br>The last task is on your own computer, in VS Code: the same SQL, in a file.",
+    say: "Now the tasks. The 'On your machine' task needs Node in VS Code's terminal: walk round for that one, that's where the computer problems show up. Anyone who's bored: the Hardcore button on slide 1 (or Hardcore in the task strip). Task 1 is the same as the first-question and columns slides, so nobody is lost at the start. The slides stay open from the Slides link: the Try boxes work there too." }
 ];
 
 /* ====================================================================
@@ -457,9 +525,19 @@ var PRIMER = [
    and on another cats table; order matters only where the task says so.
    ==================================================================== */
 
+function STEPS(step4){
+  return '<div class="machinehead">On your machine: VS Code and the terminal</div><ol class="steps">' +
+    '<li><a href="lesson11-starter.zip" download>Download lesson11-starter.zip</a>. Right-click it → <b>Extract All</b>.</li>' +
+    '<li>VS Code: <b>File → Open Folder</b>. Pick the folder that has <code>ask.js</code> in it.</li>' +
+    '<li><b>Terminal → New Terminal</b>. Type <code>node ask.js</code> and Enter: the 8 cats show up.</li>' +
+    '<li>' + step4 + ' Save it: <kbd>Ctrl</kbd>+<kbd>S</kbd>.</li>' +
+    '<li>Run it again in the terminal: <kbd>↑</kbd> then <kbd>Enter</kbd>.</li>' +
+    '<li>Select everything from <code>ask.js · node</code> down to the last <code>rows</code> line. Copy: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> (or right-click). Paste it on the right.</li></ol>' +
+    '<div class="pane-n">A ● on the query.sql tab means it isn\'t saved. <code>node ask.js</code> reads the file from the disk, so it only sees what you saved.</div>';
+}
 function P(qq){ return '<span class="predict">Predict first: ' + qq + '</span> '; }
 
-var LESSONS = [
+var BASIC = [
   { title: "Pick the columns", start: "SELECT * FROM cats;",
     do: P("how many rows will come back, and how many columns?") + "Run the query as it is (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>). Then change it so it shows only each cat's <b>name</b> and <b>age</b>.",
     sub: "The column names are at the top of the cats table. The rows of your result light up there.",
@@ -495,6 +573,14 @@ var LESSONS = [
     hints: ["One column, called <code>age</code>, full of names. Where did the names come from?", "Between two columns there's always a comma. Without it, <code>name age</code> means: show name, and call the column age."],
     after: function(){ return "<code>name age</code> means \"show name, and call the column age\". No error, wrong answer. Read the column headers of every result, not just whether it's red."; } },
 
+  { title: "On your machine", machine: true, start: "", order: { col: "age", desc: false },
+    steps: STEPS("Open <code>query.sql</code> and write the query for the task in it."),
+    do: "Now in your own VS Code. Ask for the <b>name</b>, <b>age</b> and <b>hobby</b> of the cats <b>older than 3</b>, the <b>youngest first</b>. Run it with <code>node ask.js</code>, then paste what the terminal shows.",
+    sub: "The steps are on the left. Something goes wrong before the cats show up? That's your computer, not SQL: paste it anyway, this page reads it.",
+    sol: "SELECT name, age, hobby FROM cats WHERE age > 3 ORDER BY age;",
+    hints: ["A red error before <code>----- query.sql -----</code> is about the computer: the folder, the file, Node. Read its first line.", "Older than 3: <code>WHERE age &gt; 3</code>. Youngest first is what <code>ORDER BY age</code> does by itself."],
+    after: function(){ return "The same SQL, in a file on your own computer, run by Node. That's where SQL lives from now on: in a file next to the code that runs it."; } },
+
   { title: "Extra A: the two oldest", start: "", extra: true, order: { col: "age", desc: true },
     do: "Show the <b>name</b> and <b>age</b> of the <b>two oldest</b> cats.",
     sub: "No hints. The word you need: <code>LIMIT</code>, at the very end.",
@@ -509,6 +595,75 @@ var LESSONS = [
     hints: [],
     after: function(){ return "<code>LIKE 'B%'</code>: B, then anything. A search box does the same with every letter you type."; } }
 ];
+
+
+/* Hardcore: the same cats, no slides needed, no hints. Words they haven't been taught are named, not explained. */
+var HARDL = [
+  { title: "Black or white, under 5", start: "",
+    do: "Show the <b>name</b>, <b>color</b> and <b>age</b> of the cats that are <b>black or white</b> and <b>younger than 5</b>.",
+    sub: "No hints. Words you may need: <code>OR</code>, brackets, <code>IN</code>.",
+    sol: "SELECT name, color, age FROM cats WHERE (color = 'black' OR color = 'white') AND age < 5;",
+    traps: [{ sql: "SELECT name, color, age FROM cats WHERE color = 'black' OR color = 'white' AND age < 5;", msg: "Füge and Szotyi are 5 and 9, and they're in. <code>AND</code> is worked out before <code>OR</code>, like × before +, so your WHERE reads: black, or (white and under 5). Brackets change that." }],
+    hints: [],
+    after: function(){ return "<code>AND</code> before <code>OR</code>, unless brackets say otherwise. <code>color IN ('black', 'white')</code> says the same without the trap."; } },
+
+  { title: "Every colour, oldest first inside it", start: "", strictOrder: true,
+    do: "Show the <b>name</b>, <b>color</b> and <b>age</b> of <b>every</b> cat: the colours <b>A to Z</b>, and inside each colour the <b>oldest first</b>.",
+    sub: "No hints. <code>ORDER BY</code> takes more than one column.",
+    sol: "SELECT name, color, age FROM cats ORDER BY color, age DESC;",
+    traps: [{ sql: "SELECT name, color, age FROM cats ORDER BY color, age;", msg: "The colours are right, but inside each colour the youngest comes first. Which of the two columns gets <code>DESC</code>?" },
+            { sql: "SELECT name, color, age FROM cats ORDER BY color DESC, age DESC;", msg: "White comes first: <code>DESC</code> belongs to one column only, and colour should go A to Z." },
+            { sql: "SELECT name, color, age FROM cats ORDER BY age DESC, color;", msg: "Sorted by age first. The first column after <code>ORDER BY</code> decides; the second only breaks ties." }],
+    hints: [],
+    after: function(){ return "<code>ORDER BY color, age DESC</code>: the first column sorts, the second only sorts the ties. <code>DESC</code> belongs to the column right before it."; } },
+
+  { title: "Page 2", start: "", strictOrder: true,
+    do: "A page lists the cats <b>oldest first</b>; cats of the <b>same age</b> go <b>A to Z by name</b>. <b>3 cats</b> fit on a page. Show <b>page 2</b>: <b>name</b> and <b>age</b>.",
+    sub: "No hints. Words you may need: <code>LIMIT</code>, <code>OFFSET</code>.",
+    sol: "SELECT name, age FROM cats ORDER BY age DESC, name LIMIT 3 OFFSET 3;",
+    traps: [{ sql: "SELECT name, age FROM cats ORDER BY age DESC, name LIMIT 3;", msg: "That's page 1. <code>OFFSET</code> skips rows before <code>LIMIT</code> takes its 3." },
+            { sql: "SELECT name, age FROM cats ORDER BY age DESC, name LIMIT 3 OFFSET 2;", msg: "One row too early: page 2 starts after the 3 cats of page 1." }],
+    altMsg: "Right on this table. On another cats table two cats of the same age land on page 2, and yours come in the wrong order. Who decides between cats of the same age?",
+    hints: [],
+    after: function(){ return "Every \"page 2 of 5\" in an app is <code>LIMIT</code> + <code>OFFSET</code>: page n skips (n − 1) × page size. Without the name as a tie-break, the database may give equal ages in any order, and a cat can jump between pages."; } },
+
+  { title: "The oldest, without a number", start: "", alts: [OTHER, TIE],
+    do: "Show the <b>name</b> and <b>age</b> of the <b>oldest</b> cat. If two cats share the top age, <b>both</b> come back. Don't type any age into the query.",
+    sub: "No hints. Words you may need: <code>MAX</code>, a query inside a query in brackets.",
+    sol: "SELECT name, age FROM cats WHERE age = (SELECT MAX(age) FROM cats);",
+    altMsg: "Right on this table. The check also runs it on a table where two cats share the top age, or where nobody is as old as here, and there it's wrong. Ask the table for the top age instead of guessing it.",
+    hints: [],
+    after: function(){ return "<code>(SELECT MAX(age) FROM cats)</code> works out the top age first, then the outer query takes every cat with it. <code>ORDER BY age DESC LIMIT 1</code> loses the second cat on a tie."; } },
+
+  { title: "Not the usual", start: "", alts: [OTHER, TIE],
+    do: "Show every column of the cats whose hobby is <b>neither boxes nor birds</b>, and whose name does <b>not start with B</b>.",
+    sub: "No hints. Words you may need: <code>NOT IN</code>, <code>NOT LIKE</code>.",
+    sol: "SELECT * FROM cats WHERE hobby NOT IN ('boxes', 'birds') AND name NOT LIKE 'B%';",
+    altMsg: "Right on this table, because no cat here breaks every rule at once. On another cats table one does. Check each rule in the task against your WHERE.",
+    hints: [],
+    after: function(){ return "A query that's right on one table can still be wrong: here nothing tested the B rule. That's why every check here runs on more than one table, and why real tests do too."; } },
+
+  { title: "How many of each colour", start: "", strictOrder: true,
+    do: "How many cats of each colour? Two columns: <b>color</b> and <b>cats</b> (call it exactly that). The <b>biggest group first</b>; groups of the same size <b>A to Z</b>.",
+    sub: "No hints. Words you may need: <code>COUNT(*)</code>, <code>GROUP BY</code>, <code>AS</code>.",
+    sol: "SELECT color, COUNT(*) AS cats FROM cats GROUP BY color ORDER BY cats DESC, color;",
+    traps: [{ sql: "SELECT color, COUNT(*) AS cats FROM cats GROUP BY color;", msg: "The right numbers, in the wrong order: the biggest group first, then A to Z." }],
+    hints: [],
+    after: function(){ return "<code>GROUP BY color</code> makes one row per colour, <code>COUNT(*)</code> counts the cats in it, <code>AS cats</code> names the column. The name matters: the page that reads this JSON asks for <code>cats</code>, not <code>COUNT(*)</code>."; } },
+
+  { title: "On your machine: two answers", machine: true, start: "", last: true,
+    steps: STEPS("Open <code>query.sql</code> and write <b>both</b> queries in it, one after the other, each ending with <code>;</code>."),
+    parts: [
+      { sol: "SELECT name, age FROM cats ORDER BY age, name LIMIT 3;", strictOrder: true },
+      { sol: "SELECT ROUND(AVG(age), 1) AS avg_age FROM cats;" }
+    ],
+    do: "In your own VS Code, one <code>query.sql</code> with <b>two</b> queries. First: the <b>3 youngest</b> cats, <b>name</b> and <b>age</b>, youngest first, same age A to Z. Second: the <b>average age</b> of the cats, rounded to <b>1 decimal</b>, in a column called <b>avg_age</b>. Run <code>node ask.js</code> and paste all of it.",
+    sub: "No hints. Words you may need: <code>AVG</code>, <code>ROUND</code>. ask.js prints one answer per query.",
+    sol: "SELECT name, age FROM cats ORDER BY age, name LIMIT 3;\nSELECT ROUND(AVG(age), 1) AS avg_age FROM cats;",
+    hints: [],
+    after: function(){ return "One file, two answers: the way a server runs several queries for one page. The average is 4.4 here; on the other tables the check got other numbers from your same query."; } }
+];
+var LESSONS = HARD ? HARDL : BASIC;
 
 /* ====================================================================
    Checking a query
@@ -528,6 +683,7 @@ function compare(les, r, e, other){
     var all = sameSet(ec, COLS);
     if (sameSet(rc, COLS)) return "That's every column (<code>*</code>). The task asks only for <code>" + ec.join("</code>, <code>") + "</code>: write them after SELECT instead of <code>*</code>.";
     if (all) return "The task asks for every column: <code>SELECT *</code>. Your result has only <code>" + esc(rc.join(", ")) + "</code>.";
+    if (ec.some(function(c){ return COLS.indexOf(c) < 0; })) return "Your columns: <code>" + esc(rc.join(", ")) + "</code>. The task asks for <code>" + ec.join("</code>, <code>") + "</code>, with exactly these names: <code>AS</code> names a column.";
     var extra = rc.filter(function(c){ return ec.indexOf(c) < 0; });
     if (extra.length && extra.every(function(c){ return COLS.indexOf(c) < 0; })) return "Your result has a column called <code>" + esc(extra[0]) + "</code>, and the table has no column like that. Look at what's in it, and at the commas in your SELECT.";
     return "Your columns: <code>" + esc(rc.join(", ")) + "</code>. The task asks for <code>" + ec.join("</code>, <code>") + "</code>.";
@@ -551,21 +707,26 @@ function compare(les, r, e, other){
     return got.length + " row" + (got.length === 1 ? "" : "s") + " came back, the task wants " + want.length + ". Compare with the table: " + parts.join("; ") + ".";
   }
   if (les.order) {
-    var oi = ec.indexOf(les.order.col);
+    var oi = ec.indexOf(les.order.col), desc = les.order.desc;
     var seq = function(rows){ return rows.map(function(row){ return Number(row[oi]); }).join(","); };
     if (seq(got) !== seq(want)) {
       if (other) return null;
       var rev = got.map(function(row){ return Number(row[oi]); }).reverse().join(",");
-      if (rev === seq(want)) return "The right rows, upside down: the youngest comes first. <code>DESC</code> turns it round.";
-      return "The right rows, but not oldest first. <code>ORDER BY</code> at the end sorts them.";
+      if (rev === seq(want)) return desc ? "The right rows, upside down: the youngest comes first. <code>DESC</code> turns it round." : "The right rows, upside down: the oldest comes first. Small first is what <code>ORDER BY</code> does without <code>DESC</code>.";
+      return "The right rows, but not " + (desc ? "oldest" : "youngest") + " first. <code>ORDER BY</code> at the end sorts them.";
     }
+  }
+  if (les.strictOrder && g.join() !== w.join()) {
+    if (other) return null;
+    return "The right rows, in the wrong order. Read the task again: what comes first, and what decides between equal ones?";
   }
   return "";
 }
 function names(rows, cols){ var ns = rows.map(function(row){ return nameOf(row, cols); }); return ns.every(function(n){ return n !== null && n !== undefined; }) ? ns.join(", ") : rows.length + " row" + (rows.length === 1 ? "" : "s"); }
 
-function checkSql(i, sql){
-  var les = LESSONS[i];
+function checkSql(i, sql){ var les = LESSONS[i]; return les.machine ? checkMachine(les, sql) : checkQuery(les, sql); }
+function sameAnswer(r, e){ return !r.error && !r.none && compare({ strictOrder: true }, r, e) === ""; }
+function checkQuery(les, sql){
   if (!String(sql).replace(/--[^\n]*/g, "").trim()) return "Nothing to run yet. Write a query, then <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.";
   var r = runSql(sql);
   if (r.error) return "<code>" + esc(r.error) + "</code>. " + (sqlWhy(r.error, sql) || "Read the error under the query.");
@@ -577,9 +738,46 @@ function checkSql(i, sql){
     if (msg0) return "Look at the column header of the result: one column called <code>" + esc(m[2]) + "</code>, full of " + esc(m[1]) + "s. " + (les.detective ? "Where did they come from?" : "Is something missing between <code>" + esc(m[1]) + "</code> and <code>" + esc(m[2]) + "</code>?");
   }
   var e = runSql(les.sol), msg = compare(les, r, e);
-  if (msg) return msg;
-  var r2 = runSql(sql, OTHER), e2 = runSql(les.sol, OTHER);
-  if (r2.error || r2.none || compare(les, r2, e2, true) !== "") return "Right on this table. But the check runs your query on another cats table too, and there it gives the wrong rows. Did you type names, ids or a number you read off the table? Ask the column instead.";
+  if (msg) {
+    var tr = (les.traps || []).filter(function(t){ return sameAnswer(r, runSql(t.sql)); })[0];
+    return tr ? tr.msg : msg;
+  }
+  return checkAlts(les, function(rows){ return runSql(sql, rows); }, function(rows){ return runSql(les.sol, rows); });
+}
+// The same query on the other tables (OTHER, and TIE where a task asks for it): a typed-in answer fails there.
+function checkAlts(les, mine, model){
+  var alts = les.alts || [OTHER];
+  for (var k = 0; k < alts.length; k++) {
+    var r2 = mine(alts[k]), e2 = model(alts[k]);
+    if (!r2 || r2.error || r2.none || compare(les, r2, e2, true) !== "") return les.altMsg || "Right on this table. But the check runs your query on another cats table too, and there it gives the wrong rows. Did you type names, ids or a number you read off the table? Ask the column instead.";
+  }
+  return "";
+}
+
+// "On your machine": the pasted terminal output of node ask.js.
+function checkMachine(les, text){
+  var t = String(text || "");
+  if (!t.trim()) return "Paste what the terminal shows after <code>node ask.js</code>, then <b>✓ Check</b>. The steps are on the left.";
+  if (/node/i.test(t) && /not recogni[sz]ed|command not found|CommandNotFoundException/i.test(t)) return "This terminal can't find Node. Close VS Code completely and open it again: it looks for Node when it starts. At home: install Node from nodejs.org (LTS), then reopen VS Code. Still the same? Tell the teacher which PC you're on.";
+  if (/Cannot find module/i.test(t) && /sql-wasm/.test(t)) return "Node can't find the <code>lib</code> folder. Keep the whole folder together: <code>ask.js</code>, <code>cats.sql</code>, <code>query.sql</code> and <code>lib</code>.";
+  if (/Cannot find module/i.test(t)) return "Node can't find <code>ask.js</code>: the terminal is in the wrong folder. Type <code>ls</code>. Do you see <code>lesson11-starter</code> instead of <code>ask.js</code>? Extract All made a folder in a folder: <code>cd lesson11-starter</code>, then <code>node ask.js</code> again. Or File → Open Folder on the inner one.";
+  if (/ENOENT/.test(t)) return "Node can't find <code>" + (/cats\.sql/.test(t) ? "cats.sql" : "query.sql") + "</code> next to <code>ask.js</code>. Renamed or moved? Put it back with exactly that name.";
+  var p = parseAsk(t);
+  if (p.sql === undefined) return p.cut ? "The paste stops before the answer. Select down to the last <code>rows</code> line and paste again." : "This doesn't look like what <code>node ask.js</code> prints. It starts with a line <code>ask.js · node v…</code>. Select from there down to the last <code>rows</code> line, copy, paste.";
+  var flat = p.sql.replace(/--[^\n]*/g, " ").replace(/\s+/g, " ").trim();
+  if (/^SELECT \* FROM cats;?$/i.test(flat)) return "The terminal ran <code>SELECT * FROM cats;</code>: the starter query. Is your query in VS Code but not here? Then it isn't saved: a ● on the tab means not saved. <kbd>Ctrl</kbd>+<kbd>S</kbd>, then <kbd>↑</kbd> <kbd>Enter</kbd> in the terminal, and paste again.";
+  if (p.error) return "The terminal says <code>Error: " + esc(p.error) + "</code>. " + (sqlWhy(p.error, p.sql) || "") + " Fix query.sql, save it, run <code>node ask.js</code> again.";
+  if (!p.counts.length) return "The paste stops before the end. Select down to the last <code>rows</code> line and paste again.";
+  var all = runAll(p.sql);
+  if (all.error || all.list.length !== p.counts.length || all.list.some(function(a, k){ return a.rows.length !== p.counts[k]; })) return "The answer in the paste doesn't fit the query above it. Run <code>node ask.js</code> once more and paste all of it, from <code>ask.js · node</code> to the last <code>rows</code> line.";
+  if (!les.parts) { var m1 = checkQuery(les, p.sql); return m1 ? "The terminal ran your query, but: " + m1 : ""; }
+  if (all.list.length !== les.parts.length) return "query.sql should give " + les.parts.length + " answers, one per query. The terminal shows " + all.list.length + ". Each query ends with <code>;</code>.";
+  for (var k = 0; k < les.parts.length; k++) {
+    var part = les.parts[k], e = runAll(part.sol).list[0], m = compare(part, all.list[k], e);
+    if (m) return "Answer " + (k + 1) + ": " + m;
+    var ma = checkAlts(part, function(rows){ var x = runAll(p.sql, rows); return x.error ? x : x.list[k]; }, function(rows){ return runAll(part.sol, rows).list[0]; });
+    if (ma) return "Answer " + (k + 1) + " is right on this table, but on another cats table the same query gives a different answer than it should. Did you type a number you read off the table?";
+  }
   return "";
 }
 
@@ -587,10 +785,10 @@ function checkSql(i, sql){
    State
    ==================================================================== */
 
-var KEY = "sql-ask-the-table-v1";
+var KEY = HARD ? "sql-ask-the-table-hard-v1" : "sql-ask-the-table-v2";
 var TRIES_PER_HINT = 2;
 var N = LESSONS.length;
-function fresh(){ return { i: 0, done: [], primerDone: false, wrapSeen: false, tries: {}, lastTried: {}, hints: {}, sol: {}, usedSol: {}, work: {}, msg: {}, checked: {} }; }
+function fresh(){ return { i: 0, done: [], primerDone: HARD, wrapSeen: false, tries: {}, lastTried: {}, hints: {}, sol: {}, usedSol: {}, work: {}, msg: {}, checked: {} }; }
 function normalizeS(s){
   var f = fresh();
   if (!s || typeof s !== "object") return f;
@@ -625,6 +823,7 @@ function litRows(res){
   return CATS.map(function(row){ return res.rows.some(function(rr){ return shared.every(function(p){ return String(row[p[0]]) === String(rr[p[1]]); }); }); });
 }
 function renderTable(){
+  if (L().machine) { $("tablepane").innerHTML = L().steps; return; }
   var res = UI.last && !UI.last.error && !UI.last.none ? UI.last : null;
   $("tablepane").innerHTML = '<div class="pane-h">Table <b>cats</b></div>' + tableHtml(COLS, CATS, litRows(res)) +
     '<div class="pane-n">' + CATS.length + ' rows · ' + (res ? "the rows in your result are lit" : "read-only: queries only ask, they don't change it") + '</div>';
@@ -635,17 +834,31 @@ function resHtml(r, sql){
   if (r.none) return '<div class="wait">The query ran, but there is nothing to show: only a <code>SELECT</code> gives back rows.</div>';
   return '<div class="pane-h">Result</div>' + tableHtml(r.cols, r.rows) + '<div class="rmeta">' + r.rows.length + ' row' + (r.rows.length === 1 ? "" : "s") + ' · ' + r.cols.length + ' column' + (r.cols.length === 1 ? "" : "s") + (r.n > 1 ? " · " + r.n + " queries ran, this is the last one" : "") + '</div>';
 }
-function renderRes(){ $("res").innerHTML = resHtml(UI.last, UI.lastSql); }
+function renderRes(){
+  if (L().machine) { $("res").innerHTML = UI.last ? '<div class="pane-h">What your terminal ran</div>' + resHtml(UI.last, UI.lastSql) : '<div class="wait">Paste the terminal output above, then <b>✓ Check</b> or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.</div>'; return; }
+  $("res").innerHTML = resHtml(UI.last, UI.lastSql);
+}
+// The result to show for what's in the editor: the query itself, or the query found in a pasted terminal output.
+function lastFor(les, text){
+  if (!les.machine) return { last: runSql(text), sql: text };
+  var p = parseAsk(text);
+  return p.sql === undefined ? { last: null, sql: "" } : { last: p.error ? { error: p.error } : runSql(p.sql), sql: p.sql };
+}
 function renderSol(){
   var box = $("solbox"), les = L();
   if (!(S.sol[S.i] && !S.done[S.i])) { box.classList.add("hidden"); return; }
   box.classList.remove("hidden");
-  box.innerHTML = '<h4>Solution: type it yourself (paste is off)</h4><pre>' + esc(les.sol) + '</pre>';
+  box.innerHTML = les.machine ? '<h4>Solution: put this in query.sql, save, run node ask.js</h4><pre>' + esc(les.sol) + '</pre>' : '<h4>Solution: type it yourself (paste is off)</h4><pre>' + esc(les.sol) + '</pre>';
 }
 function renderWork(focus){
   var ta = $("sql"), st = W();
   if (ta.value !== st.sql) ta.value = st.sql;
   ta.readOnly = PREP;
+  var mach = !!L().machine;
+  $("edtab").textContent = mach ? "terminal output: paste it here" : "query.sql";
+  $("run").textContent = mach ? "✓ Check" : "▶ Run";
+  document.querySelector("#practice .edbar").style.display = mach ? "none" : "";
+  ta.placeholder = mach ? "ask.js · node v…\n----- query.sql -----\n…" : "";
   renderSol(); renderTable(); renderRes();
   if (focus !== false && !PREP && $("primer").classList.contains("hidden")) ta.focus({ preventScroll: true });
 }
@@ -654,7 +867,7 @@ function run(){
   if (PREP) return;
   var idx = S.i, les = LESSONS[idx], st = W();
   st.sql = $("sql").value; st.ran = true;
-  UI.last = runSql(st.sql); UI.lastSql = st.sql; UI.note = "";
+  var lf = lastFor(les, st.sql); UI.last = lf.last; UI.lastSql = lf.sql; UI.note = "";
   var msg = checkSql(idx, st.sql);
   S.checked[idx] = true; S.msg[idx] = msg;
   if (!msg) markDone(idx);
@@ -672,7 +885,7 @@ function markDone(idx){
 $("run").onclick = function(){ run(); $("sql").focus(); };
 $("sql").addEventListener("input", function(e){ W().sql = e.target.value; save(); });
 $("sql").addEventListener("paste", function(e){
-  if (S.sol[S.i] && !S.done[S.i]) { e.preventDefault(); UI.note = "Paste is off while the solution is open. Type it: that is how it sticks."; renderStripNote(); }
+  if (S.sol[S.i] && !S.done[S.i] && !L().machine) { e.preventDefault(); UI.note = "Paste is off while the solution is open. Type it: that is how it sticks."; renderStripNote(); }
 });
 $("sql").addEventListener("keydown", function(e){
   var ta = e.target;
@@ -716,11 +929,11 @@ function button(label, cls, fn){ var b = document.createElement("button"); b.cla
 
 function renderStrip(){
   var les = L(), done = !!S.done[S.i], msg = S.msg[S.i], r = "";
-  $("t-kicker").textContent = SHORT + " · Task " + (S.i + 1) + " of " + N + (les.boss ? " · Confident? Start here" : les.detective ? " · Detective" : les.extra ? " · Extra" : "") + (PREP ? (UI.prepView === "task" ? " · Prep: task" : " · Prep: solution") : "");
+  $("t-kicker").textContent = SHORT + " · Task " + (S.i + 1) + " of " + N + (les.boss ? " · Confident? Start here" : les.detective ? " · Detective" : les.machine ? " · On your machine" : les.extra ? " · Extra" : "") + (PREP ? (UI.prepView === "task" ? " · Prep: task" : " · Prep: solution") : "");
   $("t-title").textContent = les.title;
   $("t-do").innerHTML = les.do;
   $("t-sub").innerHTML = S.sol[S.i] && !done ? "The solution is above the editor. Type it in yourself." : les.sub;
-  if (!S.checked[S.i] && !done) r = '<span class="dim">Write the query, then <b>▶ Run</b> or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>. It ticks itself when the result is right.</span>';
+  if (!S.checked[S.i] && !done) r = les.machine ? '<span class="dim">Do the steps on the left, paste the terminal output, then <b>✓ Check</b>.</span>' : '<span class="dim">Write the query, then <b>▶ Run</b> or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>. It ticks itself when the result is right.</span>';
   else if (S.checked[S.i] && msg && !done) r = '<span class="no">✗ Not yet.</span> ' + msg;
   else if (done) r = '<span class="yes">✓ Done.</span> ' + les.after();
   $("t-result").innerHTML = r;
@@ -752,8 +965,9 @@ function stuck(){
 }
 
 function showIn(i, sql){
+  if (LESSONS[i].machine && sql) sql = askOutput(sql);
   S.work[i] = { sql: sql, ran: true };
-  UI.last = runSql(sql); UI.lastSql = sql;
+  var lf = lastFor(LESSONS[i], sql); UI.last = lf.last; UI.lastSql = lf.sql;
   var msg = checkSql(i, sql);
   S.checked[i] = true; S.msg[i] = msg; S.done[i] = !msg;
 }
@@ -771,7 +985,7 @@ function gotoTask(i){
   S.i = Math.max(0, Math.min(N - 1, i)); UI.note = "";
   if (PREP) { UI.prepView = "solution"; showIn(S.i, L().sol); renderAll(); return; }
   var st = W();
-  if (st.ran) { UI.last = runSql(st.sql); UI.lastSql = st.sql; } else UI.last = null;
+  if (st.ran) { var lf = lastFor(L(), st.sql); UI.last = lf.last; UI.lastSql = lf.sql; } else UI.last = null;
   save(); renderAll();
 }
 function renderAll(){ renderDots(); renderStrip(); renderWork(); }
@@ -802,21 +1016,40 @@ function renderWrap(){
 }
 $("l-wrap").onclick = function(){ showWrap(true); };
 
-var WRAP = {
+var WRAPN = {
   can: [
     "Ask a table for the columns you want: <code>SELECT name, age FROM cats</code>",
     "Keep only some rows with <code>WHERE</code>, with text in quotes",
     "Put two conditions together with <code>AND</code>",
     "Sort with <code>ORDER BY</code>, and big first with <code>DESC</code>",
-    "Read the column headers of a result, and catch a missing comma"
+    "Read the column headers of a result, and catch a missing comma",
+    "Run a query from a file on your own computer: <code>node ask.js</code>"
   ],
   tips: [
     [["Ctrl", "Enter"], "runs the query, in most SQL tools"],
     [["Ctrl", "/"], "turns a line into a comment (<code>--</code>): it stays there but doesn't run"],
-    [["`SELECT * FROM …"], "first: look at the whole table, then add one part at a time"]
+    [["`SELECT * FROM …"], "first: look at the whole table, then add one part at a time"],
+    [["Ctrl", "S"], "saves the file. A ● on the tab means not saved, and Node only reads what's saved"]
   ],
   so: "Every filter and every \"sort by\" in the apps you use is a sentence like these."
 };
+var WRAPH = {
+  can: [
+    "Mix <code>AND</code> and <code>OR</code> without the trap: brackets, or <code>IN</code>",
+    "Sort by two columns, and split a list into pages with <code>LIMIT</code> and <code>OFFSET</code>",
+    "Let the table work out a number for you: <code>(SELECT MAX(age) FROM cats)</code>",
+    "Exclude with <code>NOT IN</code> and <code>NOT LIKE</code>, and know why one table proves nothing",
+    "Count groups with <code>GROUP BY</code> and name a column with <code>AS</code>",
+    "Run several queries from one file on your own computer"
+  ],
+  tips: [
+    [["Ctrl", "Enter"], "runs the query, in most SQL tools"],
+    [["`AS"], "names a column the way the code that reads it expects"],
+    [["Ctrl", "S"], "Node only reads what's saved"]
+  ],
+  so: "This is most of what a backend asks a database. Next: the server runs these queries itself."
+};
+var WRAP = HARD ? WRAPH : WRAPN;
 $("l-again").onclick = function(){
   if (!confirm("Start this task again? Your query for this task is cleared.")) return;
   S.work[S.i] = { sql: L().start, ran: false }; S.checked[S.i] = false; S.msg[S.i] = ""; S.sol[S.i] = false; save(); gotoTask(S.i);
@@ -856,6 +1089,7 @@ function renderPrimer(){
     '<div class="nav"><div class="pdots" id="pdots">' + dots + '</div>' +
     '<button class="btn" id="p-back"' + (primerIdx === 0 ? " disabled" : "") + '>← Back</button>' +
     '<button class="btn primary" id="p-next">' + (lastP ? "Let's go →" : "Next →") + '</button>' +
+    (primerIdx === 0 && !HARD ? '<a class="btn hardbtn" href="?hard">Already know SELECT? Hardcore →</a>' : "") +
     (S.primerDone ? '<button class="btn" id="p-close">Close</button>' : "") + '</div>' +
     '<div class="keys">← → to move</div></div>';
   $("p-back").onclick = function(){ if (primerIdx > 0) { primerIdx--; renderPrimer(); } };
@@ -890,9 +1124,12 @@ function mountDemo(idx, d){
   show();
 }
 
+$("l-mode").textContent = HARD ? "Normal lesson" : "Hardcore";
+$("l-mode").href = HARD ? location.pathname : "?hard";
+
 // Test hook.
 window.__S1 = { LESSONS: LESSONS, PRIMER: PRIMER, ART: ART, PREP: PREP, showWrap: showWrap, coreDone: coreDone, gotoTask: gotoTask, state: function(){ return S; },
-  run: function(sql, other){ return runSql(sql, other ? OTHER : CATS); }, check: checkSql, why: sqlWhy, ready: false };
+  run: function(sql, other){ return runSql(sql, other ? OTHER : CATS); }, check: checkSql, why: sqlWhy, ask: askOutput, HARD: HARD, ready: false };
 
 document.title = LESSON;
 $("res").innerHTML = '<div class="loading">Loading the database…</div>';
