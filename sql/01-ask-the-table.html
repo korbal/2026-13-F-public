@@ -44,6 +44,46 @@ button,input,textarea{font:inherit}
 .pdot{width:9px;height:9px;border-radius:50%;background:#dfe3e8;cursor:pointer}
 .pdot.cur{background:var(--accent)}
 .slide .keys{font-size:12px;color:var(--muted);margin-top:10px}
+.slide.wide{max-width:1180px}
+.kw{color:var(--accent)}
+.shop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:center}
+.shop-l{border:2px solid #cfd6df;border-radius:12px;padding:14px;background:#fff}
+.shop-h{font-weight:800;font-size:16px}
+.shop-f{display:flex;gap:14px;margin:10px 0;flex-wrap:wrap}
+.shop-f label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.shop-f select{font-size:16px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:4px 6px;background:#eef3fc}
+.shop-c{display:flex;justify-content:space-between;border:1px solid var(--line);border-radius:6px;padding:6px 10px;margin-top:6px;font-size:15px;background:#fbfcfd}
+.shop-c span{color:var(--muted)}
+.shop-cap{font-size:13px;color:var(--muted);margin:6px 0}
+.sqlbox{margin:0;background:#fff;border:1px solid #cfd6df;border-radius:10px;padding:12px 14px;font:18px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap}
+.rowsdemo{overflow-x:auto}
+table.dbt.big{font-size:15px;width:auto}
+table.dbt.big th,table.dbt.big td{padding:6px 14px;cursor:pointer}
+table.dbt th.litc{background:#dbe7fb;color:var(--accent)}
+table.dbt td.litc{background:#eef3fc}
+.rd-cap{margin-top:10px;font-size:16px;min-height:24px}
+.rd-cap code{background:#e9edf2;border-radius:4px;padding:0 4px}
+.words{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;padding:6px 0}
+.word{text-align:center}
+.word code{display:block;font-size:24px;font-weight:800;color:var(--accent);background:#eef3fc;border:2px solid var(--accent);border-radius:8px;padding:6px 14px}
+.word span{display:block;margin-top:6px;font-size:14px;color:var(--muted)}
+.demo{display:grid;grid-template-columns:minmax(0,40fr) minmax(0,60fr);gap:16px;margin-top:16px}
+.demo-t{overflow-x:auto}
+.demo-t table.dbt{font-size:14px}
+.demo-r{min-width:0}
+.demo .editor{border-radius:8px;overflow:hidden}
+#d-sql{display:block;width:100%;min-height:84px;resize:vertical;background:#1e1e1e;color:#d4d4d4;border:0;outline:none;padding:10px 14px;font:18px/1.5 ui-monospace,Consolas,"Cascadia Code","Liberation Mono",monospace;caret-color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center;font-size:13px;color:var(--muted)}
+.chip{font:13px ui-monospace,Consolas,monospace;border:1px solid #cfd6df;background:#f6f8fb;color:var(--ink);border-radius:6px;padding:3px 8px;cursor:pointer;text-align:left}
+.chip:hover{border-color:var(--accent)}
+.demo-res{border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:70px;max-height:46vh;overflow:auto}
+.demo-res .wait{color:var(--muted)}
+.demo-res .err{background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:8px 10px;color:var(--bad);font:14px ui-monospace,Consolas,monospace}
+.demo-res .errwhy{margin-top:8px;font-size:15px}
+.demo-res .errwhy code{background:#e9edf2;border-radius:4px;padding:0 4px}
+.demo-res .rmeta{font-size:12.5px;color:var(--muted);margin-top:6px}
+.demo-res table.dbt{width:auto;font-size:14px}
+@media (max-width:900px){.demo,.shop{grid-template-columns:1fr}.slide{padding:18px 16px}}
 
 /* ===== practice: task strip ===== */
 #practice{height:100%;display:flex;flex-direction:column;min-height:0}
@@ -266,121 +306,111 @@ function SQLT(x, y, s, size){
   var parts = s.split(/(\b(?:SELECT|FROM|WHERE|ORDER BY|AND|DESC)\b)/);
   return '<text x="' + x + '" y="' + y + '" font-size="' + (size || 15) + '" font-family="ui-monospace,Consolas,monospace" xml:space="preserve">' + parts.map(function(p){ return /^(SELECT|FROM|WHERE|ORDER BY|AND|DESC)$/.test(p) ? '<tspan fill="' + A + '" font-weight="700">' + esc(p) + '</tspan>' : '<tspan fill="' + INK + '">' + esc(p) + '</tspan>'; }).join("") + '</text>';
 }
-// A small table: cols = [[title, width]], rows = arrays, o.lit = row indexes to light up, o.litCols = column indexes.
-function TBL(x, y, cols, rows, o){
-  o = o || {}; var s = "", rh = o.rh || 22, w = 0;
-  cols.forEach(function(c){ w += c[1]; });
-  if (o.title) s += T(x, y - 8, o.title, { size: 12.5, bold: true, mono: true, fill: MUT });
-  var cx = x;
-  cols.forEach(function(c, ci){
-    var lc = o.litCols && o.litCols.indexOf(ci) >= 0;
-    s += R(cx, y, c[1], rh, { rx: 0, fill: lc ? "#dbe7fb" : "#f3f4f6", stroke: "#d6dbe1" }) + T(cx + 6, y + 15, esc(c[0]), { size: 12, bold: true, mono: true, fill: lc ? A : INK });
-    cx += c[1];
-  });
-  rows.forEach(function(r, ri){
-    var ry = y + rh * (ri + 1), lit = o.lit && o.lit.indexOf(ri) >= 0, dim = o.dim && !lit; cx = x;
-    r.forEach(function(v, ci){
-      var lc = o.litCols && o.litCols.indexOf(ci) >= 0;
-      s += R(cx, ry, cols[ci][1], rh, { rx: 0, fill: lit ? HI : lc ? "#eef3fc" : "#fff", stroke: "#e2e5e9" }) + T(cx + 6, ry + 15, esc(v), { size: 12, mono: true, fill: dim ? "#b4b9c0" : INK });
-      cx += cols[ci][1];
-    });
-  });
-  return s;
-}
-var MINI = [["Cirmi", 3, "tabby"], ["Mázli", 2, "black"], ["Bajusz", 7, "grey"], ["Füge", 5, "black"], ["Szotyi", 9, "black"]];
-var MCOLS = [["name", 74], ["age", 44], ["color", 64]];
+// SQL as HTML, keywords in blue.
+function kw(s){ return esc(s).replace(/\b(SELECT|FROM|WHERE|ORDER BY|AND|DESC|LIMIT|LIKE)\b/g, '<b class="kw">$1</b>'); }
 
+/* Slide pictures. A function returns SVG or HTML; MOUNT[name], if there is one, wires it up after it is on the page. */
 var ART = {
-  why: function(){
-    var s = "";
-    s += R(8, 8, 250, 196, { rx: 12, fill: "#fff", stroke: "#cfd6df", sw: 2 }) + T(22, 32, "Cat shelter: adopt a cat", { size: 13, bold: true });
-    s += T(22, 58, "Color", { size: 12, fill: MUT }) + R(22, 64, 104, 26, { rx: 6, fill: "#eef3fc", stroke: A }) + T(32, 82, "black  ▾", { size: 13, bold: true, fill: A });
-    s += T(140, 58, "Sort", { size: 12, fill: MUT }) + R(140, 64, 104, 26, { rx: 6, fill: "#eef3fc", stroke: A }) + T(148, 82, "oldest first ▾", { size: 12, bold: true, fill: A });
-    [["Szotyi", "9"], ["Füge", "5"], ["Mázli", "2"]].forEach(function(c, i){ var y = 104 + i * 32; s += R(22, y, 222, 26, { rx: 6, fill: "#fbfcfd" }) + T(32, y + 18, c[0], { size: 13, bold: true }) + T(232, y + 18, c[1] + " years", { size: 12, fill: MUT, anchor: "end" }); });
-    s += ARROW(266, 106, 316, 106, A);
-    s += R(322, 44, 310, 120, { rx: 10, fill: "#fbfcfd", stroke: "#cfd6df" }) + T(336, 66, "what the page asks the database:", { size: 12, fill: MUT });
-    s += SQLT(336, 94, "SELECT name, age FROM cats", 14) + SQLT(336, 118, "WHERE color = 'black'", 14) + SQLT(336, 142, "ORDER BY age DESC;", 14);
-    s += T(476, 192, "Every filter and every sort is one sentence like this.", { anchor: "middle", bold: true, size: 13 });
-    return svg(212, "A cat shelter website with two dropdowns: color black, sort oldest first. It lists Szotyi 9 years, Füge 5, Mázli 2. An arrow points to what the page asks the database: SELECT name, age FROM cats WHERE color = 'black' ORDER BY age DESC. Every filter and every sort is one sentence like this", s);
+  shop: function(){
+    var colors = ["", "black", "white", "grey", "ginger", "tabby"];
+    return '<div class="shop"><div class="shop-l"><div class="shop-h">Cat shelter: adopt a cat</div>' +
+      '<div class="shop-f"><label>Color <select id="shop-color">' + colors.map(function(c){ return '<option value="' + c + '"' + (c === "black" ? " selected" : "") + '>' + (c || "any") + '</option>'; }).join("") + '</select></label>' +
+      '<label>Sort <select id="shop-sort"><option value="">as they come</option><option value="asc">youngest first</option><option value="desc" selected>oldest first</option></select></label></div>' +
+      '<div id="shop-list"></div></div>' +
+      '<div class="shop-r"><div class="shop-cap">what the page asks the database:</div><pre class="sqlbox" id="shop-sql"></pre><div class="shop-cap">Change a filter: the question changes.</div></div></div>';
   },
+  rows: function(){ return '<div class="rowsdemo"><div class="pane-h">Table <b>cats</b></div><div id="rd-table"></div><div class="rd-cap" id="rd-cap"></div></div>'; },
   map: function(){
-    var steps = [["database", "the cats table"], ["SQL", "asks the table"], ["server", "sends JSON"], ["page", "fetch, then a table"]], s = "";
+    var steps = [["page", "shows a table"], ["server", "a route, res.json"], ["database", "tables"]], s = "";
     steps.forEach(function(st, i){
-      var x = 10 + i * 158, today = i <= 1;
-      s += R(x, 40, 136, 70, { rx: 12, fill: i === 1 ? HI : "#fff", stroke: i === 1 ? AMB : "#cfd6df", sw: 2 });
-      s += T(x + 68, 70, st[0], { anchor: "middle", bold: true, size: 15, fill: i === 1 ? AMB : INK }) + T(x + 68, 94, st[1], { anchor: "middle", size: 12, fill: MUT });
-      if (i < 3) s += ARROW(x + 138, 75, x + 156, 75, "#9aa0a6");
+      var x = 20 + i * 220, db = i === 2;
+      s += R(x, 30, 160, 70, { rx: 12, fill: db ? HI : "#fff", stroke: db ? AMB : "#cfd6df", sw: 2 });
+      s += T(x + 80, 60, st[0], { anchor: "middle", bold: true, size: 16, fill: db ? AMB : INK }) + T(x + 80, 84, st[1], { anchor: "middle", size: 12.5, fill: MUT });
     });
-    s += R(10, 130, 294, 54, { rx: 10, fill: "#fffbeb", stroke: AMB, dash: true }) + T(157, 152, "today: these two", { anchor: "middle", bold: true, size: 13, fill: AMB }) + T(157, 172, "the database lives inside this page", { anchor: "middle", size: 12, fill: AMB });
-    s += R(326, 130, 294, 54, { rx: 10, fill: "#fff", stroke: "#cfd6df", dash: true }) + T(473, 152, "this part you know", { anchor: "middle", bold: true, size: 13, fill: MUT }) + T(473, 172, "a route, res.json, fetch, rows", { anchor: "middle", size: 12, fill: MUT });
-    return svg(196, "Four boxes in a row: database (the cats table), SQL (asks the table, highlighted), server (sends JSON), page (fetch, then a table). Under the first two: today, the database lives inside this page. Under the last two: this part you know, a route, res.json, fetch, rows", s);
+    s += ARROW(184, 52, 236, 52, A) + T(210, 44, "fetch", { anchor: "middle", size: 12, mono: true, fill: A });
+    s += ARROW(404, 52, 456, 52, AMB) + T(430, 44, "SQL", { anchor: "middle", size: 13, mono: true, bold: true, fill: AMB });
+    s += ARROW(456, 80, 404, 80, "#9aa0a6") + T(430, 98, "rows", { anchor: "middle", size: 12, fill: MUT });
+    s += ARROW(236, 80, 184, 80, "#9aa0a6") + T(210, 98, "JSON", { anchor: "middle", size: 12, mono: true, fill: MUT });
+    s += R(440, 124, 180, 46, { rx: 10, fill: "#fffbeb", stroke: AMB, dash: true }) + T(530, 144, "today", { anchor: "middle", bold: true, size: 13, fill: AMB }) + T(530, 162, "inside this page", { anchor: "middle", size: 12, fill: AMB });
+    return svg(182, "The page asks the server with fetch. The server asks the database in SQL, highlighted. The database answers with rows, the server answers the page with JSON. Today the database is inside this page", s);
   },
-  select: function(){
-    var s = "";
-    s += SQLT(14, 26, "SELECT name, age FROM cats;", 16);
-    s += TBL(14, 58, MCOLS, MINI, { title: "cats", litCols: [0, 1] });
-    s += ARROW(206, 120, 266, 120, A);
-    s += TBL(274, 58, [["name", 74], ["age", 44]], MINI.map(function(r){ return [r[0], r[1]]; }), { title: "the result" });
-    s += T(420, 92, "SELECT: which columns", { size: 13, bold: true, fill: A }) + T(420, 114, "FROM: which table", { size: 13, bold: true, fill: A });
-    s += T(420, 146, "a comma between columns", { size: 12.5 }) + T(420, 168, "* means every column", { size: 12.5 });
-    return svg(200, "SELECT name, age FROM cats. The cats table has the columns name, age and color; name and age are highlighted. An arrow goes to the result: a new table with only name and age, every row. SELECT says which columns, FROM which table. A comma between columns, and star means every column", s);
+  words: function(){
+    return '<div class="words">' + [["SELECT", "give me"], ["*", "every column"], ["FROM cats", "from the cats table"], [";", "end of the question"]].map(function(w){ return '<div class="word"><code>' + esc(w[0]) + '</code><span>' + w[1] + '</span></div>'; }).join("") + '</div>';
   },
-  where: function(){
-    var s = "";
-    s += SQLT(14, 26, "SELECT * FROM cats WHERE color = 'black';", 16);
-    s += TBL(14, 58, MCOLS, MINI, { title: "cats", lit: [1, 3, 4], dim: true });
-    [117, 161, 183].forEach(function(y){ s += T(204, y, "◀ kept", { size: 12.5, bold: true, fill: AMB }); });
-    s += R(300, 52, 332, 136, { rx: 10, fill: "#fbfcfd", stroke: "#cfd6df" });
-    s += SQLT(314, 78, "WHERE age > 3", 14) + T(470, 78, "a number: as it is", { size: 12, fill: MUT });
-    s += SQLT(314, 108, "WHERE color = 'black'", 14) + T(314, 126, "text: in quotes", { size: 12, fill: AMB, bold: true });
-    s += SQLT(314, 160, "WHERE color = 'black' AND age > 3", 13) + T(314, 178, "both must be true", { size: 12, fill: MUT });
-    return svg(200, "SELECT star FROM cats WHERE color = 'black'. In the cats table the three black cats are highlighted as kept, the others are grey. Beside it: WHERE age > 3, a number as it is. WHERE color = 'black', text in quotes. WHERE color = 'black' AND age > 3: both must be true", s);
-  },
-  order: function(){
-    var s = "";
-    s += SQLT(14, 26, "... ORDER BY age;", 15);
-    s += TBL(14, 40, [["name", 74], ["age", 44]], [["Mázli", 2], ["Cirmi", 3], ["Füge", 5], ["Bajusz", 7], ["Szotyi", 9]], { litCols: [1] });
-    s += T(150, 90, "small", { size: 12, fill: MUT }) + T(150, 170, "big", { size: 12, fill: MUT }) + ARROW(166, 96, 166, 156, MUT);
-    s += SQLT(230, 26, "... ORDER BY age DESC;", 15);
-    s += TBL(230, 40, [["name", 74], ["age", 44]], [["Szotyi", 9], ["Bajusz", 7], ["Füge", 5], ["Cirmi", 3], ["Mázli", 2]], { litCols: [1] });
-    s += T(366, 90, "big", { size: 12, fill: MUT }) + T(366, 170, "small", { size: 12, fill: MUT }) + ARROW(382, 96, 382, 156, MUT);
-    s += T(440, 52, "always in this order:", { size: 12.5, bold: true });
-    ["SELECT …", "FROM …", "WHERE …", "ORDER BY …"].forEach(function(w, i){ var y = 64 + i * 30; s += R(440, y, 150, 24, { rx: 6, fill: "#eef3fc", stroke: A }) + T(450, y + 17, w, { size: 13, bold: true, mono: true, fill: A }); });
-    return svg(196, "Left: ORDER BY age lists the cats from the smallest age to the biggest. Middle: ORDER BY age DESC lists them from the biggest to the smallest. Right: the parts always come in this order: SELECT, FROM, WHERE, ORDER BY", s);
-  },
-  loop: function(){
-    var steps = [["Start wide", "SELECT *"], ["Add one part", "WHERE …"], ["Run", "Ctrl+Enter"], ["Compare", "with the table"]], s = "";
-    steps.forEach(function(st, i){
-      var x = 14 + i * 158, nw = i === 0;
-      s += R(x, 30, 136, 62, { rx: 12, fill: nw ? HI : "#fff", stroke: nw ? AMB : "#cfd6df", sw: 2 });
-      s += T(x + 68, 56, st[0], { anchor: "middle", bold: true, size: 13.5, fill: nw ? AMB : INK }) + T(x + 68, 77, st[1], { anchor: "middle", mono: true, size: 12, fill: MUT });
-      if (i < 3) s += ARROW(x + 138, 61, x + 156, 61, "#9aa0a6");
+  recipe: function(){
+    var parts = [["SELECT name, age", "which columns", 1], ["FROM cats", "which table", 1], ["WHERE color = 'black'", "which rows", 0], ["ORDER BY age DESC", "in what order", 0]], s = "";
+    parts.forEach(function(p, i){
+      var y = 12 + i * 44;
+      s += R(20, y, 300, 34, { rx: 8, fill: "#eef3fc", stroke: A }) + SQLT(34, y + 23, p[0], 15);
+      s += ARROW(326, y + 17, 360, y + 17, "#9aa0a6") + T(370, y + 22, p[1], { size: 14, bold: true }) + T(500, y + 22, p[2] ? "always" : "if you need it", { size: 12.5, fill: p[2] ? A : MUT });
     });
-    s += T(320, 124, "Wrong result? Which rows are missing, which are extra?", { anchor: "middle", size: 13, bold: true });
-    s += T(320, 146, "The rows of your result light up in the table on the left.", { anchor: "middle", size: 12.5, fill: MUT });
-    return svg(160, "The loop: Start wide with SELECT star, highlighted as new. Add one part, like WHERE. Run with Ctrl+Enter. Compare with the table. Wrong result? Which rows are missing, which are extra? The rows of your result light up in the table on the left", s);
+    s += T(20, 200, ";  ends the question", { size: 13, mono: true, fill: MUT });
+    return svg(212, "The recipe, always in this order. SELECT name, age: which columns, always. FROM cats: which table, always. WHERE color = 'black': which rows, if you need it. ORDER BY age DESC: in what order, if you need it. A semicolon ends the question", s);
+  }
+};
+var MOUNT = {
+  shop: function(){
+    function upd(){
+      var c = $("shop-color").value, so = $("shop-sort").value;
+      var sql = "SELECT name, age FROM cats" + (c ? "\nWHERE color = '" + c + "'" : "") + (so ? "\nORDER BY age" + (so === "desc" ? " DESC" : "") : "") + ";";
+      $("shop-sql").innerHTML = kw(sql);
+      var r = runSql(sql);
+      $("shop-list").innerHTML = r.rows && r.rows.length ? r.rows.map(function(row){ return '<div class="shop-c"><b>' + esc(row[0]) + '</b><span>' + row[1] + ' years</span></div>'; }).join("") : '<div class="shop-c">No cats like that today.</div>';
+    }
+    $("shop-color").onchange = upd; $("shop-sort").onchange = upd; upd();
+  },
+  rows: function(){
+    var sel = { r: 1, c: -1 };
+    function draw(){
+      var h = '<table class="dbt big"><thead><tr>' + COLS.map(function(c, i){ return '<th data-c="' + i + '"' + (sel.c === i ? ' class="litc"' : "") + '>' + esc(c) + '</th>'; }).join("") + '</tr></thead><tbody>' +
+        CATS.map(function(row, ri){ return '<tr data-r="' + ri + '"' + (sel.r === ri ? ' class="lit"' : "") + '>' + row.map(function(v, ci){ return '<td' + (typeof v === "number" ? ' class="num' : ' class="') + (sel.c === ci ? " litc" : "") + '">' + esc(v) + '</td>'; }).join("") + '</tr>'; }).join("") + '</tbody></table>';
+      $("rd-table").innerHTML = h;
+      var cap = "Click a row. Then click a column name.";
+      if (sel.c >= 0) cap = "One <b>column</b> = one fact, for every cat: <code>" + COLS[sel.c] + "</code>. Every cat has one" + (sel.c === 2 ? ", and it's always a number." : ".");
+      else if (sel.r >= 0) { var c = CATS[sel.r]; cap = "One <b>row</b> = one cat: " + esc(c[1]) + ", " + c[2] + " years old, " + esc(c[3]) + ", likes " + esc(c[4]) + ". Its id is " + c[0] + "."; }
+      $("rd-cap").innerHTML = cap;
+    }
+    $("rd-table").onclick = function(e){
+      var th = e.target.closest("th[data-c]"), tr = e.target.closest("tr[data-r]");
+      if (th) { sel.c = Number(th.dataset.c); sel.r = -1; } else if (tr) { sel.r = Number(tr.dataset.r); sel.c = -1; }
+      draw();
+    };
+    sel.r = -1; draw();
   }
 };
 
 var PRIMER = [
-  { title: "Every filter is a question", art: "why",
-    body: "Open a webshop and click a filter: only black, oldest first. The list changes at once. The page doesn't sort through every product by itself: it asks the database a question, in a language called <b>SQL</b>.<br><br>Today you write those questions.",
-    say: "Ask: what did you filter or sort today? A webshop, Spotify, KRÉTA's grades by subject. Each click sends one SQL sentence somewhere. Read the sentence on the right out loud: it's almost English." },
-  { title: "Where SQL sits", art: "map",
-    body: "A page fetches JSON from a server and shows it. But where does the server get the data? From a <b>database</b>: tables, like the ones you've drawn. The server asks them in SQL.<br><br>Today the database is a small one inside this page (it's called SQLite), so there's nothing to install, at school or at home. Later it sits behind a server. The SQL you write today stays the same.",
-    say: "This is the whole map. Point at the right half: that's what the server and fetch lessons built, with the list typed into server.js. Today only the first arrow. Next, the server asks this same question instead of using a typed-in list. Why SQLite: it runs inside the page, so the lab PCs and their own laptops behave the same. Big apps use a database server such as MySQL; for SELECT, WHERE and ORDER BY the sentences are identical." },
-  { title: "SELECT … FROM: which columns", art: "select",
-    body: "<code>SELECT</code> says which columns you want, <code>FROM</code> says which table. Commas between the columns. <code>*</code> means every column.<br><br>The answer is a new table. The real table doesn't change: you only asked.",
-    say: "Type SELECT * FROM cats; in task 1 live and run it. Then name, age. Ask: what happens to the color column? Nothing, it's just not in the answer." },
-  { title: "WHERE: only some rows", art: "where",
-    body: "<code>WHERE</code> keeps the rows that match and drops the rest. A number goes in as it is: <code>age &gt; 3</code>. Text goes in quotes: <code>color = 'black'</code>. One <code>=</code> sign, not two.<br><br>Two conditions? <code>AND</code> between them: both must be true.",
-    say: "Quotes are the trap: without them SQL thinks black is a column. Let them find it in task 2. One = sign: JavaScript's === habit will show up." },
-  { title: "ORDER BY: in which order", art: "order",
-    body: "<code>ORDER BY age</code> sorts small to big (and text A to Z). <code>DESC</code> after it turns it round: big first.<br><br>The parts always come in the same order: SELECT, FROM, WHERE, ORDER BY. Swap two, and SQL doesn't understand the sentence.",
-    say: "Ask: Cirmi and Morzsa are both 3. Which comes first? Either: SQL doesn't promise. If it matters, sort by two columns (that's for later)." },
-  { title: "Start wide", art: "loop",
-    body: "The new habit: <b>start wide</b>. <code>SELECT * FROM cats</code> first, look at the whole table, then add one part at a time and run after each. Wrong result? Compare it with the table: which rows are missing, which are extra?<br><br><kbd>Ctrl</kbd>+<kbd>Enter</kbd> runs the query, like in most SQL tools. <kbd>Ctrl</kbd>+<kbd>/</kbd> turns a line into a comment (<code>--</code>): it stays there, but doesn't run.",
-    say: "Same loop as before, the first step is new. When a query gives nothing back, the fix is almost never 'rewrite it': go back to SELECT * and add the parts one by one." }
+  { title: "Every filter is a question", art: "shop",
+    body: "A cat shelter's page. Change the color or the order: the list changes, and so does the sentence on the right. That sentence is what the page sends to the database. It's written in <b>SQL</b>.<br>You don't have to read it yet. By the end of the lesson you'll write it yourself.",
+    say: "Change the filters live: white, then any, then youngest first. Ask what changed in the sentence each time. Don't explain the words yet, only that the page asks and the database answers." },
+  { title: "What's a database?", art: "rows",
+    body: "A database keeps data in <b>tables</b>. This one has a single table, called <code>cats</code>. One <b>row</b> is one cat. One <b>column</b> is one fact about every cat: its age, its color.<br>Like a spreadsheet, but strict: every row has the same columns, and in the age column there's always a number.",
+    say: "Click Füge's row: one row, one cat. Click 'color': one column, one fact. Ask: how many rows? (8) How many columns? (5) Why an id? (every cat gets its own number, even if two have the same name)." },
+  { title: "Who asks the database?", art: "map",
+    body: "The page never reads the database itself. The page asks the server (<code>fetch</code>), the server asks the database in <b>SQL</b>, and the answer goes back as rows, then JSON.<br>Today the database is a small one inside this page (it's called SQLite), so there's nothing to install, at school or at home. Later it sits behind a server. The SQL you write today stays the same.",
+    say: "This is the whole chain. The page and the server part is what the fetch and server lessons built, with the list typed into server.js. Today only the SQL arrow. Why SQLite: it runs inside the page, so the lab PCs and their own laptops behave the same. Big apps use a database server such as MySQL; for SELECT, WHERE and ORDER BY the sentences are identical." },
+  { title: "Your first question", art: "words",
+    demo: { sql: "SELECT * FROM cats;", chips: ["SELECT * FROM cats;", "select * from cats"] },
+    body: "A question in SQL is called a <b>query</b>. Read it like a sentence: give me every column from the cats table. Run it: <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.<br>The answer is a new table. The cats table doesn't change: you only asked.",
+    say: "Before running: what will come back? Run it: everything, because we asked for everything. Then the second Try: lowercase, no semicolon, still works. Capitals for SQL's own words are a habit, so you can see them, not a rule." },
+  { title: "Only some columns", demo: { sql: "SELECT name, age FROM cats;", chips: ["SELECT name FROM cats;", "SELECT name, age FROM cats;", "SELECT age, name FROM cats;", "SELECT name, colour FROM cats;"] },
+    body: "Instead of <code>*</code>, write the columns you want, with a <b>comma</b> between them. They come back in the order you wrote them.",
+    say: "Click each Try, ask them to predict, then run. The last one has a typo on purpose: read the error together. 'no such column' means: check the spelling against the table." },
+  { title: "Only some rows: WHERE", demo: { sql: "SELECT * FROM cats WHERE age > 3;", chips: ["SELECT * FROM cats WHERE age > 3;", "SELECT * FROM cats WHERE age >= 3;", "SELECT * FROM cats WHERE age = 3;", "SELECT * FROM cats WHERE age < 3;"] },
+    body: "<code>WHERE</code> keeps the rows that match and drops the rest. The rows that stay light up in the table.<br>The signs: <code>=</code> equal · <code>&gt;</code> more than · <code>&lt;</code> less than · <code>&gt;=</code> at least · <code>&lt;=</code> at most · <code>!=</code> not equal. One <code>=</code>, not two.",
+    say: "Predict each one first. Older than 3: 4 cats. At least 3: 6, because Cirmi and Morzsa are exactly 3. The > or >= question comes back in the tasks." },
+  { title: "Text goes in quotes", demo: { sql: "SELECT * FROM cats WHERE color = black;", chips: ["SELECT * FROM cats WHERE color = black;", "SELECT * FROM cats WHERE color = 'black';", "SELECT * FROM cats WHERE color = 'Black';", "SELECT * FROM cats WHERE name = 'Füge';"] },
+    body: "A number goes in as it is. <b>Text goes in quotes</b>, like in JavaScript: <code>'black'</code>. Without quotes, SQL thinks <code>black</code> is the name of a column.<br>Write the text exactly as it is in the table.",
+    say: "Run the first one on purpose and read the error together. Add the quotes. Then 'Black' with a capital: 0 rows and no error. Here capitals count (in MySQL they usually don't), so copy what's in the table." },
+  { title: "Two conditions: AND", demo: { sql: "SELECT * FROM cats WHERE color = 'black' AND age > 3;", chips: ["SELECT * FROM cats WHERE color = 'black';", "SELECT * FROM cats WHERE age > 3;", "SELECT * FROM cats WHERE color = 'black' AND age > 3;"] },
+    body: "<code>AND</code> joins two conditions. A row stays only if <b>both</b> are true. One <code>WHERE</code>, then <code>AND</code>.",
+    say: "Run black only (3 cats), older than 3 only (4), then both (2). Ask why Mázli dropped out: black, but only 2." },
+  { title: "Sorting: ORDER BY", demo: { sql: "SELECT name, age FROM cats ORDER BY age;", chips: ["SELECT name, age FROM cats ORDER BY age;", "SELECT name, age FROM cats ORDER BY age DESC;", "SELECT name, age FROM cats ORDER BY name;", "SELECT name, age FROM cats WHERE color = 'black' ORDER BY age DESC;", "SELECT name, age FROM cats ORDER BY age DESC WHERE color = 'black';"] },
+    body: "<code>ORDER BY</code> sorts: small to big, A to Z. <code>DESC</code> after the column turns it round: big first. It goes at the end.",
+    say: "Predict who's first each time. The last Try has the parts in the wrong order on purpose: syntax error near WHERE. That's the next slide." },
+  { title: "The recipe", art: "recipe",
+    body: "The parts always go in this order. Only SELECT and FROM are a must.<br>The habit for today: <b>start wide</b>. Write <code>SELECT * FROM cats</code>, run it, then add one part at a time and run after each. Wrong answer? Compare it with the table: which rows are missing, which are extra?<br><kbd>Ctrl</kbd>+<kbd>/</kbd> turns a line into a comment (<code>--</code>): it stays there but doesn't run.",
+    say: "Now the tasks. Task 1 is the same as the first-question and columns slides, so nobody is lost at the start. The slides stay open from the Slides link: the Try boxes work there too." }
 ];
 
 /* ====================================================================
@@ -561,14 +591,13 @@ function renderTable(){
   $("tablepane").innerHTML = '<div class="pane-h">Table <b>cats</b></div>' + tableHtml(COLS, CATS, litRows(res)) +
     '<div class="pane-n">' + CATS.length + ' rows · ' + (res ? "the rows in your result are lit" : "read-only: queries only ask, they don't change it") + '</div>';
 }
-function renderRes(){
-  var r = UI.last, h = "";
-  if (!r) h = '<div class="wait">Press <b>▶ Run</b> or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>. The result shows here.</div>';
-  else if (r.error) { var w = sqlWhy(r.error, UI.lastSql); h = '<div class="err">Error: ' + esc(r.error) + '</div>' + (w ? '<div class="errwhy">' + w + '</div>' : ""); }
-  else if (r.none) h = '<div class="wait">The query ran, but there is nothing to show: only a <code>SELECT</code> gives back rows.</div>';
-  else h = '<div class="pane-h">Result</div>' + tableHtml(r.cols, r.rows) + '<div class="rmeta">' + r.rows.length + ' row' + (r.rows.length === 1 ? "" : "s") + ' · ' + r.cols.length + ' column' + (r.cols.length === 1 ? "" : "s") + (r.n > 1 ? " · " + r.n + " queries ran, this is the last one" : "") + '</div>';
-  $("res").innerHTML = h;
+function resHtml(r, sql){
+  if (!r) return '<div class="wait">Press <b>▶ Run</b> or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>. The result shows here.</div>';
+  if (r.error) { var w = sqlWhy(r.error, sql); return '<div class="err">Error: ' + esc(r.error) + '</div>' + (w ? '<div class="errwhy">' + w + '</div>' : ""); }
+  if (r.none) return '<div class="wait">The query ran, but there is nothing to show: only a <code>SELECT</code> gives back rows.</div>';
+  return '<div class="pane-h">Result</div>' + tableHtml(r.cols, r.rows) + '<div class="rmeta">' + r.rows.length + ' row' + (r.rows.length === 1 ? "" : "s") + ' · ' + r.cols.length + ' column' + (r.cols.length === 1 ? "" : "s") + (r.n > 1 ? " · " + r.n + " queries ran, this is the last one" : "") + '</div>';
 }
+function renderRes(){ $("res").innerHTML = resHtml(UI.last, UI.lastSql); }
 function renderSol(){
   var box = $("solbox"), les = L();
   if (!(S.sol[S.i] && !S.done[S.i])) { box.classList.add("hidden"); return; }
@@ -763,6 +792,7 @@ $("l-slides").onclick = function(){ primerIdx = 0; showPrimer(true); };
 document.addEventListener("keydown", function(e){
   if (!$("wrap").classList.contains("hidden")) { if (e.key === "Escape") showWrap(false); return; }
   if (!$("primer").classList.contains("hidden")) {
+    if (/^(TEXTAREA|INPUT|SELECT)$/.test(e.target.tagName)) return;
     if (e.key === "ArrowRight" || e.key === "ArrowLeft") { primerIdx = Math.max(0, Math.min(PRIMER.length - 1, primerIdx + (e.key === "ArrowRight" ? 1 : -1))); renderPrimer(); }
     if (e.key === "N" && e.shiftKey) { showSay = !showSay; renderPrimer(); }
     return;
@@ -778,11 +808,12 @@ function showPrimer(on){ $("primer").classList.toggle("hidden", !on); if (on) re
 function renderPrimer(){
   var Pr = PRIMER[primerIdx], lastP = primerIdx === PRIMER.length - 1, dots = "";
   for (var i = 0; i < PRIMER.length; i++) dots += '<span class="pdot' + (i === primerIdx ? " cur" : "") + '" data-slide="' + i + '"></span>';
-  $("primer").innerHTML = '<div class="slide">' + '<a class="homebtn" href="../index.html">← Back to home</a>' +
+  $("primer").innerHTML = '<div class="slide' + (Pr.demo || Pr.art === "shop" || Pr.art === "rows" ? " wide" : "") + '">' + '<a class="homebtn" href="../index.html">← Back to home</a>' +
     '<div class="kicker">' + LESSON + ' · ' + (primerIdx + 1) + ' of ' + PRIMER.length + '</div>' +
     '<h2>' + esc(Pr.title) + '</h2>' +
-    '<div class="art">' + ART[Pr.art]() + '</div>' +
+    (Pr.art ? '<div class="art">' + ART[Pr.art]() + '</div>' : "") +
     '<p>' + Pr.body + '</p>' +
+    (Pr.demo ? demoHtml(Pr.demo) : "") +
     (showSay ? '<div class="say"><b>Teacher:</b> ' + esc(Pr.say) + '</div>' : "") +
     '<div class="nav"><div class="pdots" id="pdots">' + dots + '</div>' +
     '<button class="btn" id="p-back"' + (primerIdx === 0 ? " disabled" : "") + '>← Back</button>' +
@@ -793,6 +824,32 @@ function renderPrimer(){
   $("p-next").onclick = function(){ if (!lastP) { primerIdx++; renderPrimer(); return; } S.primerDone = true; save(); showPrimer(false); };
   if ($("p-close")) $("p-close").onclick = function(){ showPrimer(false); };
   $("pdots").onclick = function(e){ var d = e.target.closest(".pdot"); if (d) { primerIdx = Number(d.dataset.slide); renderPrimer(); } };
+  if (!SQL) return;
+  if (Pr.art && MOUNT[Pr.art]) MOUNT[Pr.art]();
+  if (Pr.demo) mountDemo(primerIdx, Pr.demo);
+}
+
+/* A live query box on a slide: the teacher types or picks a Try, runs it, the class sees the answer. Nothing is saved. */
+var DEMO = {};
+function demoHtml(d){
+  return '<div class="demo"><div class="demo-t"><div class="pane-h">Table <b>cats</b></div><div id="d-table"></div></div><div class="demo-r">' +
+    '<div class="editor"><div class="edtabs"><div class="edtab">query.sql</div><div class="sp"></div><button class="runbtn" id="d-run" title="Ctrl+Enter">▶ Run</button></div><textarea id="d-sql" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Try a query"></textarea></div>' +
+    (d.chips ? '<div class="chips"><span>Try:</span>' + d.chips.map(function(c, i){ return '<button class="chip" data-c="' + i + '">' + esc(c) + '</button>'; }).join("") + '</div>' : "") +
+    '<div class="demo-res" id="d-res"></div></div></div>';
+}
+function mountDemo(idx, d){
+  var ta = $("d-sql"), last = null;
+  ta.value = DEMO[idx] !== undefined ? DEMO[idx] : d.sql;
+  function show(){
+    $("d-table").innerHTML = tableHtml(COLS, CATS, litRows(last && !last.error && !last.none ? last : null));
+    $("d-res").innerHTML = resHtml(last, ta.value);
+  }
+  function go(){ DEMO[idx] = ta.value; last = runSql(ta.value); show(); }
+  ta.addEventListener("input", function(){ DEMO[idx] = ta.value; });
+  ta.addEventListener("keydown", function(e){ if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); go(); } });
+  $("d-run").onclick = go;
+  document.querySelectorAll(".chip").forEach(function(b){ b.onclick = function(){ ta.value = d.chips[Number(b.dataset.c)]; DEMO[idx] = ta.value; last = null; show(); ta.focus(); }; });
+  show();
 }
 
 // Test hook.
