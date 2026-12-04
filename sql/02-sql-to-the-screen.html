@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 12 · SQL to the screen</title>
+<style>
+:root{
+  --accent:#2f6fde; --ink:#1c2430; --muted:#6b7280; --line:#e3e6ea; --soft:#f6f7f9; --ok:#2e9e5b; --warn:#b45309; --bad:#b91c1c; --amber:#f2b04a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--soft);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.mono,code,kbd{font-family:ui-monospace,Consolas,"Cascadia Code","Liberation Mono",monospace}
+button,input,textarea{font:inherit}
+.btn{border:1px solid #d3d7dd;background:#fff;color:var(--ink);border-radius:8px;padding:7px 14px;font-size:14px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.hidden{display:none!important}
+
+/* ===== slides ===== */
+#wrap{position:fixed;inset:0;z-index:21;background:rgba(28,36,48,.55);overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:32px 16px}
+.wrapcard h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:22px 0 0}
+.can{list-style:none;padding:0;margin:6px 0 0}
+.can li{font-size:17px;line-height:1.45;padding:7px 0 7px 32px;position:relative;border-bottom:1px solid var(--line)}
+.can li:before{content:"✓";position:absolute;left:6px;top:6px;color:var(--accent);font-weight:800;font-size:18px}
+.can code,.tips code,.wrapstat code{background:#e9edf2;border-radius:4px;padding:0 4px;font-size:.88em}
+.tips{display:grid;grid-template-columns:max-content 1fr;gap:8px 16px;align-items:center;margin-top:8px;font-size:15px}
+.tips kbd{font-size:12.5px;border:1px solid #cfd4da;border-bottom-width:2px;border-radius:4px;padding:1px 5px;background:#fff}
+.wrapstat{font-size:15px!important;color:var(--muted)}
+@media (max-width:600px){.tips{grid-template-columns:1fr;gap:2px}.tips>div:nth-child(2n){margin-bottom:8px}}
+#primer{position:fixed;inset:0;z-index:20;background:var(--soft);overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:32px 16px}
+.slide{background:#fff;border:1px solid var(--line);border-radius:16px;max-width:860px;width:100%;padding:26px 34px;box-shadow:0 2px 10px rgba(0,0,0,.06);margin:auto 0}
+.slide .kicker{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.slide h2{font-size:28px;margin:4px 0 16px}
+.slide .art{background:#fbfcfd;border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto}
+.slide .art svg{width:100%;min-width:520px;height:auto;display:block}
+.slide p{font-size:17px;line-height:1.65;margin:14px 0 0}
+.slide p code{background:#e9edf2;border-radius:4px;padding:0 4px;font-size:.9em}
+.slide .say{margin-top:16px;background:#1c2430;color:#e8ecf1;border-radius:10px;padding:12px 14px;font-size:14px}
+.slide .nav{display:flex;align-items:center;gap:10px;margin-top:20px;flex-wrap:wrap}
+.pdots{display:flex;gap:6px;margin-right:auto}
+.pdot{width:9px;height:9px;border-radius:50%;background:#dfe3e8;cursor:pointer}
+.pdot.cur{background:var(--accent)}
+.slide .keys{font-size:12px;color:var(--muted);margin-top:10px}
+.slide.wide{max-width:1180px}
+.jrny{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr) 34px minmax(0,1fr);align-items:stretch}
+.jarrow{display:flex;align-items:center;justify-content:center;font-size:26px;color:#9aa0a6}
+.jbox{border:2px solid #cfd6df;border-radius:12px;padding:12px 14px;background:#fff}
+.jbox.today{border-color:#d97706;background:#fffbeb;box-shadow:0 0 0 4px #fde68a}
+.jtag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:#e7f6ec;color:#15803d}
+.jbox.today .jtag{background:#d97706;color:#fff}
+.jbox.started .jtag{background:#eef3fc;color:var(--accent)}
+.jroad span.s{color:var(--accent);border-color:#c9d8f5;background:#f3f7fd}
+.jbox h4{margin:8px 0 2px;font-size:22px}
+.jsub{font-size:14px;color:var(--muted);margin-bottom:8px}
+.jbox ul{margin:0;padding-left:18px;font-size:15px;line-height:1.5}
+.jbox pre{margin:10px 0 0;background:#1e1e1e;color:#d4d4d4;border-radius:8px;padding:8px 10px;font:14px/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap}
+.jprob{margin-top:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center;border:2px dashed #d97706;border-radius:12px;padding:12px 14px;background:#fff}
+.jprob pre{margin:0;background:#1e1e1e;color:#d4d4d4;border-radius:8px;padding:8px 10px;font:14px/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap}
+.jprob p{margin:0!important;font-size:16px!important}
+.jroad{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:14px;font-size:14px}
+.jroad span{border:1px solid var(--line);border-radius:999px;padding:4px 11px;background:#fff}
+.jroad span.d{color:#15803d;border-color:#bfe3cb;background:#f1faf4}
+.jroad span.t{color:#fff;background:#d97706;border-color:#d97706;font-weight:700}
+.jroad i{font-style:normal;color:#9aa0a6}
+@media (max-width:760px){.jrny{grid-template-columns:1fr}.jarrow{transform:rotate(90deg);height:30px}.jprob{grid-template-columns:1fr}}
+.kw{color:var(--accent)}
+.shop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:center}
+.shop-l{border:2px solid #cfd6df;border-radius:12px;padding:14px;background:#fff}
+.shop-h{font-weight:800;font-size:16px}
+.shop-f{display:flex;gap:14px;margin:10px 0;flex-wrap:wrap}
+.shop-f label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.shop-f select{font-size:16px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:4px 6px;background:#eef3fc}
+.shop-c{display:flex;justify-content:space-between;border:1px solid var(--line);border-radius:6px;padding:6px 10px;margin-top:6px;font-size:15px;background:#fbfcfd}
+.shop-c span{color:var(--muted)}
+.shop-cap{font-size:13px;color:var(--muted);margin:6px 0}
+.sqlbox{margin:0;background:#fff;border:1px solid #cfd6df;border-radius:10px;padding:12px 14px;font:18px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap}
+.rowsdemo{overflow-x:auto}
+table.dbt.big{font-size:15px;width:auto}
+table.dbt.big th,table.dbt.big td{padding:6px 14px;cursor:pointer}
+table.dbt th.litc{background:#dbe7fb;color:var(--accent)}
+table.dbt td.litc{background:#eef3fc}
+.rd-cap{margin-top:10px;font-size:16px;min-height:24px}
+.rd-cap code{background:#e9edf2;border-radius:4px;padding:0 4px}
+.words{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;padding:6px 0}
+.word{text-align:center}
+.word code{display:block;font-size:24px;font-weight:800;color:var(--accent);background:#eef3fc;border:2px solid var(--accent);border-radius:8px;padding:6px 14px}
+.word span{display:block;margin-top:6px;font-size:14px;color:var(--muted)}
+.demo{display:grid;grid-template-columns:minmax(0,40fr) minmax(0,60fr);gap:16px;margin-top:16px}
+.demo-t{overflow-x:auto}
+.demo-t table.dbt{font-size:14px}
+.demo-r{min-width:0}
+.demo .editor{border-radius:8px;overflow:hidden}
+#d-sql{display:block;width:100%;min-height:84px;resize:vertical;background:#1e1e1e;color:#d4d4d4;border:0;outline:none;padding:10px 14px;font:18px/1.5 ui-monospace,Consolas,"Cascadia Code","Liberation Mono",monospace;caret-color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center;font-size:13px;color:var(--muted)}
+.chip{font:13px ui-monospace,Consolas,monospace;border:1px solid #cfd6df;background:#f6f8fb;color:var(--ink);border-radius:6px;padding:3px 8px;cursor:pointer;text-align:left}
+.chip:hover{border-color:var(--accent)}
+.demo-res{border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:70px;max-height:46vh;overflow:auto}
+.demo-res .wait{color:var(--muted)}
+.demo-res .err{background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:8px 10px;color:var(--bad);font:14px ui-monospace,Consolas,monospace}
+.demo-res .errwhy{margin-top:8px;font-size:15px}
+.demo-res .errwhy code{background:#e9edf2;border-radius:4px;padding:0 4px}
+.demo-res .rmeta{font-size:12.5px;color:var(--muted);margin-top:6px}
+.demo-res table.dbt{width:auto;font-size:14px}
+@media (max-width:900px){.demo,.shop{grid-template-columns:1fr}.slide{padding:18px 16px}}
+
+/* ===== practice: task strip ===== */
+#practice{height:100%;display:flex;flex-direction:column;min-height:0}
+.strip{flex:none;background:var(--soft);border-bottom:1px solid #c9ced6;padding:10px 16px;display:grid;grid-template-columns:240px minmax(0,1fr) auto;gap:20px;align-items:start}
+.who .kicker{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.who .ltitle{font-size:17px;font-weight:800;margin:1px 0 6px}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dot{width:10px;height:10px;border-radius:50%;background:#dfe3e8;cursor:pointer;border:0;padding:0}
+.dot.done{background:var(--accent)} .dot.used{background:var(--amber)} .dot.cur{outline:2px solid var(--accent);outline-offset:2px}
+.modes{display:inline-flex;margin-top:8px;border:1px solid #cfd6df;border-radius:8px;overflow:hidden;font-size:12.5px}
+.modes a{padding:4px 10px;color:var(--ink);text-decoration:none;background:#fff;white-space:nowrap}
+.modes a+a{border-left:1px solid #cfd6df}
+.modes a.cur{background:var(--ink);color:#fff;font-weight:700;cursor:default}
+.modes a:not(.cur):hover{background:#eef3fc}
+.modes span{color:inherit;opacity:.75;font-weight:400;margin-left:4px}
+.hardcard p{font-size:16px;line-height:1.55;margin:10px 0 0}
+.links{font-size:12px;color:var(--muted);margin-top:8px;display:flex;gap:10px;flex-wrap:wrap}
+.links a{color:var(--muted);cursor:pointer;text-decoration:underline}
+.homebtn{display:inline-block;margin:0 0 10px;padding:6px 14px;border:2px solid var(--accent);border-radius:8px;background:#fff;color:var(--accent);font-size:14px;font-weight:700;text-decoration:none;line-height:1.3}
+.homebtn:hover{background:var(--accent);color:#fff}
+.do .sentence{font-size:17px;line-height:1.45}
+.do .sub{font-size:14px;color:var(--muted);margin-top:3px}
+.do code{background:#e9edf2;border-radius:4px;padding:0 4px;font-size:.88em;color:var(--ink)}
+.do kbd,.slide kbd{font-size:12px;border:1px solid #cfd4da;border-bottom-width:2px;border-radius:4px;padding:0 4px;background:#fff;color:var(--ink)}
+.result{margin-top:6px;font-size:14px}
+.result .no{color:var(--bad);font-weight:700}
+.result .yes{color:var(--ok);font-weight:700}
+.result .dim{color:var(--muted)}
+.result code{background:#e9edf2;border-radius:4px;padding:0 4px;font-size:.88em}
+.hints{margin-top:6px;background:#fff8e6;border:1px solid #f5e2b0;border-radius:8px;padding:6px 10px;font-size:14px}
+.hints div+div{margin-top:4px}
+.hints b{color:var(--warn)}
+.hints code{background:#fff;border-radius:4px;padding:0 4px;font-size:.88em}
+.note{margin-top:6px;font-size:13px;color:var(--warn)}
+.actions{display:flex;gap:8px;align-items:center;padding-top:4px;flex-wrap:wrap}
+.predict{display:inline-block;border:2px dashed #7c3aed;border-radius:6px;padding:0 6px;margin:0 6px 2px 0;color:#6d28d9;font-weight:700;background:#faf5ff}
+
+/* ===== practice: the table on the left, the query and its result on the right ===== */
+.work{flex:1;display:grid;grid-template-columns:minmax(260px,36fr) 64fr;min-height:0}
+.tablepane{background:#fff;border-right:1px solid var(--line);overflow:auto;padding:12px 14px}
+.pane-h{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.pane-h b{color:var(--ink);text-transform:none;letter-spacing:0;font-size:15px;font-family:ui-monospace,Consolas,monospace}
+.pane-n{font-size:12.5px;color:var(--muted);margin-top:8px}
+table.dbt{border-collapse:collapse;font:13px ui-monospace,Consolas,monospace;width:100%}
+table.dbt th{background:#f3f4f6;text-align:left;padding:5px 8px;border:1px solid #dde1e6;font-weight:700;white-space:nowrap}
+table.dbt td{padding:4px 8px;border:1px solid #e6e9ed;white-space:nowrap}
+table.dbt td.num{text-align:right}
+table.dbt tr.lit td{background:#fef3c7}
+.right{display:flex;flex-direction:column;min-height:0;min-width:0}
+.steps{margin:0;padding-left:22px;font-size:15px;line-height:1.55}
+.steps li{margin:0 0 8px}
+.steps a{color:var(--accent);font-weight:700}
+.steps code{background:#e9edf2;border-radius:4px;padding:0 4px}
+.steps kbd,.slide kbd{font-size:12.5px;border:1px solid #cfd4da;border-bottom-width:2px;border-radius:4px;padding:1px 5px;background:#fff}
+.machinehead{font-weight:800;font-size:16px;margin:0 0 8px}
+.hardbtn{border-color:#1c2430;background:#1c2430;color:#fff;text-decoration:none}
+.hardbtn:hover{background:#000}
+.solbox{flex:none;border-bottom:2px solid #f2b04a;background:#fffaf0;padding:8px 14px;font-size:14px}
+.solbox h4{margin:0 0 4px;color:var(--warn);font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+.solbox pre{margin:4px 0 0;white-space:pre-wrap;font:13.5px ui-monospace,Consolas,monospace;background:#fff;border:1px solid #f5e2b0;border-radius:6px;padding:6px 8px}
+.editor{flex:none;background:#1e1e1e;display:flex;flex-direction:column}
+.edtabs{display:flex;align-items:center;gap:10px;background:#252526;padding:0 8px 0 0}
+.edtab{background:#1e1e1e;color:#fff;font-size:13px;padding:7px 14px;border-top:2px solid var(--accent)}
+.edtabs .sp{flex:1}
+.runbtn{background:#2e9e5b;border:0;color:#fff;border-radius:6px;padding:5px 14px;font-size:13px;font-weight:700;cursor:pointer;margin:4px 0}
+.runbtn:hover{background:#25834a}
+#ans{display:block;width:100%;min-height:170px;resize:vertical;background:#1e1e1e;color:#d4d4d4;border:0;outline:none;padding:10px 14px;font:13.5px/1.5 ui-monospace,Consolas,"Cascadia Code","Liberation Mono",monospace;caret-color:#fff;tab-size:2}
+#ans:read-only{color:#9aa0a6}
+.edbar{background:#007acc;color:#fff;font-size:12px;padding:3px 12px;display:flex;gap:16px;flex-wrap:wrap}
+.respane{flex:1;min-height:160px;overflow:auto;background:#fff;padding:10px 14px;border-top:1px solid var(--line)}
+.respane .wait{color:var(--muted)}
+.respane .err{background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:8px 10px;color:var(--bad);font:13.5px ui-monospace,Consolas,monospace}
+.respane .errwhy{margin-top:8px;font-size:14px}
+.respane .errwhy code{background:#e9edf2;border-radius:4px;padding:0 4px;font-size:.9em}
+.respane .rmeta{font-size:12.5px;color:var(--muted);margin-top:8px}
+.respane table.dbt{width:auto;min-width:200px}
+.loading{padding:40px;text-align:center;color:var(--muted);font-size:16px}
+
+@media (max-width:900px){
+  .strip{grid-template-columns:1fr;gap:8px}
+  .work{grid-template-columns:1fr;display:block;overflow:auto}
+  .tablepane{border-right:0;border-bottom:1px solid var(--line);max-height:300px}
+  #practice{height:auto;min-height:100%}
+  html,body{height:auto}
+  .respane{min-height:200px}
+}
+/* ===== Lesson 12: the chain, JSON, the route box ===== */
+.chain{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stop{border:2px solid #cfd6df;border-radius:12px;padding:10px 12px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.stop:hover{border-color:var(--accent)}
+.stop.on{border-color:#d97706;background:#fffbeb;box-shadow:0 0 0 4px #fde68a}
+.stop b{display:block;font-size:17px}
+.stop span{font-size:13px;color:var(--muted)}
+.stop code{display:block;margin-top:6px;font-size:12.5px;background:#e9edf2;border-radius:4px;padding:2px 5px;white-space:pre-wrap}
+.chain-show{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
+.chain-cap{font-size:16px;margin-bottom:8px}
+.chain-cap code{background:#e9edf2;border-radius:4px;padding:0 4px}
+.chain-nav{margin-top:10px}
+pre.code{margin:0;background:#1e1e1e;color:#d4d4d4;border-radius:8px;padding:8px 12px;font:14px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-x:auto}
+pre.term{margin:0;background:#0c0c0c;color:#d9d9d9;border-radius:8px;padding:8px 12px;font:13.5px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-x:auto}
+pre.term .g{color:#3fc33f} pre.term .r{color:#f87171} pre.term .y{color:#e5c07b} pre.term .note{color:#8b949e}
+.jsonv{margin:0;font:13.5px/1.6 ui-monospace,Consolas,monospace;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;overflow-x:auto;white-space:pre}
+.jsonv .jl{cursor:pointer;border-radius:4px;padding:0 3px}
+.jsonv .jl.lit{background:#fef3c7}
+.jsonv .k{color:#a31515}
+.twocol{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);gap:16px;align-items:start}
+.rdemo{display:grid;grid-template-columns:minmax(0,50fr) minmax(0,50fr);gap:16px;margin-top:16px}
+#d-code{display:block;width:100%;min-height:118px;resize:vertical;background:#1e1e1e;color:#d4d4d4;border:0;outline:none;padding:10px 14px;font:15px/1.5 ui-monospace,Consolas,"Cascadia Code","Liberation Mono",monospace;caret-color:#fff;tab-size:2}
+.outbox{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px;background:#fff}
+.outbox .oh{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:4px}
+.outbox .bad{color:var(--bad);font:13.5px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap}
+.outbox .sent{font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre;overflow-x:auto;max-height:180px;overflow-y:auto}
+.mini{border:1px solid #cfd6df;border-radius:8px;overflow:hidden;background:#fff}
+.mini .bar{background:#f3f4f6;padding:4px 8px;font:12.5px ui-monospace,Consolas,monospace;color:var(--muted);border-bottom:1px solid #cfd6df}
+.mini .body{padding:8px 10px;font-size:14px;max-height:230px;overflow:auto}
+.mini h5{margin:0 0 4px;font-size:16px}
+.mini .info{color:#666;font-size:12.5px;margin-bottom:4px}
+.mini .msg{color:#b91c1c;font-weight:700}
+.mini .down{color:var(--muted)}
+.mini .down b{display:block;color:var(--ink);font-size:16px}
+.mini table{border-collapse:collapse;font-size:13px}
+.mini th,.mini td{border:1px solid #ccc;padding:3px 8px;text-align:left}
+.mini th{background:#f3f4f6}
+.loop4{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.loop4 li{border:2px solid #cfd6df;border-radius:12px;padding:10px 12px;background:#fff;font-size:15px;line-height:1.45}
+.loop4 li b{display:block;font-size:17px;margin-bottom:4px}
+.loop4 li code{background:#e9edf2;border-radius:4px;padding:0 4px;font-size:.9em}
+.loop4 li.new{border-color:#d97706;background:#fffbeb}
+details.setup{margin-bottom:12px}
+details.setup summary{cursor:pointer;font-weight:800;font-size:16px;margin:0 0 8px}
+.respane pre.term{max-height:260px}
+@media (max-width:900px){.chain,.loop4{grid-template-columns:1fr 1fr}.rdemo,.twocol{grid-template-columns:1fr}}
+@media (max-width:520px){.chain,.loop4{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="primer" class="hidden"></div>
+<div id="wrap" class="hidden"></div>
+
+<div id="practice">
+  <div class="strip">
+    <div class="who">
+      <a class="homebtn" href="../index.html">← Back to home</a>
+      <div class="kicker" id="t-kicker"></div>
+      <div class="ltitle" id="t-title"></div>
+      <div class="dots" id="dots"></div>
+      <div class="links"><a id="l-slides">Slides</a><a id="l-again">Start task again</a><a id="l-wrap" class="hidden">What you can do now</a><a id="l-reset">Reset all</a></div>
+      <div class="modes" id="modes" role="navigation" aria-label="Normal or hardcore"></div>
+    </div>
+    <div class="do">
+      <div class="sentence" id="t-do"></div>
+      <div class="sub" id="t-sub"></div>
+      <div class="result" id="t-result"></div>
+      <div class="hints hidden" id="t-hints"></div>
+      <div class="note hidden" id="t-note"></div>
+    </div>
+    <div class="actions" id="t-actions"></div>
+  </div>
+  <div class="work" id="work">
+    <div class="tablepane" id="tablepane"></div>
+    <div class="right">
+      <div class="solbox hidden" id="solbox"></div>
+      <div class="editor">
+        <div class="edtabs"><div class="edtab" id="edtab">paste here</div><div class="sp"></div><button class="runbtn" id="run" title="Ctrl+Enter">✓ Check</button></div>
+        <textarea id="ans" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Paste what the browser or the terminal shows"></textarea>
+      </div>
+      <div class="respane" id="res"></div>
+    </div>
+  </div>
+</div>
+
+<script src="lib/sql-wasm.js"></script>
+<script>
+(function(){
+"use strict";
+
+var $ = function(id){ return document.getElementById(id); };
+var PREP = /[?&]prep(=|&|$)/.test(location.search);
+// ?hard: the hardcore version. Same slides, same cats, same starter, harder routes, no hints, its own progress.
+var HARD = /[?&]hard(=|&|$)/.test(location.search);
+var LESSON = "Lesson 12 · SQL to the screen" + (HARD ? " · Hardcore" : "");
+var SHORT = "Lesson 12" + (HARD ? " · Hardcore" : "");
+
+function esc(s){ return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+/* ====================================================================
+   The data: Lesson 11's cats, the same rows as cats.sql in the starter.
+   The page runs the same SQLite (sql.js) as the starter's db.js, so it
+   knows what every route answers.
+   ==================================================================== */
+
+var COLS = ["id", "name", "age", "color", "hobby"];
+var CATS = [
+  [1, "Cirmi", 3, "tabby", "sleeping"],
+  [2, "Mázli", 2, "black", "boxes"],
+  [3, "Bajusz", 7, "grey", "birds"],
+  [4, "Pamacs", 2, "white", "yarn"],
+  [5, "Füge", 5, "black", "sleeping"],
+  [6, "Bogyó", 4, "ginger", "boxes"],
+  [7, "Szotyi", 9, "black", "birds"],
+  [8, "Morzsa", 3, "white", "yarn"]
+];
+function q(v){ return typeof v === "number" ? String(v) : "'" + String(v).replace(/'/g, "''") + "'"; }
+var SEED = "CREATE TABLE cats (id INTEGER PRIMARY KEY, name TEXT, age INTEGER, color TEXT, hobby TEXT);\n" +
+  "INSERT INTO cats VALUES " + CATS.map(function(r){ return "(" + r.map(q).join(", ") + ")"; }).join(", ") + ";";
+var VALUES = {};
+CATS.forEach(function(r){ r.forEach(function(v){ if (typeof v === "string") VALUES[v.toLowerCase()] = true; }); });
+
+var SQL = null;
+function oneLine(s){ return String(s).replace(/\s+/g, " ").trim(); }
+// What the starter's ask() does: one query, the rows as objects. { rows, cols } or { error }.
+function ask(sql, values){
+  if (!String(sql || "").trim()) return { error: "ask() got no SQL: the text between its brackets is empty." };
+  var db = new SQL.Database();
+  try {
+    db.run(SEED);
+    var st = db.prepare(sql);
+    if (values) st.bind(values);
+    var cols = st.getColumnNames(), rows = [];
+    while (st.step()) rows.push(st.getAsObject());
+    st.free();
+    return { rows: rows, cols: cols };
+  } catch (e) {
+    return { error: String(e && e.message || e) };
+  } finally { db.close(); }
+}
+// The line db.js prints in the terminal for one query.
+function sqlLine(sql, values, r){ return "SQL: " + oneLine(sql) + (values ? "   with " + JSON.stringify(values) : "") + "   ->   " + (r.error ? "Error: " + r.error : r.rows.length + (r.rows.length === 1 ? " row" : " rows")); }
+// JSON the way a browser shows it, one row per line so it can be read on a slide.
+function jsonText(v){
+  if (!Array.isArray(v)) return JSON.stringify(v);
+  if (!v.length) return "[]";
+  return "[\n" + v.map(function(o){ return "  " + JSON.stringify(o); }).join(",\n") + "\n]";
+}
+
+// The query without comments and without what's inside quotes: for looking at the shape of it.
+function bare(sql){ return String(sql).replace(/--[^\n]*/g, " ").replace(/'[^']*'?/g, "''").replace(/"[^"]*"?/g, '""'); }
+
+// A SQLite error, in plain words.
+function sqlWhy(err, sql){
+  var m, b = bare(sql || "");
+  if ((m = /no such column: ([^\s<]+)/.exec(err))) {
+    var w = m[1];
+    if (VALUES[w.toLowerCase()] || !/^(id|name|age|color|hobby)$/i.test(w) && /^[a-záéíóöőúüű]+$/i.test(w) && !/colou?r|nam|ag|hob/i.test(w))
+      return "SQL read <code>" + esc(w) + "</code> as the name of a column. Text you compare with goes in quotes: <code>'" + esc(w) + "'</code>.";
+    return "There's no column called <code>" + esc(w) + "</code>. The columns of cats: <code>" + COLS.join("</code>, <code>") + "</code>. (If you meant text, put it in quotes.)";
+  }
+  if ((m = /no such table: ([^\s<]+)/.exec(err))) return "There's no table called <code>" + esc(m[1]) + "</code>. The table is called <code>cats</code>.";
+  if (/,\s*FROM\b/i.test(b)) return "A comma right before <code>FROM</code>: commas go <b>between</b> columns, not after the last one.";
+  if ((m = /near "(\w+)": syntax error/.exec(err))) {
+    var w2 = m[1].toUpperCase();
+    if (w2 === "WHERE" && /ORDER\s+BY[\s\S]*WHERE/i.test(b)) return "<code>ORDER BY</code> came before <code>WHERE</code>. The parts always go in this order: SELECT, FROM, WHERE, ORDER BY.";
+    if (/^(SELEC|SELCT|SLECT|SELET|FORM|FRO|WERE|WHER|ODER|ORDERBY)$/.test(w2)) return "<code>" + esc(m[1]) + "</code>: a typo. SQL only knows its own words: SELECT, FROM, WHERE, ORDER BY.";
+    return "SQL got lost just before <code>" + esc(m[1]) + "</code>. Check the order (SELECT, FROM, WHERE, ORDER BY), the commas between columns, and the spelling.";
+  }
+  if (/unrecognized token/.test(err)) return "A quote opens but never closes. Text needs a quote on both sides: <code>'black'</code>.";
+  if (/incomplete input/.test(err)) return "The SQL stops in the middle: something is missing at the end. A value after <code>=</code>? A closing quote?";
+  return "";
+}
+
+/* ====================================================================
+   Reading a paste: what the browser or the terminal showed.
+   ==================================================================== */
+
+function clean(t){ return String(t || "").replace(/\r/g, ""); }
+// Every whole [ … ] (or { … }) in the text that parses as JSON, outermost only.
+function jsonPieces(t, open, close){
+  var out = [], i = 0;
+  while ((i = t.indexOf(open, i)) >= 0) {
+    var depth = 0, inStr = false, j = i;
+    for (; j < t.length; j++) {
+      var c = t[j];
+      if (inStr) { if (c === "\\") j++; else if (c === '"') inStr = false; continue; }
+      if (c === '"') inStr = true;
+      else if (c === "[" || c === "{") depth++;
+      else if (c === "]" || c === "}") { depth--; if (!depth) break; }
+    }
+    if (j >= t.length) break;
+    try { out.push(JSON.parse(t.slice(i, j + 1))); i = j + 1; continue; } catch (e) {}
+    i++;
+  }
+  return out;
+}
+function listsIn(t){ return jsonPieces(t, "[", "]").filter(Array.isArray); }
+// Every { … } anywhere, also the ones inside a list.
+function objectsIn(t){ var out = []; jsonPieces(t, "{", "}").forEach(function(o){ if (o && typeof o === "object") out.push(o); }); return out; }
+// The one answer in a paste: the first list, or else a single object. undefined if there's none.
+function jsonIn(t){
+  var ls = listsIn(t); if (ls.length) return ls[0];
+  var os = jsonPieces(t, "{", "}"); return os.length === 1 ? os[0] : undefined;
+}
+
+// What the pasted text says went wrong, in plain words. "" = nothing we recognise.
+function why(t){
+  var m;
+  if (/node/i.test(t) && /not recogni[sz]ed|command not found|CommandNotFoundException/i.test(t)) return "This terminal can't find Node. Close VS Code completely and open it again: it looks for Node when it starts. At home: install Node from nodejs.org (LTS), then reopen VS Code. Still the same? Tell the teacher which PC you're on.";
+  if (/bad option: --watch/.test(t)) return "Your Node is older and doesn't know <code>--watch</code>. Start it with <code>node server.js</code>, and after every save restart it yourself: <kbd>Ctrl</kbd>+<kbd>C</kbd>, <kbd>↑</kbd>, <kbd>Enter</kbd>.";
+  if (/EADDRINUSE/.test(t)) return "<code>EADDRINUSE</code>: a server is already running on 3000, in another terminal (maybe last lesson's). Stop that one first: <kbd>Ctrl</kbd>+<kbd>C</kbd> in it, or close that terminal with the bin icon.";
+  if (/Cannot find module '[^']*server\.js'/.test(t)) return "<code>Cannot find module …server.js</code>: the terminal isn't in the folder with server.js. Type <code>ls</code>. Do you see <code>lesson12-starter</code>? Extract All made a folder in a folder: <code>cd lesson12-starter</code>, then start it again. Or File → Open Folder on the inner one.";
+  if (/Cannot find module '(express|cors)'/.test(t)) return "<code>Cannot find module 'express'</code>: no <code>node_modules</code> folder next to server.js. Open the folder that has both, or extract the zip again.";
+  if (/Cannot find module '[^']*(db|sql-wasm)/.test(t)) return "Node can't find <code>db.js</code> or the <code>lib</code> folder. Keep the whole folder together: <code>server.js</code>, <code>db.js</code>, <code>cats.sql</code>, <code>lib</code>, <code>public</code>, <code>node_modules</code>.";
+  if (/ENOENT/.test(t) && /cats\.sql/.test(t)) return "Node can't find <code>cats.sql</code> next to db.js. Renamed or moved? Put it back with exactly that name.";
+  if (/SyntaxError/.test(t) && !/is not valid JSON|JSON\.parse/.test(t)) {
+    if (/ask\(\s*"[^"\n]*"[^"\n]*"/.test(t) || /missing \) after argument list/.test(t) && /ask\(/.test(t)) return "<code>SyntaxError</code>: the server didn't start. Your SQL has double quotes inside JavaScript's double quotes, so the JavaScript text ends at the second <code>\"</code>. Text inside SQL goes in single quotes: <code>ask(\"… WHERE color = 'black'\")</code>.";
+    return "<code>SyntaxError</code> in server.js: a typo, and the server didn't start. The terminal shows the line with <code>^^^</code> under it; <kbd>Ctrl</kbd>+click the <code>server.js:</code> line and VS Code opens it. Brackets and quotes in pairs?";
+  }
+  if (/Failed running/.test(t)) return "<code>Failed running 'server.js'</code>: server.js has an error, and the server isn't running. Scroll up in the terminal to the first red lines: they say what and where.";
+  if (/Unexpected token '?<|is not valid JSON|JSON\.parse: unexpected character|Couldn.t load the list/.test(t)) return "That's what the page says: it asked the route for JSON and got something else, starting with <code>&lt;</code>. Pages starting with <code>&lt;</code> are HTML: an error page. Don't fix the page. <b>Ask the route itself</b> in the browser, and read the terminal.";
+  if (/ask\(\): a value for \? is undefined/.test(t)) return "<code>a value for ? is undefined</code>: the route put something into a <code>?</code> that wasn't in the address. Check for it first, with an <code>if</code>.";
+  if (/ask\(\) got no SQL/.test(t)) return "<code>ask()</code> got no SQL: the text between the quotes is empty.";
+  if ((m = /(?:Error: |->\s+Error: )(no such column: [^\s<]+|no such table: [^\s<]+|near "[^"]*": syntax error|incomplete input|unrecognized token: [^\n<]*)/.exec(t))) return "The database said <code>" + esc(m[1]) + "</code>: the SQL in the route is wrong, so the server sent an error page instead of JSON. " + sqlWhy(m[1], "");
+  if ((m = /ReferenceError: (\S+) is not defined/.exec(t))) return "<code>" + esc(m[1]) + " is not defined</code>: JavaScript doesn't know that name. Spelled exactly like where it was made (<code>const …</code>)? <kbd>Ctrl</kbd>+click the <code>server.js:</code> line in the terminal to jump there.";
+  if (/database is still loading/.test(t)) return "The database was still loading. Refresh the page.";
+  if (/can.t be reached|ERR_CONNECTION_REFUSED|refused to connect|Unable to connect|Failed to fetch/i.test(t)) return "No server answered. Look at the terminal: a <code>$</code> at the end means it isn't running. Start it: <code>node --watch server.js</code>.";
+  if ((m = /Cannot GET (\S+)/.exec(t))) return "<code>Cannot GET " + esc(m[1]) + "</code>: the server has no route for that address. Is the route in server.js, spelled exactly like the address? Saved? (The terminal says <code>Restarting</code> after a save.)";
+  if (/This page asked:/.test(t)) return "That's the page. The page shows the table; the route sends the JSON behind it. Open the route's own address and paste that.";
+  if (/Raw Data/.test(t) || /Filter JSON/.test(t)) return "That's Firefox's JSON viewer. Click <b>Raw Data</b> at the top, then select everything and copy.";
+  return "";
+}
+
+// A list of objects as a table: { cols, rows }. cols from the first object, unless given.
+function toTable(list, cols){
+  cols = cols || (list.length && list[0] && typeof list[0] === "object" ? Object.keys(list[0]) : []);
+  return { cols: cols, rows: list.map(function(o){ return cols.map(function(c){ return o && o[c] !== undefined ? o[c] : null; }); }) };
+}
+function lc(a){ return a.map(function(c){ return String(c).toLowerCase(); }); }
+function sameSet(a, b){ return a.length === b.length && a.slice().sort().join("|") === b.slice().sort().join("|"); }
+function rowKey(r){ return JSON.stringify(r.map(function(v){ return v === null ? null : String(v); })); }
+function project(r, ecols){ var rc = lc(r.cols), idx = ecols.map(function(c){ return rc.indexOf(c); }); return r.rows.map(function(row){ return idx.map(function(i){ return row[i]; }); }); }
+function nameOf(row, cols){ var i = cols.indexOf("name"); return i >= 0 ? row[i] : null; }
+function names(rows, cols){ var ns = rows.map(function(row){ return nameOf(row, cols); }); return ns.every(function(n){ return n !== null && n !== undefined; }) ? ns.join(", ") : rows.length + " row" + (rows.length === 1 ? "" : "s"); }
+
+// A column that holds another column's values: a missing comma (SELECT name age) does that.
+function commaWhy(r){
+  for (var i = 0; i < r.cols.length; i++) {
+    var c = String(r.cols[i]).toLowerCase(), ci = COLS.indexOf(c);
+    if (ci < 0 || !r.rows.length) continue;
+    var vals = r.rows.map(function(row){ return String(row[i]); });
+    if (vals.every(function(v){ return CATS.some(function(cat){ return String(cat[ci]) === v; }); })) continue;
+    for (var k = 0; k < COLS.length; k++) {
+      if (k === ci) continue;
+      if (vals.every(function(v){ return CATS.some(function(cat){ return String(cat[k]) === v; }); }))
+        return "Look at the key <code>" + esc(c) + "</code>: it holds the cats' " + COLS[k] + "s. Is a comma missing in the SELECT? <code>" + COLS[k] + " " + c + "</code> means: show " + COLS[k] + ", and call it " + c + ".";
+    }
+  }
+  return "";
+}
+
+// "" = the same answer. Otherwise what's wrong, in words.
+function compare(les, r, e){
+  var rc = lc(r.cols), ec = lc(e.cols);
+  if (!r.rows.length && e.rows.length) return "An empty list, <code>[]</code>: the WHERE matched nothing. Look at how the value is written in the table: spelling, small or capital letters.";
+  if (!sameSet(rc, ec)) {
+    var cw = commaWhy(r); if (cw) return cw;
+    if (sameSet(rc, COLS)) return "That's every column (<code>*</code>). The task asks only for <code>" + ec.join("</code>, <code>") + "</code>: write them after SELECT instead of <code>*</code>.";
+    if (sameSet(ec, COLS)) return "The task asks for every column: <code>SELECT *</code>. Your answer has only <code>" + esc(rc.join(", ")) + "</code>.";
+    if (ec.some(function(c){ return COLS.indexOf(c) < 0; })) return "Your keys: <code>" + esc(r.cols.join(", ")) + "</code>. The task asks for <code>" + e.cols.join("</code>, <code>") + "</code>, with exactly these names: <code>AS</code> names a column.";
+    return "Your keys: <code>" + esc(r.cols.join(", ")) + "</code>. The task asks for <code>" + e.cols.join("</code>, <code>") + "</code>.";
+  }
+  var got = project(r, ec), want = e.rows;
+  var g = got.map(rowKey), w = want.map(rowKey);
+  var missing = [], extraR = [], gl = g.slice();
+  w.forEach(function(k, i){ var j = gl.indexOf(k); if (j >= 0) gl[j] = null; else missing.push(want[i]); });
+  gl.forEach(function(k, i){ if (k !== null) extraR.push(got[i]); });
+  if (missing.length || extraR.length) {
+    var cw2 = commaWhy(r); if (cw2) return cw2;
+    if (!got.length) return "An empty list, <code>[]</code>: the WHERE matched nothing. Look at how the value is written in the table: spelling, small or capital letters.";
+    if (les.edge && !missing.length) {
+      var ci = ec.indexOf(les.edge.col);
+      if (ci >= 0 && extraR.every(function(row){ return Number(row[ci]) === les.edge.val; }))
+        return names(extraR, ec) + (extraR.length === 1 ? " is" : " are") + " exactly " + les.edge.val + ". Is " + les.edge.val + " older than " + les.edge.val + "? <code>&gt;</code> or <code>&gt;=</code>?";
+    }
+    var parts = [];
+    if (missing.length) parts.push("missing: " + names(missing, ec));
+    if (extraR.length) parts.push("shouldn't be there: " + names(extraR, ec));
+    return got.length + " row" + (got.length === 1 ? "" : "s") + " came back, the task wants " + want.length + ". Compare with the table on the left: " + parts.join("; ") + ".";
+  }
+  if (les.order) {
+    var oi = ec.indexOf(les.order.col), desc = les.order.desc;
+    var seq = function(rows){ return rows.map(function(row){ return Number(row[oi]); }).join(","); };
+    if (seq(got) !== seq(want)) {
+      var rev = got.map(function(row){ return Number(row[oi]); }).reverse().join(",");
+      if (rev === seq(want)) return desc ? "The right rows, upside down: the youngest comes first. <code>DESC</code> turns it round." : "The right rows, upside down: the oldest comes first. Small first is what <code>ORDER BY</code> does without <code>DESC</code>.";
+      return "The right rows, but not " + (desc ? "oldest" : "youngest") + " first. <code>ORDER BY</code> at the end of the SQL sorts them.";
+    }
+  }
+  if (les.strictOrder && g.join() !== w.join()) return "The right rows, in the wrong order. Read the task again: what comes first, and what decides between equal ones?";
+  return "";
+}
+
+/* ====================================================================
+   A route, run inside the page, for the slides. The code in the box is
+   real JavaScript: app.get keeps the route, ask runs the SQL on the cats,
+   res.json is what the server sends. A typo gives the real SyntaxError.
+   ==================================================================== */
+
+function runRoute(code){
+  var handler = null, log = [];
+  var app = { get: function(path, fn){ if (!handler) { handler = fn; } } };
+  function askFn(sql, values){
+    var r = ask(sql, values);
+    log.push(sqlLine(sql, values, r));
+    if (r.error) throw new Error(r.error);
+    return r.rows;
+  }
+  try { new Function("app", "ask", code)(app, askFn); }
+  catch (e) { return { syntax: e instanceof SyntaxError, error: (e && e.name ? e.name + ": " : "") + (e && e.message || e), log: log }; }
+  if (!handler) return { noroute: true, log: log };
+  var out = { log: log, status: 200 };
+  var res = { status: function(n){ out.status = n; return res; }, json: function(v){ out.sent = v; return res; }, send: function(v){ out.sent = v; return res; } };
+  try { handler({ params: {}, query: {} }, res); }
+  catch (e) { out.crash = (e && e.name && e.name !== "Error" ? e.name + ": " : "Error: ") + (e && e.message || e); out.status = 500; if (e && e.name && e.name !== "Error") log.push(e.name + ": " + e.message); }
+  return out;
+}
+function routeCode(sql, quote, extra){
+  quote = quote || '"';
+  return 'app.get("/cats", (req, res) => {\n  const cats = ask(' + quote + sql + quote + ');\n  res.json(' + (extra || "cats") + ');\n});';
+}
+// What the starter's page shows for an answer: the same steps as its script.js.
+function pageHtml(route, out){
+  var bar = '<div class="bar">localhost:3000/' + (route && route !== "/cats" ? "?route=" + esc(route) : "") + '</div>';
+  if (out.syntax || out.noroute) return '<div class="mini">' + bar + '<div class="body down"><b>This site can\'t be reached</b>localhost refused to connect. ERR_CONNECTION_REFUSED</div></div>';
+  var body = '<h5>Cats from the database</h5>';
+  if (out.crash) return '<div class="mini">' + bar + '<div class="body">' + body + '<div class="info">This page asked: ' + esc(route) + '</div><div class="msg">Couldn\'t load the list: Unexpected token \'&lt;\', "&lt;!DOCTYPE "... is not valid JSON</div></div></div>';
+  var v = out.sent, rows = Array.isArray(v) ? v : [v];
+  body += '<div class="info">This page asked: ' + esc(route) + ' · the server sent ' + rows.length + (rows.length === 1 ? " row" : " rows") + '</div>';
+  if (!rows.length) return '<div class="mini">' + bar + '<div class="body">' + body + '<div class="msg">The server sent an empty list: no rows matched the SQL.</div></div></div>';
+  var f = rows[0] && typeof rows[0] === "object" ? Object.keys(rows[0]) : [];
+  body += '<table><thead><tr>' + f.map(function(k){ return "<th>" + esc(k) + "</th>"; }).join("") + '</tr></thead><tbody>' +
+    rows.map(function(o){ return "<tr>" + f.map(function(k){ return "<td>" + esc(o[k]) + "</td>"; }).join("") + "</tr>"; }).join("") + '</tbody></table>';
+  return '<div class="mini">' + bar + '<div class="body">' + body + '</div></div>';
+}
+function termHtml(out){
+  var lines = [];
+  if (out.syntax) lines.push('<span class="r">server.js:2\n' + esc(out.error) + '</span>', '<span class="y">Failed running \'server.js\'. Waiting for file changes before restarting...</span>');
+  else {
+    lines.push('<span class="g">Listening on http://localhost:3000</span>');
+    out.log.forEach(function(l){ lines.push(/->\s+Error|^\w*Error:/.test(l) ? '<span class="r">' + esc(l) + '</span>' : esc(l)); });
+    if (out.noroute) lines.push('<span class="r">(no app.get in the box: no route)</span>');
+  }
+  return '<pre class="term">' + lines.join("\n") + '</pre>';
+}
+function sentHtml(out){
+  if (out.syntax || out.noroute) return '<div class="bad">nothing: the server isn\'t running</div>';
+  if (out.crash) return '<div class="bad">500 · an error page (HTML, not JSON):\n' + esc(out.crash) + '\n    at …</div>';
+  return '<div class="sent">' + esc(jsonText(out.sent)) + '</div>';
+}
+
+/* ====================================================================
+   Drawings for the slides
+   ==================================================================== */
+
+function kw(s){ return esc(s).replace(/\b(SELECT|FROM|WHERE|ORDER BY|AND|DESC|LIMIT|LIKE)\b/g, '<b class="kw">$1</b>'); }
+function tableHtml(cols, rows, lit){
+  return '<table class="dbt"><thead><tr>' + cols.map(function(c){ return "<th>" + esc(c) + "</th>"; }).join("") + '</tr></thead><tbody>' +
+    rows.map(function(r, i){ return '<tr' + (lit && lit[i] ? ' class="lit"' : "") + (lit === true ? "" : ' data-r="' + i + '"') + '>' + r.map(function(v){ return '<td' + (typeof v === "number" ? ' class="num"' : "") + '>' + (v === null ? '<span style="color:#9aa0a6">NULL</span>' : esc(v)) + '</td>'; }).join("") + '</tr>'; }).join("") + '</tbody></table>';
+}
+function catObjs(){ return CATS.map(function(r){ var o = {}; COLS.forEach(function(c, i){ o[c] = r[i]; }); return o; }); }
+
+var ART = {
+  journey: function(){
+    function box(cls, tag, h, sub, items, code){ return '<div class="jbox' + cls + '"><span class="jtag">' + tag + '</span><h4>' + h + '</h4><div class="jsub">' + sub + '</div><ul>' + items.map(function(x){ return '<li>' + x + '</li>'; }).join("") + '</ul><pre>' + code + '</pre></div>'; }
+    var arrow = '<div class="jarrow" style="flex-direction:column;color:#d97706;font-weight:800"><span style="font-size:26px">⇄</span><span style="font-size:11px">today</span></div>';
+    return '<div class="jrny">' +
+      box("", "✓ done", "1 · The page", "frontend: what you see in the browser", ["<code>fetch</code> asks a server for data", "the data comes as JSON", "you put it on the screen: a table"], 'const res = await fetch("/cats");\nconst cats = await res.json();') +
+      arrow +
+      box(" started", "started", "2 · The server", "backend: a program that answers", ["<code>node server.js</code> starts it", "a route sends JSON", "<b>today:</b> the route asks the database"], 'app.get("/cats", (req, res) => {\n  res.json(cats);\n});') +
+      arrow +
+      box("", "✓ asked in SQL", "3 · The database", "where the data is kept", ["designed on paper: tables, rows, ids", "asked in SQL: <code>SELECT</code>, <code>WHERE</code>, <code>ORDER BY</code>", "it answers with rows"], kw("SELECT name, age FROM cats\nWHERE color = 'black';")) +
+      '</div>' +
+      '<div class="jprob"><pre>// server.js so far: a list typed in by hand\nconst cats = [\n  { id: 1, name: "Cirmi", age: 3 },\n  // ... one line for every cat\n];</pre>' +
+      '<p>So far the server sent a list somebody typed into its code, and the SQL answered on its own, with no page to show it. <b>Today they join up:</b> the page asks the server, the server asks the database in SQL, and the answer comes back to the screen.</p></div>' +
+      '<div class="jroad"><span class="d">✓ show data on the page</span><i>→</i><span class="d">✓ design tables on paper</span><i>→</i><span class="s">your own server sends data</span><i>→</i><span class="d">✓ ask the database in SQL</span><i>→</i><span class="t">today: SQL to the screen</span><i>→</i><span>then: add, change, delete</span></div>';
+  },
+  chain: function(){
+    return '<div class="chain" id="ch-stops">' + CHAIN.map(function(s, i){ return '<button class="stop" data-s="' + i + '"><b>' + s.h + '</b><span>' + s.sub + '</span><code>' + esc(s.code) + '</code></button>'; }).join("") + '</div>' +
+      '<div class="chain-show" id="ch-show"></div><div class="chain-nav"><button class="btn primary" id="ch-next">Next stop →</button></div>';
+  },
+  json: function(){
+    return '<div class="twocol"><div><div class="pane-h">In the database: table <b>cats</b></div><div id="js-table" class="rowsdemo"></div></div>' +
+      '<div><div class="pane-h">What <b>/cats</b> sends: JSON</div><pre class="jsonv" id="js-json"></pre></div></div><div class="rd-cap" id="js-cap"></div>';
+  },
+  terminal: function(){
+    return '<pre class="term"><span class="y">$ node --watch server.js</span>\n<span class="g">Listening on http://localhost:3000</span>\nSQL: SELECT * FROM cats   ->   8 rows                         <span class="note">← the page asked /cats</span>\n<span class="y">Restarting \'server.js\'</span>                                       <span class="note">← you saved (the screen clears here)</span>\n<span class="g">Listening on http://localhost:3000</span>\nSQL: SELECT * FROM cats WHERE color = \'black\'   ->   3 rows   <span class="note">← your new SQL ran</span></pre>';
+  },
+  loop: function(){
+    return '<ol class="loop4"><li><b>1 · Look at the page</b>Wrong, empty, or an error in red?</li>' +
+      '<li class="new"><b>2 · Ask the route</b><code>localhost:3000/cats</code> in the browser. JSON, or an error page?</li>' +
+      '<li class="new"><b>3 · Read the terminal</b>The <code>SQL:</code> line: which SQL ran, how many rows, or which error.</li>' +
+      '<li><b>4 · Fix one thing</b>Change the SQL, <kbd>Ctrl</kbd>+<kbd>S</kbd>, refresh, look again.</li></ol>';
+  }
+};
+
+var CHAIN = [
+  { h: "1 · The page", sub: "asks", code: 'fetch("/cats")',
+    cap: "You open <code>localhost:3000</code>. The page's script asks the server for the address <code>/cats</code>. The page has no cats yet: it only knows where to ask.",
+    show: function(){ return '<pre class="code">const response = await fetch("/cats");\nconst rows = await response.json();</pre>'; } },
+  { h: "2 · The route", sub: "runs the SQL", code: 'ask("SELECT * FROM cats")',
+    cap: "The server has a route for <code>/cats</code>. Instead of a typed-in list, it hands a sentence of SQL to the database.",
+    show: function(){ return '<pre class="code">' + esc(routeCode("SELECT * FROM cats")) + '</pre>'; } },
+  { h: "3 · The database", sub: "answers with rows", code: "8 rows",
+    cap: "The database runs the SQL on the cats table and answers with rows: the same answer as in the SQL lesson.",
+    show: function(){ return tableHtml(COLS, CATS, true); } },
+  { h: "4 · JSON, then the screen", sub: "back to the page", code: "res.json(cats)",
+    cap: "The route sends the rows as JSON. The page turns the JSON into a table. One click, four stops, and back.",
+    show: function(){ var out = runRoute(routeCode("SELECT * FROM cats")); return '<div class="twocol"><pre class="jsonv">' + esc(jsonText(out.sent)) + '</pre>' + pageHtml("/cats", out) + '</div>'; } }
+];
+
+var MOUNT = {
+  chain: function(){
+    var cur = 0;
+    function draw(){
+      document.querySelectorAll("#ch-stops .stop").forEach(function(b){ b.classList.toggle("on", Number(b.dataset.s) === cur); });
+      $("ch-show").innerHTML = '<div class="chain-cap">' + CHAIN[cur].cap + '</div>' + CHAIN[cur].show();
+      $("ch-next").textContent = cur === CHAIN.length - 1 ? "From the start ↺" : "Next stop →";
+    }
+    $("ch-stops").onclick = function(e){ var b = e.target.closest(".stop"); if (b) { cur = Number(b.dataset.s); draw(); } };
+    $("ch-next").onclick = function(){ cur = (cur + 1) % CHAIN.length; draw(); };
+    draw();
+  },
+  json: function(){
+    var sel = -1, objs = catObjs();
+    function line(o, i){ return '<span class="jl' + (i === sel ? " lit" : "") + '" data-r="' + i + '">  {' + COLS.map(function(c){ return '<span class="k">"' + c + '"</span>:' + esc(JSON.stringify(o[c])); }).join(",") + '}' + (i < objs.length - 1 ? "," : "") + '</span>'; }
+    function draw(){
+      $("js-table").innerHTML = tableHtml(COLS, CATS, CATS.map(function(r, i){ return i === sel; }));
+      $("js-json").innerHTML = "[\n" + objs.map(line).join("\n") + "\n]";
+      var c = CATS[sel];
+      $("js-cap").innerHTML = sel < 0 ? "Click a row, or a line of the JSON." :
+        "Row " + (sel + 1) + " in the table = one <code>{ }</code> in the JSON: " + esc(c[1]) + ". Each column name became a key: <code>\"age\": " + c[2] + "</code>. The numbers stay numbers, the text gets double quotes.";
+    }
+    function pick(e){ var r = e.target.closest("[data-r]"); if (r) { sel = Number(r.dataset.r); draw(); } }
+    $("js-table").onclick = pick; $("js-json").onclick = pick;
+    draw();
+  }
+};
+
+var PRIMER = [
+  { title: "Where we are: the three parts of a web app", art: "journey",
+    body: "Every web app has the same three parts. The <b>page</b> shows the data. The <b>server</b> sends it: you've started one, with a list typed into its code. The <b>database</b> keeps it: you've asked it questions in SQL.<br>Today the three parts join up. The route on the server asks the database in SQL, and the answer travels back to the page.",
+    say: "Walk left to right. Page: fetch, JSON, a table. Server: node server.js, a route that sends a list. Who typed that list? (we did.) Database: SELECT, WHERE, ORDER BY on the cats. Where did the answer show up? (in a box on the lesson page, or in the terminal: never on a real page.) Today: the orange arrows. Same cats as Monday. The server comes finished in the starter; today you only change the SQL in it." },
+  { title: "One click, four stops", art: "chain",
+    body: "Opening one page sets off four steps. Click each stop, or <b>Next stop</b>.",
+    say: "Click through slowly. At stop 2 ask: what's different from the server lesson? (no typed-in list, a sentence of SQL instead.) At stop 3: where have we seen this table? (Monday.) At stop 4: what does the page do with the JSON? (makes a table, the same loop as in the table lesson.)" },
+  { title: "Rows become JSON", art: "json",
+    body: "The database answers with rows. The server can't send rows to a browser, so it sends <b>JSON</b>: a list in <code>[ ]</code>, one <code>{ }</code> for each row, and the <b>column names become the keys</b>.",
+    say: "Click Bajusz's row, then a line of the JSON. Ask: how many { } will there be? (one per row: 8.) What will the keys be? (the column names.) Then: if the SQL asks only for name and age, what will each { } look like? Let them guess; the next slide shows it." },
+  { title: "The route asks the database",
+    demo: { route: "/cats", code: routeCode("SELECT * FROM cats"), chips: [
+      ["SELECT * FROM cats", routeCode("SELECT * FROM cats")],
+      ["SELECT name, age FROM cats", routeCode("SELECT name, age FROM cats")],
+      ["… WHERE color = 'black'", routeCode("SELECT * FROM cats WHERE color = 'black'")],
+      ["… ORDER BY age DESC", routeCode("SELECT name, age FROM cats ORDER BY age DESC")]] },
+    body: "This is the route in the starter's <code>server.js</code>. <code>ask(\"…\")</code> gives the SQL to the database and gets back a list of objects, one per row. <code>res.json</code> sends it. Change the SQL and press <b>Ask /cats</b>: you see the terminal, what the route sends, and the page.",
+    say: "Before each Try: what will /cats send, and what will the page show? Then run. Point at the terminal line each time: db.js prints every SQL it runs, with the number of rows. That line is the first thing to read when something's off." },
+  { title: "The page follows the SQL",
+    demo: { route: "/cats", code: routeCode("SELECT name, age FROM cats"), chips: [
+      ["SELECT name FROM cats", routeCode("SELECT name FROM cats")],
+      ["SELECT name, hobby FROM cats", routeCode("SELECT name, hobby FROM cats")],
+      ["SELECT hobby, name FROM cats", routeCode("SELECT hobby, name FROM cats")],
+      ["… WHERE color = 'pink'", routeCode("SELECT * FROM cats WHERE color = 'pink'")]] },
+    body: "The page makes one column for each key of the first object. So the SQL decides the columns on the screen, and nobody touches the page.<br>No rows? The route sends an empty list, <code>[]</code>, and the page says so.",
+    say: "Predict the columns on the page before each run. hobby, name swaps the columns. pink: 0 rows, no error. An empty list is a real answer, not a bug: it means the WHERE matched nothing." },
+  { title: "Quotes inside quotes",
+    demo: { route: "/cats", code: routeCode('SELECT * FROM cats WHERE color = "black"'), chips: [
+      ['"… color = "black""', routeCode('SELECT * FROM cats WHERE color = "black"')],
+      ['"… color = \'black\'"', routeCode("SELECT * FROM cats WHERE color = 'black'")],
+      ["`… color = 'black'`", routeCode("SELECT * FROM cats WHERE color = 'black'", "`")]] },
+    body: "The SQL is a JavaScript text, in double quotes. Text inside the SQL needs quotes too. Double quotes would end the JavaScript text at the second <code>\"</code>, and the server <b>doesn't even start</b>.<br>So: <b>single quotes inside</b>, <code>\"… color = 'black'\"</code>. Backticks around the outside work too.",
+    say: "Run the first one: SyntaxError, the server didn't start, the browser can't reach anything. Ask: where does JavaScript think the text ends? (right before black.) Then the single quotes: works. Backticks: also works, same as template literals." },
+  { title: "When the SQL is wrong",
+    demo: { route: "/cats", code: routeCode("SELECT * FROM cats WHERE color = black"), chips: [
+      ["… color = black", routeCode("SELECT * FROM cats WHERE color = black")],
+      ["SELEC * FROM cats", routeCode("SELEC * FROM cats")],
+      ["SELECT * FROM cat", routeCode("SELECT * FROM cat")],
+      ["res.json(cat)", routeCode("SELECT * FROM cats", '"', "cat")]] },
+    body: "Now the server starts, but the database says no. The server sends an <b>error page</b> (HTML, it starts with <code>&lt;</code>) instead of JSON, and the page can only say <code>Unexpected token '&lt;'</code>.<br>The page isn't broken. The real message is in the <b>route's answer</b> and in the <b>terminal</b>.",
+    say: "Run the first one. Point at the page's red line: useless. Then at what the route sends: no such column: black. Then the terminal: the same, with the SQL in front. Ask: which of the three tells you what to fix? Typo, wrong table and a wrong variable name all end the same way on the page." },
+  { title: "Save, then read the terminal", art: "terminal",
+    body: "<code>node --watch server.js</code> restarts the server every time you save. The terminal prints every SQL that runs. Still the old SQL there? The file isn't saved: a ● on the tab means not saved.<br>No <code>--watch</code> on your computer? After each save: <kbd>Ctrl</kbd>+<kbd>C</kbd>, <kbd>↑</kbd>, <kbd>Enter</kbd>.<br>New shortcut: <kbd>Ctrl</kbd>+<kbd>P</kbd> opens a file by name. Type <code>ser</code>, Enter: server.js.",
+    say: "Show it live in your own VS Code if you can: change the SQL, don't save, refresh: nothing changes. Save: Restarting, the new SQL line. Then Ctrl+P, ser, Enter. Ctrl+P works in every project, with every file." },
+  { title: "Follow the chain back", art: "loop",
+    body: "The habit for today: when the page looks wrong, <b>walk back along the chain</b>. Ask the route itself, then read the terminal. Fix one thing, save, look again.<br>The tasks are all in your own VS Code. The first one starts the server; the rest change the SQL in it.",
+    say: "Now the tasks, all on their own machine: walk round from the first minute, that's where the computer problems show up. Anyone who's done routes and SQL before: Hardcore (button on slide 1, or Normal | Hardcore top left). It replaces the normal tasks; either one finished counts as done, and switching keeps both progresses." }
+];
+
+/* ====================================================================
+   Tasks. Everything happens in their own VS Code; they paste what the
+   browser or the terminal shows. A JSON paste passes when its keys and
+   rows match what the model SQL gives on the cats table.
+   ==================================================================== */
+
+function P(qq){ return '<span class="predict">Predict first: ' + qq + '</span> '; }
+function setupSteps(open){
+  return '<details class="setup"' + (open ? " open" : "") + '><summary>Setup, once</summary><ol class="steps">' +
+    '<li><a href="lesson12-starter.zip" download>Download lesson12-starter.zip</a>. Right-click it → <b>Extract All</b>.</li>' +
+    '<li>VS Code: <b>File → Open Folder</b>. Pick the folder that has <code>server.js</code> in it.</li>' +
+    '<li><b>Terminal → New Terminal</b>. Type <code>node --watch server.js</code> and Enter.</li>' +
+    '<li>Open <code>localhost:3000</code> in the browser (or <kbd>Ctrl</kbd>+click the link in the terminal): the cats are on the page.</li></ol>' +
+    '<div class="pane-n"><code>bad option: --watch</code>? Your Node is older: start it with <code>node server.js</code>, and after every save restart it: <kbd>Ctrl</kbd>+<kbd>C</kbd>, <kbd>↑</kbd>, <kbd>Enter</kbd>.</div></details>';
+}
+function loopSteps(les){
+  return '<div class="machinehead">Each change</div><ol class="steps">' +
+    '<li>Change <code>server.js</code> (<kbd>Ctrl</kbd>+<kbd>P</kbd>, <code>ser</code>, Enter opens it). Save: <kbd>Ctrl</kbd>+<kbd>S</kbd>.</li>' +
+    '<li>The terminal says <code>Restarting</code>, then <code>Listening</code>. Red text instead? Read its first lines.</li>' +
+    '<li>Open <code>localhost:3000' + esc(les.ask || les.route || "") + '</code>' + (les.asks2 ? " and <code>localhost:3000" + esc(les.asks2) + "</code>" : "") + '. <kbd>Ctrl</kbd>+<kbd>A</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd>, then paste it on the right.</li></ol>' +
+    '<div class="pane-n">Firefox shows JSON in a viewer: click <b>Raw Data</b> before you copy.</div>';
+}
+function addr(les){ return "localhost:3000" + (les.ask || les.route); }
+function codeOf(les){ return les.code !== undefined ? les.code : routeCode(les.sql).replace('"/cats"', '"' + les.route + '"'); }
+// The paste a right answer gives: what the route sends, as the browser shows it.
+function pasteOf(les){
+  if (les.paste) return typeof les.paste === "function" ? les.paste() : les.paste;
+  var r = ask(les.sql, les.values);
+  return JSON.stringify(les.single ? r.rows[0] : r.rows);
+}
+
+var STILL_ALL = "That's still every cat with every column: the starter's <code>SELECT * FROM cats</code>. Is server.js saved? A ● on its tab means not. After a save the terminal says <code>Restarting</code>; no <code>--watch</code>? <kbd>Ctrl</kbd>+<kbd>C</kbd>, <kbd>↑</kbd>, <kbd>Enter</kbd>. Then refresh.";
+var BASIC = [
+  { title: "Start it", kind: "start",
+    do: P("when the page loads, what will the terminal print?") + "Download the starter, start the server, and open <code>localhost:3000</code>. Then copy <b>everything the terminal shows</b> and paste it here.",
+    sub: "The steps are on the left. Something red before <code>Listening</code>? That's your computer, not you: paste it anyway, this page reads it.",
+    code: "node --watch server.js", paste: "Listening on http://localhost:3000\nSQL: SELECT * FROM cats   ->   8 rows",
+    hints: ["Select from the first line of the terminal down to the last, then right-click → Copy (or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>).", "A red line before <code>Listening</code> is about the computer: the folder, Node, the port. Paste it: this page says what it means."],
+    after: function(){ return "Two lines, two stops of the chain. <code>Listening</code>: the server runs. The <code>SQL:</code> line appeared when the page asked <code>/cats</code>: the route asked the database, and 8 rows came back."; } },
+
+  { title: "Ask the route", route: "/cats", sql: "SELECT * FROM cats", code: "(nothing to change yet)",
+    do: P("the page asks /cats. What does /cats itself show: a table, or something else?") + "Open <code>localhost:3000/cats</code> in a new tab. Select everything on it, copy, and paste it here.",
+    sub: "The address is the same one the page's <code>fetch</code> asks.",
+    hints: ["The address bar: <code>localhost:3000/cats</code>, Enter. Then <kbd>Ctrl</kbd>+<kbd>A</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd>.", "Firefox shows a viewer: click <b>Raw Data</b> first. Chrome shows the text straight away."],
+    after: function(){ return "Not a table: a list in <code>[ ]</code>, one <code>{ }</code> per row, the column names as keys. The page makes the table out of this. Same data, three shapes: rows in the database, JSON on the way, a table on the screen."; } },
+
+  { title: "Only the black ones", route: "/cats", sql: "SELECT * FROM cats WHERE color = 'black'", notAll: STILL_ALL,
+    do: P("how many cats will the page show?") + "In <code>server.js</code>, change the SQL in the <code>/cats</code> route so it asks only for the <b>black</b> cats, every column. Save, refresh the page, then paste what <code>localhost:3000/cats</code> shows.",
+    sub: "Only the text inside <code>ask(\"…\")</code> changes. The text <code>black</code> needs quotes in SQL: which ones, inside JavaScript's double quotes?",
+    hints: ["The SQL is the same as in the SQL lesson: <code>WHERE color = 'black'</code> after <code>FROM cats</code>.", "Single quotes inside: <code>ask(\"SELECT * FROM cats WHERE color = 'black'\")</code>. Double quotes would end the JavaScript text."],
+    after: function(){ return "3 cats, and you didn't touch the page: it shows whatever the route sends. Single quotes for SQL text inside JavaScript's double quotes."; } },
+
+  { title: "Name and age, youngest first", route: "/cats", sql: "SELECT name, age FROM cats ORDER BY age", order: { col: "age", desc: false }, notAll: STILL_ALL,
+    do: P("the page builds its columns from the JSON. How many columns will it show?") + "Change the <code>/cats</code> SQL again: only the <b>name</b> and <b>age</b> of <b>every</b> cat, the <b>youngest first</b>. Save, look at the page, then paste what <code>localhost:3000/cats</code> shows.",
+    sub: "Every cat: the WHERE from the last task goes.",
+    hints: ["<code>SELECT name, age</code> instead of <code>*</code>, and no WHERE.", "<code>ORDER BY age</code> at the end puts the youngest first."],
+    after: function(){ return "Two columns on the page, and <code>script.js</code> didn't change: it makes one column per key of the first object. Change the SQL, and the screen follows."; } },
+
+  { title: "A route of your own", route: "/old", sql: "SELECT name, age, hobby FROM cats WHERE age > 4 ORDER BY age DESC", order: { col: "age", desc: true }, edge: { col: "age", val: 4 }, boss: true, alsoDone: [0, 1, 2, 3],
+    notAll: "That's every cat: the answer of <code>/cats</code>. Ask your new address, <code>localhost:3000/old</code>.",
+    do: "Add a new route <code>/old</code> under <code>// Your new routes go here</code>: the <b>name</b>, <b>age</b> and <b>hobby</b> of the cats <b>older than 4</b>, the <b>oldest first</b>. See it on the page at <code>localhost:3000/?route=/old</code>. Paste what <code>localhost:3000/old</code> shows.",
+    sub: "Start wide: copy the whole <code>/cats</code> route, then change two things in the copy.",
+    hints: ["The two things: the address (<code>\"/old\"</code>) and the SQL inside <code>ask(\"…\")</code>. Keep <code>res.json</code>.", "The SQL: <code>SELECT name, age, hobby FROM cats WHERE age &gt; 4 ORDER BY age DESC</code>."],
+    after: function(){ return "A new address with its own question. Every screen of a real app is like this: a route with its own SQL, and a page that shows what it sends. Bogyó is exactly 4, so not older than 4."; } },
+
+  { title: "A teammate's route", route: "/ginger", sql: "SELECT * FROM cats WHERE color = 'ginger'", detective: true,
+    do: "A teammate added the <code>/ginger</code> route (it's in server.js). Open <code>localhost:3000/?route=/ginger</code>: the page says <code>Unexpected token '&lt;'</code>. Find out why, fix the route, and paste what <code>localhost:3000/ginger</code> shows.",
+    sub: "The page only shows what it got. Walk back along the chain.",
+    hints: ["Open <code>localhost:3000/ginger</code> itself. The first line it shows is the database's error. The terminal has it too, after the SQL.", "<code>no such column: ginger</code>: SQL read ginger as the name of a column. Text goes in single quotes."],
+    after: function(){ return "The route sent an error page (HTML starts with <code>&lt;</code>) instead of JSON, and the page tripped on the <code>&lt;</code>. The page was fine; the SQL wasn't. Page looks wrong → ask the route → read the terminal."; } },
+
+  { title: "Extra A: how many cats", route: "/count", sql: "SELECT COUNT(*) AS cats FROM cats", extra: true,
+    notAll: "That's every cat: the answer of <code>/cats</code>. Ask <code>localhost:3000/count</code>.",
+    do: "Add a route <code>/count</code> that answers <b>how many cats</b> there are, in a column called <b>cats</b>. Paste what <code>localhost:3000/count</code> shows.",
+    sub: "No hints. The words you need: <code>COUNT(*)</code> and <code>AS</code>.",
+    hints: [],
+    after: function(){ return "<code>[{\"cats\":8}]</code>: the database counted, not JavaScript. Add a cat to the table, and the number follows. Without <code>AS</code> the key would be <code>COUNT(*)</code>."; } },
+
+  { title: "Extra B: one cat by id", route: "/cats/:id", ask: "/cats/3", sql: "SELECT * FROM cats WHERE id = ?", values: ["3"], extra: true, last: true, anyShape: true,
+    code: 'app.get("/cats/:id", (req, res) => {\n  const cats = ask("SELECT * FROM cats WHERE id = ?", [req.params.id]);\n  res.json(cats);\n});',
+    notAll: "That's every cat: <code>/cats</code> answered. Ask <code>localhost:3000/cats/3</code>, and check there's a route <code>/cats/:id</code>.",
+    do: "Add a route <code>/cats/:id</code> that answers the cat with that id, from the database. Paste what <code>localhost:3000/cats/3</code> shows.",
+    sub: "No hints. The words you need: <code>:id</code> in the address, <code>req.params.id</code>, and a <code>?</code> in the SQL with the value after it: <code>ask(\"… WHERE id = ?\", [req.params.id])</code>.",
+    hints: [],
+    after: function(){ return "The <code>?</code> is a slot: the database puts the value from the address there. Gluing it in with <code>+</code> also seems to work, and it's a well-known hole: Hardcore shows why."; } }
+];
+
+/* Hardcore: the same cats and starter, harder routes, no hints. Words they haven't been taught are named, not explained. */
+var H404 = 'app.get("/cats/:id", (req, res) => {\n  const cats = ask("SELECT * FROM cats WHERE id = ?", [req.params.id]);\n  if (cats.length === 0) return res.status(404).json({ error: "No cat with id " + req.params.id });\n  res.json(cats[0]);\n});';
+var HARDL = [
+  { title: "One cat, or 404", route: "/cats/:id", ask: "/cats/3", asks2: "/cats/99", code: H404, setupOpen: true,
+    do: "Add a route <code>/cats/:id</code>. <code>/cats/3</code> answers that cat as <b>one object</b> (not a list). <code>/cats/99</code> answers status <b>404</b> and an object with an <code>error</code> message. The id goes into the SQL with a <code>?</code>. Paste both answers, then the status of the second from F12 → Network.",
+    sub: "No hints. Words you may need: <code>req.params</code>, <code>ask(sql, [value])</code>, <code>res.status(404)</code>, <code>rows[0]</code>.",
+    paste: function(){ return JSON.stringify(ask("SELECT * FROM cats WHERE id = 3").rows[0]) + '\n{"error":"No cat with id 99"}\n404'; },
+    check: function(t){
+      var os = objectsIn(t), named = os.filter(function(o){ return typeof o.name === "string"; }), cat = named.filter(function(o){ return o.id === 3 && o.name === "Bajusz"; })[0], er = os.filter(function(o){ return typeof o.error === "string"; })[0];
+      if (!named.length && !er) return why(t) || "Paste what <code>/cats/3</code> shows, then what <code>/cats/99</code> shows, then the status.";
+      if (!cat) return named.length ? "That's " + esc(named[0].name) + ". Cat 3 is Bajusz: ask <code>/cats/3</code>." : "I see the error. Paste <code>/cats/3</code> too, above it.";
+      if (COLS.some(function(c){ return !(c in cat); })) return "Bajusz, but not every column. Ask for all of them.";
+      if (/\[\s*\{[^\[\]]*"Bajusz"/.test(t)) return "<code>/cats/3</code> sends a list with one cat in it: <code>[{…}]</code>. One cat is one object: send the first row, not the list.";
+      if (!er) return /\[\s*\]/.test(t) ? "<code>/cats/99</code> sends <code>[]</code>: an empty list, and status 200 says all is fine. Answer 404 with an object that has an <code>error</code>." : "Now <code>/cats/99</code>: status 404 and an object with an <code>error</code>.";
+      if (!/\b404\b/.test(t)) return /\b200\b/.test(t) ? "Status 200 with an error message: the status says all is fine. <code>res.status(404)</code> before <code>.json(…)</code>." : "Now the status of <code>/cats/99</code>: F12 → Network, refresh, click the request. Write it under the answers.";
+      return ""; },
+    after: function(){ return "One object for one thing, a list for many, 404 when it isn't there. The page that reads this can tell the three apart without guessing."; } },
+
+  { title: "Break in", route: "/cats/:id", ask: "/cats/0 OR 1=1", code: H404,
+    do: "Ask your <code>/cats/:id</code> route for <code>localhost:3000/cats/0 OR 1=1</code>: type it in the address bar like that, spaces and all. Paste what it shows. No cat may come back.",
+    sub: "No hints. If a cat comes back, the address got into the SQL as part of the question. Words you may need: <code>?</code>, SQL injection.",
+    paste: '{"error":"No cat with id 0 OR 1=1"}',
+    check: function(t){
+      var os = objectsIn(t), cats = os.filter(function(o){ return typeof o.name === "string"; });
+      if (cats.length) return esc(cats[0].name) + (cats.length > 1 ? " and " + (cats.length - 1) + " more" : "") + " came back for <code>0 OR 1=1</code>. Your route glues the address into the SQL with <code>+</code>, so the database read <code>WHERE id = 0 OR 1=1</code>, and <code>1=1</code> is true for every row. Put a <code>?</code> in the SQL and the value after it: <code>ask(\"… WHERE id = ?\", [req.params.id])</code>.";
+      if (os.some(function(o){ return typeof o.error === "string"; }) || listsIn(t).some(function(l){ return !l.length; })) return "";
+      return why(t) || "Paste what <code>localhost:3000/cats/0 OR 1=1</code> shows.";
+    },
+    after: function(){ return "With <code>?</code> the database gets <code>0 OR 1=1</code> as one piece of text, and no cat has that id. Glued in with <code>+</code> it becomes part of the question. That's SQL injection: on a login form it lets anyone in. <code>mysql2</code> uses the same <code>?</code>."; } },
+
+  { title: "Count the colours", route: "/colors", sql: "SELECT color, COUNT(*) AS cats FROM cats GROUP BY color ORDER BY cats DESC, color", strictOrder: true,
+    do: "Add a route <code>/colors</code>: each colour and how many cats have it, keys <b>color</b> and <b>cats</b>. The <b>biggest group first</b>; groups of the same size <b>A to Z</b>. Paste what <code>localhost:3000/colors</code> shows.",
+    sub: "No hints. Words you may need: <code>COUNT(*)</code>, <code>GROUP BY</code>, <code>AS</code>, <code>ORDER BY</code> with two columns.",
+    after: function(){ return "Five rows from eight cats: <code>GROUP BY</code> makes one row per colour. A chart or a filter menu on a page is fed by a route like this."; } },
+
+  { title: "A filter in the address", route: "/cats", ask: "/cats?color=black", asks2: "/cats",
+    code: 'app.get("/cats", (req, res) => {\n  if (req.query.color) {\n    return res.json(ask("SELECT * FROM cats WHERE color = ?", [req.query.color]));\n  }\n  res.json(ask("SELECT * FROM cats"));\n});',
+    do: "Change the <code>/cats</code> route: <code>/cats?color=black</code> answers only the black cats, and <code>/cats</code> with nothing after it still answers every cat. The colour goes into the SQL with a <code>?</code>. Paste both answers, the black ones first.",
+    sub: "No hints. Words you may need: <code>req.query</code>, <code>if</code>, <code>?</code>.",
+    paste: function(){ return JSON.stringify(ask("SELECT * FROM cats WHERE color = 'black'").rows) + "\n" + JSON.stringify(ask("SELECT * FROM cats").rows); },
+    check: function(t){
+      var ls = listsIn(t); if (!ls.length) return why(t) || "Paste what <code>/cats?color=black</code> shows, then what <code>/cats</code> shows.";
+      var black = ask("SELECT * FROM cats WHERE color = 'black'"), all = ask("SELECT * FROM cats");
+      function same(l, w){ return compare({}, toTable(l), toTable(w.rows, w.cols)) === ""; }
+      var hasB = ls.some(function(l){ return same(l, black); }), hasA = ls.some(function(l){ return same(l, all); });
+      if (hasB && hasA) return "";
+      if (ls.length < 2) return "I see one list. Paste both: <code>/cats?color=black</code>, then <code>/cats</code>.";
+      if (!hasB) return ls.every(function(l){ return same(l, all); }) ? "Both are every cat: the route doesn't read <code>?color=black</code>. It's in <code>req.query.color</code>." : "The <code>?color=black</code> answer isn't the 3 black cats with every column.";
+      if (ls.some(function(l){ return !l.length; })) return "<code>/cats</code> with nothing after it sends an empty list. No colour in the address should mean no filter at all.";
+      return "<code>/cats</code> on its own should still send every cat.";
+    },
+    after: function(){ return "<code>req.params</code> picks which one (<code>/cats/3</code>), <code>req.query</code> carries options (<code>?color=black</code>). A filter menu on a page only changes the address it asks."; } },
+
+  { title: "Stats in one object", route: "/stats", last: true,
+    code: 'app.get("/stats", (req, res) => {\n  const rows = ask("SELECT COUNT(*) AS cats, ROUND(AVG(age), 1) AS avg_age, (SELECT name FROM cats ORDER BY age DESC LIMIT 1) AS oldest FROM cats");\n  res.json(rows[0]);\n});',
+    do: "Add a route <code>/stats</code> that answers <b>one object</b> (not a list) with three keys: <b>cats</b> (how many), <b>avg_age</b> (the average age, rounded to 1 decimal) and <b>oldest</b> (the oldest cat's name). Paste what <code>localhost:3000/stats</code> shows.",
+    sub: "No hints. Words you may need: <code>COUNT</code>, <code>AVG</code>, <code>ROUND</code>, <code>AS</code>, a query inside a query, <code>rows[0]</code>.",
+    paste: '{"cats":8,"avg_age":4.4,"oldest":"Szotyi"}',
+    check: function(t){
+      var v = jsonIn(t);
+      if (v === undefined) return why(t) || "Paste what <code>localhost:3000/stats</code> shows.";
+      if (Array.isArray(v)) return v.length === 1 && v[0] && typeof v[0] === "object" ? "A list with one object in it: <code>[{…}]</code>. The task wants the object itself: send the first row." : "That's a list. <code>/stats</code> sends one object.";
+      var keys = Object.keys(v);
+      if (keys.slice().sort().join(",") !== "avg_age,cats,oldest") return "The keys are <code>" + esc(keys.join(", ")) + "</code>. The task wants exactly <code>cats</code>, <code>avg_age</code> and <code>oldest</code>: <code>AS</code> names them.";
+      if (v.cats !== 8) return "<code>cats</code> is <code>" + esc(JSON.stringify(v.cats)) + "</code>: it should be how many cats there are, as a number.";
+      if (v.avg_age !== 4.4) return typeof v.avg_age === "number" && Math.abs(v.avg_age - 4.375) < 1e-9 ? "<code>avg_age</code> is 4.375: round it to 1 decimal." : "<code>avg_age</code> is <code>" + esc(JSON.stringify(v.avg_age)) + "</code>: it should be the average age of the cats, rounded to 1 decimal.";
+      if (v.oldest !== "Szotyi") return "<code>oldest</code> is <code>" + esc(JSON.stringify(v.oldest)) + "</code>: it should be the name of the oldest cat.";
+      return ""; },
+    after: function(){ return "One object, one answer: a page can write <code>stats.oldest</code> straight away. The database did all the work in one query."; } }
+];
+var LESSONS = HARD ? HARDL : BASIC;
+
+/* ====================================================================
+   Checking a paste
+   ==================================================================== */
+
+function checkStart(t){
+  if (/SQL: SELECT \* FROM cats;?\s+-+>?\s+8 rows/.test(t)) return "";
+  var w = why(t); if (w) return w;
+  if (/SQL: /.test(t)) return "There's a <code>SQL:</code> line, but not the starter's <code>SELECT * FROM cats</code> with 8 rows. Changed server.js already? Put <code>SELECT * FROM cats</code> back for now, save, refresh the page.";
+  if (/Listening on/.test(t)) return "The server runs. Now open <code>localhost:3000</code> in the browser (<kbd>Ctrl</kbd>+click the link in the terminal). Then copy the terminal again: a new line starting with <code>SQL:</code> appears.";
+  if (jsonIn(t) !== undefined) return "That's the browser. Paste what the <b>terminal</b> shows.";
+  return "Paste what the VS Code terminal shows after <code>node --watch server.js</code>, from the first line down.";
+}
+function checkJson(les, t){
+  var v = jsonIn(t);
+  if (v === undefined) return why(t) || "This doesn't look like what a route sends. Open <code>" + esc(addr(les)) + "</code>, select everything (<kbd>Ctrl</kbd>+<kbd>A</kbd>), copy, paste.";
+  var list = Array.isArray(v) ? v : [v];
+  if (!Array.isArray(v) && !les.anyShape && !les.single) return "One object, without <code>[ ]</code> around it. The route sends what <code>ask</code> gives: a list. Keep <code>res.json(cats)</code>.";
+  if (list.some(function(o){ return !o || typeof o !== "object" || Array.isArray(o); })) return "That's JSON, but not rows of cats. Open <code>" + esc(addr(les)) + "</code> and paste what it shows.";
+  var e = ask(les.sql, les.values), got = toTable(list), want = toTable(e.rows, e.cols);
+  var everyCat = list.length === 8 && sameSet(lc(got.cols), COLS);
+  if (les.notAll && everyCat && !(e.rows.length === 8 && sameSet(lc(e.cols), COLS))) return les.notAll;
+  return compare(les, got, want);
+}
+function checkTask(i, text){
+  var les = LESSONS[i], t = clean(text);
+  if (!t.trim()) return les.kind === "start" ? "Paste what the terminal shows, then <b>✓ Check</b>." : "Paste what <code>" + esc(addr(les)) + "</code> shows, then <b>✓ Check</b>.";
+  if (les.kind === "start") return checkStart(t);
+  if (les.check) return les.check(t);
+  return checkJson(les, t);
+}
+
+/* ====================================================================
+   State
+   ==================================================================== */
+
+var KEYS = { normal: "sql-to-the-screen-v1", hard: "sql-to-the-screen-hard-v1" };
+var KEY = HARD ? KEYS.hard : KEYS.normal;
+var TRIES_PER_HINT = 2;
+var N = LESSONS.length;
+function fresh(){ return { i: 0, done: [], primerDone: HARD, introSeen: false, wrapSeen: false, tries: {}, lastTried: {}, hints: {}, sol: {}, usedSol: {}, work: {}, msg: {}, checked: {} }; }
+function normalizeS(s){
+  var f = fresh();
+  if (!s || typeof s !== "object") return f;
+  for (var k in f) if (s[k] === undefined || typeof s[k] !== typeof f[k]) s[k] = f[k];
+  if (!Array.isArray(s.done)) s.done = [];
+  s.i = Math.max(0, Math.min(N - 1, Number(s.i) || 0));
+  return s;
+}
+var S = normalizeS((function(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } })());
+if (PREP) { S = fresh(); S.primerDone = true; }
+function save(){ if (PREP) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+var UI = { note: "", prepView: "solution" };
+var primerIdx = 0, showSay = PREP;
+function L(){ return LESSONS[S.i]; }
+function W(){ if (!S.work[S.i]) S.work[S.i] = { ans: "", ran: false }; return S.work[S.i]; }
+
+/* ====================================================================
+   The work area: the steps and the cats on the left, the paste on the right
+   ==================================================================== */
+
+function renderTable(){
+  var les = L();
+  $("tablepane").innerHTML = setupSteps(les.kind === "start" || les.setupOpen) + (les.kind === "start" ? "" : loopSteps(les)) +
+    '<div class="pane-h" style="margin-top:14px">Table <b>cats</b> <span style="text-transform:none;letter-spacing:0">(in cats.sql)</span></div>' + tableHtml(COLS, CATS, true) +
+    '<div class="pane-n">The same 8 cats as in the SQL lesson. The server reads them when it starts.</div>';
+}
+// What the paste shows, read back: the JSON as a table, or the terminal text.
+function renderRes(){
+  var st = W(), les = L(), t = clean(st.ans);
+  if (!st.ran || !t.trim()) { $("res").innerHTML = '<div class="wait">' + (les.kind === "start" ? "Paste the terminal above" : "Paste what <code>" + esc(addr(les)) + "</code> shows above") + ', then <b>✓ Check</b> or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.</div>'; return; }
+  if (les.kind === "start") { var lines = t.split("\n").slice(-14).join("\n"); $("res").innerHTML = '<div class="pane-h">Your terminal</div><pre class="term">' + esc(lines).replace(/^(SQL: .*)$/gm, '<span class="g">$1</span>') + '</pre>'; return; }
+  var pieces = listsIn(t).concat(listsIn(t).length ? [] : objectsIn(t).filter(function(o){ return !Array.isArray(o); }));
+  if (!pieces.length) { var w = why(t); $("res").innerHTML = '<div class="pane-h">Your paste</div>' + (w ? '<div class="errwhy">' + w + '</div>' : '<div class="wait">No JSON found in it.</div>'); return; }
+  $("res").innerHTML = pieces.slice(0, 3).map(function(v, k){
+    var list = Array.isArray(v) ? v : [v], tb = toTable(list);
+    return '<div class="pane-h">' + (pieces.length > 1 ? "Answer " + (k + 1) + ": " : "What the route sent: ") + (Array.isArray(v) ? "a list of " + list.length : "one object") + '</div>' +
+      (list.length ? tableHtml(tb.cols, tb.rows, true) : '<div class="wait"><code>[]</code>: an empty list</div>');
+  }).join('<div style="height:10px"></div>');
+}
+function renderSol(){
+  var box = $("solbox"), les = L();
+  if (!(S.sol[S.i] && !S.done[S.i])) { box.classList.add("hidden"); return; }
+  box.classList.remove("hidden");
+  box.innerHTML = les.kind === "start" ? '<h4>Solution: in the VS Code terminal, inside the starter folder</h4><pre>' + esc(les.code) + '</pre>' :
+    '<h4>Solution: put this in server.js, save, then open ' + esc(addr(les)) + '</h4><pre>' + esc(codeOf(les)) + '</pre>';
+}
+function renderWork(focus){
+  var ta = $("ans"), st = W();
+  if (ta.value !== st.ans) ta.value = st.ans;
+  ta.readOnly = PREP;
+  var les = L();
+  $("edtab").textContent = les.kind === "start" ? "paste the terminal here" : "paste what " + addr(les) + " shows";
+  ta.placeholder = les.kind === "start" ? "Listening on http://localhost:3000\n…" : "[{\"id\":1, …}]";
+  renderSol(); renderTable(); renderRes();
+  if (focus !== false && !PREP && $("primer").classList.contains("hidden")) ta.focus({ preventScroll: true });
+}
+
+function run(){
+  if (PREP) return;
+  var idx = S.i, st = W();
+  st.ans = $("ans").value; st.ran = true; UI.note = "";
+  var msg = checkTask(idx, st.ans);
+  S.checked[idx] = true; S.msg[idx] = msg;
+  if (!msg) markDone(idx);
+  else if (!S.done[idx]) { var k = st.ans.replace(/\s+/g, " ").trim(); if (S.lastTried[idx] !== k) { S.lastTried[idx] = k; S.tries[idx] = (S.tries[idx] || 0) + 1; } }
+  save(); renderDots(); renderStrip(); renderWork(false); renderModes();
+}
+function markDone(idx){
+  var les = LESSONS[idx];
+  if (!S.done[idx] && S.sol[idx]) S.usedSol[idx] = true;
+  S.done[idx] = true; S.msg[idx] = ""; S.checked[idx] = true;
+  S.sol[idx] = false;
+  (les.alsoDone || []).forEach(function(j){ S.done[j] = true; });
+}
+
+$("run").onclick = function(){ run(); $("ans").focus(); };
+$("ans").addEventListener("input", function(e){ W().ans = e.target.value; save(); });
+$("ans").addEventListener("keydown", function(e){
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); }
+});
+
+/* ====================================================================
+   Task strip
+   ==================================================================== */
+
+function renderDots(){
+  var h = "";
+  for (var i = 0; i < N; i++) h += '<button class="dot' + (S.done[i] ? (S.usedSol[i] ? " used" : " done") : "") + (i === S.i ? " cur" : "") + '" data-i="' + i + '" title="Task ' + (i + 1) + ": " + esc(LESSONS[i].title) + (S.usedSol[i] ? " (solved with the solution)" : "") + '"></button>';
+  $("dots").innerHTML = h;
+}
+$("dots").addEventListener("click", function(e){ var d = e.target.closest("[data-i]"); if (d) gotoTask(Number(d.dataset.i)); });
+
+function hintState(){
+  var les = L(), hints = les.hints || [], shown = S.hints[S.i] || 0, tries = S.tries[S.i] || 0, len = hints.length;
+  var nextAt = len === 0 ? 6 : (shown + 1) * TRIES_PER_HINT;
+  return { shown: shown, tries: tries, len: len, need: Math.max(0, nextAt - tries), solutionNext: shown >= len };
+}
+function button(label, cls, fn){ var b = document.createElement("button"); b.className = cls; b.textContent = label; b.onclick = fn; return b; }
+
+function renderStrip(){
+  var les = L(), done = !!S.done[S.i], msg = S.msg[S.i], r = "";
+  $("t-kicker").textContent = SHORT + " · Task " + (S.i + 1) + " of " + N + (les.boss ? " · Confident? Start here" : les.detective ? " · Detective" : les.extra ? " · Extra" : "") + (PREP ? (UI.prepView === "task" ? " · Prep: task" : " · Prep: solution") : "");
+  $("t-title").textContent = les.title;
+  $("t-do").innerHTML = les.do;
+  $("t-sub").innerHTML = S.sol[S.i] && !done ? "The solution is above the paste box. Type it into server.js yourself, save, then paste what the browser shows." : les.sub;
+  if (!S.checked[S.i] && !done) r = '<span class="dim">Do it in VS Code, paste what you see, then <b>✓ Check</b> or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.</span>';
+  else if (S.checked[S.i] && msg && !done) r = '<span class="no">✗ Not yet.</span> ' + msg;
+  else if (done) r = '<span class="yes">✓ Done.</span> ' + les.after();
+  $("t-result").innerHTML = r;
+  var hs = hintState(), hints = les.hints || [];
+  if (hs.shown && hints.length) { $("t-hints").classList.remove("hidden"); $("t-hints").innerHTML = hints.slice(0, hs.shown).map(function(h, i){ return "<div><b>Hint " + (i + 1) + ":</b> " + h + "</div>"; }).join(""); }
+  else $("t-hints").classList.add("hidden");
+  $("l-wrap").classList.toggle("hidden", !(PREP || coreDone()));
+  var act = $("t-actions"); act.innerHTML = "";
+  if (PREP) {
+    act.appendChild(button("← Prev", "btn", function(){ gotoTask(S.i - 1); }));
+    act.appendChild(button(UI.prepView === "task" ? "Show solution" : "Show task", "btn", togglePrep));
+    act.appendChild(button("Next →", "btn primary", function(){ gotoTask(S.i + 1); }));
+    return renderStripNote();
+  }
+  if (done) { if (coreDone() && !S.wrapSeen) act.appendChild(button("You can do this now →", "btn primary", function(){ showWrap(true); })); else if (S.i < N - 1) act.appendChild(button("Next task →", "btn primary", function(){ gotoTask(S.i + 1); })); }
+  else if (!S.sol[S.i]) act.appendChild(button(hs.solutionNext ? "Show solution" : (hs.len ? "Stuck? Hint" : "Stuck?"), "btn", stuck));
+  renderStripNote();
+}
+function renderStripNote(){ var n = $("t-note"); n.classList.toggle("hidden", !UI.note); n.textContent = UI.note; }
+function stuck(){
+  var hs = hintState();
+  if (hs.need > 0) {
+    UI.note = "Have a go first: change server.js, save, paste what you see, check. " + hs.need + " more different " + (hs.need === 1 ? "try" : "tries") + " and " + (hs.solutionNext ? "the solution" : "a hint") + " unlocks.";
+    renderStripNote(); return;
+  }
+  UI.note = "";
+  if (hs.solutionNext) { S.sol[S.i] = true; save(); renderAll(); return; }
+  S.hints[S.i] = hs.shown + 1; save(); renderStrip();
+}
+
+function showIn(i, text){
+  S.work[i] = { ans: text, ran: !!text };
+  var msg = checkTask(i, text);
+  S.checked[i] = !!text; S.msg[i] = msg; S.done[i] = !msg;
+}
+function togglePrep(){
+  UI.prepView = UI.prepView === "task" ? "solution" : "task";
+  showIn(S.i, UI.prepView === "task" ? "" : pasteOf(L()));
+  S.sol[S.i] = false;
+  renderAll();
+}
+
+/* ====================================================================
+   Moving between tasks
+   ==================================================================== */
+
+function gotoTask(i){
+  S.i = Math.max(0, Math.min(N - 1, i)); UI.note = "";
+  if (PREP) { UI.prepView = "solution"; showIn(S.i, pasteOf(L())); renderAll(); prepSolution(); return; }
+  save(); renderAll();
+}
+// In ?prep the code that solves the task shows above the paste.
+function prepSolution(){
+  var box = $("solbox"), les = L();
+  box.classList.remove("hidden");
+  box.innerHTML = '<h4>' + (les.kind === "start" ? "In the terminal" : "In server.js, then open " + esc(addr(les))) + '</h4><pre>' + esc(les.kind === "start" ? les.code : codeOf(les)) + '</pre>';
+}
+function renderAll(){ renderDots(); renderStrip(); renderWork(); renderModes(); if (PREP) prepSolution(); }
+
+/* ====================================================================
+   "You can do this now": opens from a button once every core task is done.
+   ==================================================================== */
+
+function coreDone(){ for (var i = 0; i < N; i++) if (!LESSONS[i].extra && !S.done[i]) return false; return true; }
+function keysHtml(k){ return k.map(function(x){ return x.charAt(0) === "`" ? "<code>" + esc(x.slice(1)) + "</code>" : "<kbd>" + esc(x) + "</kbd>"; }).join(" + "); }
+function showWrap(on){
+  $("wrap").classList.toggle("hidden", !on);
+  if (on) { S.wrapSeen = true; save(); renderWrap(); renderStrip(); }
+}
+function renderWrap(){
+  var ex = [], exDone = 0, used = 0;
+  LESSONS.forEach(function(l, i){ if (l.extra) { ex.push(i); if (S.done[i]) exDone++; } else if (S.usedSol[i]) used++; });
+  var nextEx = ex.filter(function(i){ return !S.done[i]; })[0];
+  $("wrap").innerHTML = '<div class="slide wrapcard" role="dialog" aria-label="You can do this now">' + '<a class="homebtn" href="../index.html">← Back to home</a>' +
+    '<div class="kicker">' + LESSON + ' · Done</div><h2>You can do this now</h2>' +
+    '<ul class="can">' + WRAP.can.map(function(c){ return "<li>" + c + "</li>"; }).join("") + '</ul>' +
+    '<h3>Shortcuts you used today</h3><div class="tips">' + WRAP.tips.map(function(t){ return '<div>' + keysHtml(t[0]) + '</div><div>' + t[1] + '</div>'; }).join("") + '</div>' +
+    '<p class="wrapstat">' + WRAP.so + (used ? " " + (used === 1 ? "One task was" : used + " tasks were") + " done with the solution open (the amber dots): do " + (used === 1 ? "it" : "them") + " again without it, that's when it sticks." : "") + '</p>' +
+    '<div class="nav">' + (nextEx !== undefined ? '<button class="btn primary" id="w-extra">Try the extras (' + exDone + ' of ' + ex.length + ' done) →</button>' : "") +
+    (HARD ? "" : '<a class="btn hardbtn" href="' + modeUrl("hard") + '">Want it harder? Hardcore →</a>') +
+    '<button class="btn' + (nextEx === undefined ? " primary" : "") + '" id="w-close">Back to the tasks</button></div></div>';
+  if ($("w-extra")) $("w-extra").onclick = function(){ showWrap(false); gotoTask(nextEx); };
+  $("w-close").onclick = function(){ showWrap(false); };
+}
+$("l-wrap").onclick = function(){ showWrap(true); };
+
+var WRAPN = {
+  can: [
+    "Start a server that asks a database, and read the <code>SQL:</code> line it prints for every query",
+    "Ask a route in the browser and read its JSON: one <code>{ }</code> per row, the column names as keys",
+    "Change the SQL in a route and watch the page follow, without touching the page",
+    "Write SQL text in single quotes inside JavaScript's double quotes",
+    "Add a route of your own, with its own SQL",
+    "Find out why a page is broken: ask the route, then read the terminal"
+  ],
+  tips: [
+    [["Ctrl", "P"], "opens a file by name: type a few letters, Enter"],
+    [["`node --watch server.js"], "restarts the server every time you save"],
+    [["`localhost:3000/cats"], "ask the route itself before blaming the page"],
+    [["Ctrl", "S"], "saves. A ● on the tab means not saved, and the server only runs what's saved"]
+  ],
+  so: "This is the whole chain of a web app: page, server, database, and back. Everything after this adds to it."
+};
+var WRAPH = {
+  can: [
+    "Put a value from the address into SQL safely, with <code>?</code>, and answer 404 when nothing matches",
+    "Show why gluing the address into SQL lets anyone ask for everything",
+    "Count groups in SQL and send them as JSON",
+    "Filter with <code>?color=</code> in the address, and send everything without it",
+    "Send one object when the answer is one thing"
+  ],
+  tips: [
+    [["Ctrl", "P"], "opens a file by name"],
+    [["F12", "Network"], "shows every request and its status: 200, 404, 500"]
+  ],
+  so: "This is how real APIs are built: the address picks the question, and <code>?</code> keeps it safe."
+};
+var WRAP = HARD ? WRAPH : WRAPN;
+$("l-again").onclick = function(){
+  if (!confirm("Start this task again? What you pasted for this task is cleared.")) return;
+  S.work[S.i] = { ans: "", ran: false }; S.checked[S.i] = false; S.msg[S.i] = ""; S.sol[S.i] = false; save(); gotoTask(S.i);
+};
+$("l-reset").onclick = function(){
+  if (!confirm("Start the whole lesson again from task 1? Your work and progress are cleared.")) return;
+  S = fresh(); S.primerDone = true; save(); gotoTask(0);
+};
+$("l-slides").onclick = function(){ primerIdx = 0; showPrimer(true); };
+
+document.addEventListener("keydown", function(e){
+  if (!$("wrap").classList.contains("hidden")) { if (e.key === "Escape") showWrap(false); return; }
+  if (!$("primer").classList.contains("hidden")) {
+    if (/^(TEXTAREA|INPUT|SELECT)$/.test(e.target.tagName)) return;
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") { primerIdx = Math.max(0, Math.min(PRIMER.length - 1, primerIdx + (e.key === "ArrowRight" ? 1 : -1))); renderPrimer(); }
+    if (e.key === "N" && e.shiftKey) { showSay = !showSay; renderPrimer(); }
+    return;
+  }
+  if (PREP && e.altKey && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { e.preventDefault(); gotoTask(S.i + (e.key === "ArrowRight" ? 1 : -1)); }
+});
+
+/* ====================================================================
+   Slides
+   ==================================================================== */
+
+function showPrimer(on){ $("primer").classList.toggle("hidden", !on); if (on) renderPrimer(); else $("ans").focus(); }
+function renderPrimer(){
+  var Pr = PRIMER[primerIdx], lastP = primerIdx === PRIMER.length - 1, dots = "";
+  for (var i = 0; i < PRIMER.length; i++) dots += '<span class="pdot' + (i === primerIdx ? " cur" : "") + '" data-slide="' + i + '"></span>';
+  $("primer").innerHTML = '<div class="slide wide">' + '<a class="homebtn" href="../index.html">← Back to home</a>' +
+    '<div class="kicker">' + LESSON + ' · ' + (primerIdx + 1) + ' of ' + PRIMER.length + '</div>' +
+    '<h2>' + esc(Pr.title) + '</h2>' +
+    (Pr.art ? '<div class="art">' + ART[Pr.art]() + '</div>' : "") +
+    '<p>' + Pr.body + '</p>' +
+    (Pr.demo ? demoHtml(Pr.demo) : "") +
+    (showSay ? '<div class="say"><b>Teacher:</b> ' + esc(Pr.say) + '</div>' : "") +
+    '<div class="nav"><div class="pdots" id="pdots">' + dots + '</div>' +
+    '<button class="btn" id="p-back"' + (primerIdx === 0 ? " disabled" : "") + '>← Back</button>' +
+    '<button class="btn primary" id="p-next">' + (lastP ? "Let's go →" : "Next →") + '</button>' +
+    (primerIdx === 0 && !HARD ? '<a class="btn hardbtn" href="?hard" title="The same lesson with harder tasks and no hints, instead of the normal tasks">Already know routes and SQL? Hardcore →</a>' : "") +
+    (S.primerDone ? '<button class="btn" id="p-close">Close</button>' : "") + '</div>' +
+    '<div class="keys">← → to move · Shift+N: teacher notes</div></div>';
+  $("p-back").onclick = function(){ if (primerIdx > 0) { primerIdx--; renderPrimer(); } };
+  $("p-next").onclick = function(){ if (!lastP) { primerIdx++; renderPrimer(); return; } S.primerDone = true; save(); showPrimer(false); };
+  if ($("p-close")) $("p-close").onclick = function(){ showPrimer(false); };
+  $("pdots").onclick = function(e){ var d = e.target.closest(".pdot"); if (d) { primerIdx = Number(d.dataset.slide); renderPrimer(); } };
+  if (!SQL) return;
+  if (Pr.art && MOUNT[Pr.art]) MOUNT[Pr.art]();
+  if (Pr.demo) mountDemo(primerIdx, Pr.demo);
+}
+
+/* A live route on a slide: the teacher changes the SQL or picks a Try, presses Ask, the class sees the terminal, the JSON and the page. Nothing is saved. */
+var DEMO = {};
+function demoHtml(d){
+  return '<div class="rdemo"><div>' +
+    '<div class="editor"><div class="edtabs"><div class="edtab">server.js</div><div class="sp"></div><button class="runbtn" id="d-run" title="Ctrl+Enter">▶ Ask ' + esc(d.route) + '</button></div><textarea id="d-code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="The route in server.js"></textarea></div>' +
+    '<div class="chips"><span>Try:</span>' + d.chips.map(function(c, i){ return '<button class="chip" data-c="' + i + '">' + esc(c[0]) + '</button>'; }).join("") + '</div>' +
+    '<div class="outbox"><div class="oh">The terminal</div><div id="d-term"></div></div></div>' +
+    '<div><div class="outbox"><div class="oh">What ' + esc(d.route) + ' sends</div><div id="d-sent"></div></div>' +
+    '<div class="oh" style="font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 4px">The page</div><div id="d-page"></div></div></div>';
+}
+function mountDemo(idx, d){
+  var ta = $("d-code");
+  ta.value = DEMO[idx] !== undefined ? DEMO[idx] : d.code;
+  function idle(){ $("d-term").innerHTML = '<pre class="term"><span class="g">Listening on http://localhost:3000</span></pre>'; $("d-sent").innerHTML = '<div class="wait" style="color:var(--muted)">Press <b>▶ Ask ' + esc(d.route) + '</b> or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.</div>'; $("d-page").innerHTML = '<div class="mini"><div class="bar">localhost:3000/</div><div class="body" style="color:var(--muted)">not asked yet</div></div>'; }
+  function go(){ DEMO[idx] = ta.value; var out = runRoute(ta.value); $("d-term").innerHTML = termHtml(out); $("d-sent").innerHTML = sentHtml(out); $("d-page").innerHTML = pageHtml(d.route, out); }
+  ta.addEventListener("input", function(){ DEMO[idx] = ta.value; });
+  ta.addEventListener("keydown", function(e){
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); go(); return; }
+    if (e.key === "Tab") { e.preventDefault(); var s0 = ta.selectionStart; ta.value = ta.value.slice(0, s0) + "  " + ta.value.slice(ta.selectionEnd); ta.selectionStart = ta.selectionEnd = s0 + 2; DEMO[idx] = ta.value; }
+  });
+  $("d-run").onclick = go;
+  document.querySelectorAll(".chip").forEach(function(b){ b.onclick = function(){ ta.value = d.chips[Number(b.dataset.c)][1]; DEMO[idx] = ta.value; idle(); ta.focus(); }; });
+  idle();
+}
+
+/* Normal and hardcore: one lesson, two sets of tasks. Each keeps its own progress in this browser;
+   switching never loses anything. Either one finished counts as the lesson done on the home page. */
+function progressOf(mode){
+  var list = mode === "hard" ? HARDL : BASIC, st = null;
+  try { st = JSON.parse(localStorage.getItem(KEYS[mode])); } catch (e) {}
+  var core = list.filter(function(l){ return !l.extra; }).length, n = 0;
+  if (st && Array.isArray(st.done)) list.forEach(function(l, i){ if (!l.extra && st.done[i]) n++; });
+  return { n: n, of: core };
+}
+function modeUrl(mode){ return location.pathname + (mode === "hard" ? "?hard" : "") + (PREP ? (mode === "hard" ? "&" : "?") + "prep" : ""); }
+function renderModes(){
+  var h = "";
+  ["normal", "hard"].forEach(function(m){
+    var cur = (m === "hard") === HARD, pr = PREP ? null : (cur ? { n: LESSONS.filter(function(l, i){ return !l.extra && S.done[i]; }).length, of: LESSONS.filter(function(l){ return !l.extra; }).length } : progressOf(m));
+    h += '<a' + (cur ? ' class="cur" aria-current="page"' : ' href="' + modeUrl(m) + '"') + ' title="' + (m === "hard" ? "Harder routes, no hints, same cats" : "The lesson with hints") + '">' + (m === "hard" ? "Hardcore" : "Normal") + (pr ? '<span>' + (pr.n === pr.of ? "✓" : pr.n + "/" + pr.of) + '</span>' : "") + '</a>';
+  });
+  $("modes").innerHTML = h;
+}
+
+// The first time in hardcore: what it is, and how it relates to the normal lesson.
+function showHardIntro(){
+  $("wrap").classList.remove("hidden");
+  $("wrap").innerHTML = '<div class="slide wrapcard hardcard" role="dialog" aria-label="Hardcore">' +
+    '<div class="kicker">' + LESSON + '</div><h2>Hardcore: the same lesson, harder</h2>' +
+    '<ul class="can">' +
+    '<li>The <b>same cats</b> and the <b>same starter</b>: a server whose routes ask the database. The routes you build go further.</li>' +
+    '<li><b>No hints.</b> Each task names the words you may need. Finding out how they work is part of the task.</li>' +
+    '<li><b>Instead of</b> the normal tasks, not after them. Finish either one and the lesson counts as done on the home page.</li>' +
+    '<li><b>Switch any time</b> with <b>Normal | Hardcore</b> at the top left. Each keeps its own progress, so nothing is lost.</li>' +
+    '<li>The slides are still there: <b>Slides</b>, top left. The starter download is in the setup steps on the left.</li></ul>' +
+    '<p>Not sure the normal tasks are easy for you? Do those first. Their last screen brings you back here.</p>' +
+    '<div class="nav"><button class="btn primary" id="h-go">Start hardcore →</button><a class="btn" href="' + modeUrl("normal") + '">Back to the normal lesson</a></div></div>';
+  $("h-go").onclick = function(){ S.introSeen = true; save(); $("wrap").classList.add("hidden"); $("ans").focus(); };
+}
+
+// Test hook.
+window.__S2 = { LESSONS: LESSONS, PRIMER: PRIMER, PREP: PREP, HARD: HARD, showWrap: showWrap, coreDone: coreDone, gotoTask: gotoTask, state: function(){ return S; },
+  ask: function(sql, v){ return ask(sql, v); }, route: function(code){ return runRoute(code); }, routeCode: routeCode, check: checkTask, paste: function(i){ return pasteOf(LESSONS[i]); }, why: why, ready: false };
+
+document.title = LESSON;
+$("res").innerHTML = '<div class="loading">Loading the database…</div>';
+initSqlJs({ locateFile: function(f){ return "lib/" + f; } }).then(function(lib){
+  SQL = lib;
+  window.__S2.ready = true;
+  showPrimer(!S.primerDone);
+  gotoTask(S.i);
+  if (HARD && !S.introSeen && !PREP) showHardIntro();
+}).catch(function(err){
+  $("res").innerHTML = '<div class="err">The database didn\'t load: ' + esc(err && err.message || err) + '</div><div class="errwhy">Open the page from its web address (not as a downloaded file), and refresh. Still nothing? Tell the teacher which PC you\'re on.</div>';
+  showPrimer(!S.primerDone);
+});
+})();
+</script>
+</body>
+</html>
