@@ -49,6 +49,19 @@
   .links { display: flex; flex-wrap: wrap; gap: 2px 14px; }
   .more .desc { grid-column: 2; }
   @media (max-width: 460px) { .more li { grid-template-columns: 1fr; } .more .desc { grid-column: 1; } .ucount { display: none; } }
+  .map { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px 10px; margin: 0 0 18px; }
+  .mhead { font-size: 0.85rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; }
+  .mgrid { display: grid; grid-template-columns: 1fr 18px 1fr 18px 1fr; align-items: stretch; }
+  .marr { display: flex; align-items: center; justify-content: center; color: var(--muted); }
+  .mpart { display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 0.88rem; color: var(--fg); text-decoration: none; }
+  .mpart b { font-size: 1rem; }
+  .mpart .md { color: var(--muted); }
+  .mpart .mu { margin-top: auto; padding-top: 4px; font-size: 0.82rem; }
+  .mtag { align-self: flex-start; font-size: 0.72rem; font-weight: 700; border-radius: 999px; padding: 0 8px; background: var(--chip); color: var(--link); }
+  .mpart.here { border: 2px solid #d97706; }
+  .mpart.here .mtag { background: #d97706; color: #fff; }
+  .mnext { margin: 8px 0 0; font-size: 0.88rem; color: var(--muted); }
+  @media (max-width: 560px) { .mgrid { grid-template-columns: 1fr; } .marr { transform: rotate(90deg); height: 18px; } }
 </style>
 </head>
 <body>
@@ -57,6 +70,18 @@
   <p class="sub">2026/27 · Széchenyi</p>
 
   <p class="resume" id="resume"></p>
+
+  <section class="map" aria-label="Where we are">
+    <div class="mhead">Where we are: the three parts of a web app</div>
+    <div class="mgrid">
+      <a class="mpart" href="#u-frontend"><span class="mtag">✓ done</span><b>1 · The page</b><span class="md">shows the data: fetch, JSON, cards, tables</span><span class="mu">Frontend 1–7</span></a>
+      <span class="marr">→</span>
+      <a class="mpart" href="#u-backend"><span class="mtag">started</span><b>2 · The server</b><span class="md">sends the data: <code>node server.js</code>, routes</span><span class="mu">Terminal T1–T2 · Backend 8–10</span></a>
+      <span class="marr">→</span>
+      <a class="mpart here" href="#u-sql"><span class="mtag">● now</span><b>3 · The database</b><span class="md">keeps the data: tables you ask in SQL</span><span class="mu">Database thinking D1–D4 · SQL 11</span></a>
+    </div>
+    <p class="mnext">Next: all three joined up. The page asks the server, the server asks the database, the answer comes back to the screen.</p>
+  </section>
 
   <details class="unit" id="u-frontend">
     <summary><span class="uname">Frontend</span><span class="uline">Data on the page: elements, JSON, fetch, cards, tables.</span><span class="ucount">7 lessons</span></summary>
@@ -86,12 +111,19 @@
       <li class="row" data-key="term-make-move-run-v1" data-n="9" data-x="7"><span class="num">T2</span><span class="main"><a class="title" href="term/02-make-move-run.html">Make, move, run</a><span class="prog" aria-live="polite"></span><span class="desc"><code>mkdir</code>, <code>cp</code>, <code>mv</code>, <code>rm</code>, and running a file with <code>node</code>.</span></span></li>
     </ul>
   </details>
-  <details class="unit" id="u-backend" open>
-    <summary><span class="uname">Backend <span class="now">now</span></span><span class="uline">Your own server: start it, give it data, ask it from a page.</span><span class="ucount">3 lessons</span></summary>
+  <details class="unit" id="u-backend">
+    <summary><span class="uname">Backend</span><span class="uline">Your own server: start it, give it data, ask it from a page.</span><span class="ucount">3 lessons</span></summary>
     <ul>
       <li class="row" data-key="backend-your-own-server-v1" data-n="9" data-x="7,8"><span class="num">8</span><span class="main"><a class="title" href="backend/01-your-own-server.html">Your own server</a> <a class="zip" href="backend/lesson08-starter.zip" download>starter.zip</a><span class="prog" aria-live="polite"></span><span class="desc">Start a server, ask it from the browser, break it on purpose.</span></span></li>
       <li class="row" data-key="backend-your-server-your-data-v1" data-n="7" data-x="5,6"><span class="num">9</span><span class="main"><a class="title" href="backend/02-your-server-your-data.html">Your server, your data</a> <a class="zip" href="backend/lesson09-starter.zip" download>starter.zip</a><span class="prog" aria-live="polite"></span><span class="desc">Your own list, an address for it, and a page that shows it.</span></span></li>
       <li class="row" data-key="backend-one-by-id-v1" data-n="7" data-x="5,6"><span class="num">10</span><span class="main"><a class="title" href="backend/03-one-by-id.html">One by id</a> <a class="zip" href="backend/lesson10-starter.zip" download>starter.zip</a><span class="prog" aria-live="polite"></span><span class="desc">One thing by its id, and an honest 404 when it isn't there.</span></span></li>
+    </ul>
+  </details>
+
+  <details class="unit" id="u-sql" open>
+    <summary><span class="uname">Database: SQL <span class="now">now</span></span><span class="uline">Ask the database for data, then show it on your page.</span><span class="ucount">1 lesson</span></summary>
+    <ul>
+      <li class="row" data-key="sql-ask-the-table-v1" data-n="7" data-x="5,6"><span class="num">11</span><span class="main"><a class="title" href="sql/01-ask-the-table.html">Ask the table</a><span class="prog" aria-live="polite"></span><span class="desc"><code>SELECT</code>, <code>WHERE</code> and <code>ORDER BY</code> on a table of cats, right in the browser.</span></span></li>
     </ul>
   </details>
 
@@ -150,6 +182,8 @@
     r.innerHTML = "Pick up where you left off: <b>Lesson " + last.querySelector(".num").textContent + "</b> · <a href=\"" + a.getAttribute("href") + "\">" + a.textContent + "</a>";
     r.classList.add("on");
   }
+  // A part of the map opens its unit.
+  document.querySelectorAll(".mpart").forEach(function(a){ a.addEventListener("click", function(){ var u = document.querySelector(a.getAttribute("href")); if (u) u.open = true; }); });
   // Remember which units this browser opened or closed.
   var saved = read(OPEN);
   document.querySelectorAll(".unit").forEach(function(u){
