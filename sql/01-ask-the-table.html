@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 11 · Ask the table</title>
+<style>
+:root{
+  --accent:#2f6fde; --ink:#1c2430; --muted:#6b7280; --line:#e3e6ea; --soft:#f6f7f9; --ok:#2e9e5b; --warn:#b45309; --bad:#b91c1c; --amber:#f2b04a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--soft);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.mono,code,kbd{font-family:ui-monospace,Consolas,"Cascadia Code","Liberation Mono",monospace}
+button,input,textarea{font:inherit}
+.btn{border:1px solid #d3d7dd;background:#fff;color:var(--ink);border-radius:8px;padding:7px 14px;font-size:14px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.hidden{display:none!important}
+
+/* ===== slides ===== */
+#wrap{position:fixed;inset:0;z-index:21;background:rgba(28,36,48,.55);overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:32px 16px}
+.wrapcard h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:22px 0 0}
+.can{list-style:none;padding:0;margin:6px 0 0}
+.can li{font-size:17px;line-height:1.45;padding:7px 0 7px 32px;position:relative;border-bottom:1px solid var(--line)}
+.can li:before{content:"✓";position:absolute;left:6px;top:6px;color:var(--accent);font-weight:800;font-size:18px}
+.can code,.tips code,.wrapstat code{background:#e9edf2;border-radius:4px;padding:0 4px;font-size:.88em}
+.tips{display:grid;grid-template-columns:max-content 1fr;gap:8px 16px;align-items:center;margin-top:8px;font-size:15px}
+.tips kbd{font-size:12.5px;border:1px solid #cfd4da;border-bottom-width:2px;border-radius:4px;padding:1px 5px;background:#fff}
+.wrapstat{font-size:15px!important;color:var(--muted)}
+@media (max-width:600px){.tips{grid-template-columns:1fr;gap:2px}.tips>div:nth-child(2n){margin-bottom:8px}}
+#primer{position:fixed;inset:0;z-index:20;background:var(--soft);overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:32px 16px}
+.slide{background:#fff;border:1px solid var(--line);border-radius:16px;max-width:860px;width:100%;padding:26px 34px;box-shadow:0 2px 10px rgba(0,0,0,.06);margin:auto 0}
+.slide .kicker{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.slide h2{font-size:28px;margin:4px 0 16px}
+.slide .art{background:#fbfcfd;border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto}
+.slide .art svg{width:100%;min-width:520px;height:auto;display:block}
+.slide p{font-size:17px;line-height:1.65;margin:14px 0 0}
+.slide p code{background:#e9edf2;border-radius:4px;padding:0 4px;font-size:.9em}
+.slide .say{margin-top:16px;background:#1c2430;color:#e8ecf1;border-radius:10px;padding:12px 14px;font-size:14px}
+.slide .nav{display:flex;align-items:center;gap:10px;margin-top:20px;flex-wrap:wrap}
+.pdots{display:flex;gap:6px;margin-right:auto}
+.pdot{width:9px;height:9px;border-radius:50%;background:#dfe3e8;cursor:pointer}
+.pdot.cur{background:var(--accent)}
+.slide .keys{font-size:12px;color:var(--muted);margin-top:10px}
+
+/* ===== practice: task strip ===== */
+#practice{height:100%;display:flex;flex-direction:column;min-height:0}
+.strip{flex:none;background:var(--soft);border-bottom:1px solid #c9ced6;padding:10px 16px;display:grid;grid-template-columns:240px minmax(0,1fr) auto;gap:20px;align-items:start}
+.who .kicker{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.who .ltitle{font-size:17px;font-weight:800;margin:1px 0 6px}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dot{width:10px;height:10px;border-radius:50%;background:#dfe3e8;cursor:pointer;border:0;padding:0}
+.dot.done{background:var(--accent)} .dot.used{background:var(--amber)} .dot.cur{outline:2px solid var(--accent);outline-offset:2px}
+.links{font-size:12px;color:var(--muted);margin-top:8px;display:flex;gap:10px;flex-wrap:wrap}
+.links a{color:var(--muted);cursor:pointer;text-decoration:underline}
+.homebtn{display:inline-block;margin:0 0 10px;padding:6px 14px;border:2px solid var(--accent);border-radius:8px;background:#fff;color:var(--accent);font-size:14px;font-weight:700;text-decoration:none;line-height:1.3}
+.homebtn:hover{background:var(--accent);color:#fff}
+.do .sentence{font-size:17px;line-height:1.45}
+.do .sub{font-size:14px;color:var(--muted);margin-top:3px}
+.do code{background:#e9edf2;border-radius:4px;padding:0 4px;font-size:.88em;color:var(--ink)}
+.do kbd,.slide kbd{font-size:12px;border:1px solid #cfd4da;border-bottom-width:2px;border-radius:4px;padding:0 4px;background:#fff;color:var(--ink)}
+.result{margin-top:6px;font-size:14px}
+.result .no{color:var(--bad);font-weight:700}
+.result .yes{color:var(--ok);font-weight:700}
+.result .dim{color:var(--muted)}
+.result code{background:#e9edf2;border-radius:4px;padding:0 4px;font-size:.88em}
+.hints{margin-top:6px;background:#fff8e6;border:1px solid #f5e2b0;border-radius:8px;padding:6px 10px;font-size:14px}
+.hints div+div{margin-top:4px}
+.hints b{color:var(--warn)}
+.hints code{background:#fff;border-radius:4px;padding:0 4px;font-size:.88em}
+.note{margin-top:6px;font-size:13px;color:var(--warn)}
+.actions{display:flex;gap:8px;align-items:center;padding-top:4px;flex-wrap:wrap}
+.predict{display:inline-block;border:2px dashed #7c3aed;border-radius:6px;padding:0 6px;margin:0 6px 2px 0;color:#6d28d9;font-weight:700;background:#faf5ff}
+
+/* ===== practice: the table on the left, the query and its result on the right ===== */
+.work{flex:1;display:grid;grid-template-columns:minmax(260px,36fr) 64fr;min-height:0}
+.tablepane{background:#fff;border-right:1px solid var(--line);overflow:auto;padding:12px 14px}
+.pane-h{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.pane-h b{color:var(--ink);text-transform:none;letter-spacing:0;font-size:15px;font-family:ui-monospace,Consolas,monospace}
+.pane-n{font-size:12.5px;color:var(--muted);margin-top:8px}
+table.dbt{border-collapse:collapse;font:13px ui-monospace,Consolas,monospace;width:100%}
+table.dbt th{background:#f3f4f6;text-align:left;padding:5px 8px;border:1px solid #dde1e6;font-weight:700;white-space:nowrap}
+table.dbt td{padding:4px 8px;border:1px solid #e6e9ed;white-space:nowrap}
+table.dbt td.num{text-align:right}
+table.dbt tr.lit td{background:#fef3c7}
+.right{display:flex;flex-direction:column;min-height:0;min-width:0}
+.solbox{flex:none;border-bottom:2px solid #f2b04a;background:#fffaf0;padding:8px 14px;font-size:14px}
+.solbox h4{margin:0 0 4px;color:var(--warn);font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+.solbox pre{margin:4px 0 0;white-space:pre-wrap;font:13.5px ui-monospace,Consolas,monospace;background:#fff;border:1px solid #f5e2b0;border-radius:6px;padding:6px 8px}
+.editor{flex:none;background:#1e1e1e;display:flex;flex-direction:column}
+.edtabs{display:flex;align-items:center;gap:10px;background:#252526;padding:0 8px 0 0}
+.edtab{background:#1e1e1e;color:#fff;font-size:13px;padding:7px 14px;border-top:2px solid var(--accent)}
+.edtabs .sp{flex:1}
+.runbtn{background:#2e9e5b;border:0;color:#fff;border-radius:6px;padding:5px 14px;font-size:13px;font-weight:700;cursor:pointer;margin:4px 0}
+.runbtn:hover{background:#25834a}
+#sql{display:block;width:100%;min-height:150px;resize:vertical;background:#1e1e1e;color:#d4d4d4;border:0;outline:none;padding:10px 14px;font:15px/1.5 ui-monospace,Consolas,"Cascadia Code","Liberation Mono",monospace;caret-color:#fff;tab-size:2}
+#sql:read-only{color:#9aa0a6}
+.edbar{background:#007acc;color:#fff;font-size:12px;padding:3px 12px;display:flex;gap:16px;flex-wrap:wrap}
+.respane{flex:1;min-height:160px;overflow:auto;background:#fff;padding:10px 14px;border-top:1px solid var(--line)}
+.respane .wait{color:var(--muted)}
+.respane .err{background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:8px 10px;color:var(--bad);font:13.5px ui-monospace,Consolas,monospace}
+.respane .errwhy{margin-top:8px;font-size:14px}
+.respane .errwhy code{background:#e9edf2;border-radius:4px;padding:0 4px;font-size:.9em}
+.respane .rmeta{font-size:12.5px;color:var(--muted);margin-top:8px}
+.respane table.dbt{width:auto;min-width:200px}
+.loading{padding:40px;text-align:center;color:var(--muted);font-size:16px}
+
+@media (max-width:900px){
+  .strip{grid-template-columns:1fr;gap:8px}
+  .work{grid-template-columns:1fr;display:block;overflow:auto}
+  .tablepane{border-right:0;border-bottom:1px solid var(--line);max-height:300px}
+  #practice{height:auto;min-height:100%}
+  html,body{height:auto}
+  .respane{min-height:200px}
+}
+</style>
+</head>
+<body>
+<div id="primer" class="hidden"></div>
+<div id="wrap" class="hidden"></div>
+
+<div id="practice">
+  <div class="strip">
+    <div class="who">
+      <a class="homebtn" href="../index.html">← Back to home</a>
+      <div class="kicker" id="t-kicker"></div>
+      <div class="ltitle" id="t-title"></div>
+      <div class="dots" id="dots"></div>
+      <div class="links"><a id="l-slides">Slides</a><a id="l-again">Start task again</a><a id="l-wrap" class="hidden">What you can do now</a><a id="l-reset">Reset all</a></div>
+    </div>
+    <div class="do">
+      <div class="sentence" id="t-do"></div>
+      <div class="sub" id="t-sub"></div>
+      <div class="result" id="t-result"></div>
+      <div class="hints hidden" id="t-hints"></div>
+      <div class="note hidden" id="t-note"></div>
+    </div>
+    <div class="actions" id="t-actions"></div>
+  </div>
+  <div class="work" id="work">
+    <div class="tablepane" id="tablepane"></div>
+    <div class="right">
+      <div class="solbox hidden" id="solbox"></div>
+      <div class="editor">
+        <div class="edtabs"><div class="edtab">query.sql</div><div class="sp"></div><button class="runbtn" id="run" title="Ctrl+Enter">▶ Run</button></div>
+        <textarea id="sql" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Your SQL query"></textarea>
+        <div class="edbar"><span><b>Ctrl+Enter</b> runs</span><span><b>Ctrl+/</b> comments a line</span><span><b>Tab</b> indents</span></div>
+      </div>
+      <div class="respane" id="res"></div>
+    </div>
+  </div>
+</div>
+
+<script src="lib/sql-wasm.js"></script>
+<script>
+(function(){
+"use strict";
+
+var $ = function(id){ return document.getElementById(id); };
+var PREP = /[?&]prep(=|&|$)/.test(location.search);
+var LESSON = "Lesson 11 · Ask the table";
+var SHORT = "Lesson 11";
+
+function esc(s){ return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+/* ====================================================================
+   The data. The page builds a small SQLite database from these rows
+   (sql.js: SQLite compiled to run inside the browser). Every check
+   runs on CATS and again on OTHER, so a typed-in answer fails.
+   ==================================================================== */
+
+var COLS = ["id", "name", "age", "color", "hobby"];
+var CATS = [
+  [1, "Cirmi", 3, "tabby", "sleeping"],
+  [2, "Mázli", 2, "black", "boxes"],
+  [3, "Bajusz", 7, "grey", "birds"],
+  [4, "Pamacs", 2, "white", "yarn"],
+  [5, "Füge", 5, "black", "sleeping"],
+  [6, "Bogyó", 4, "ginger", "boxes"],
+  [7, "Szotyi", 9, "black", "birds"],
+  [8, "Morzsa", 3, "white", "yarn"]
+];
+var OTHER = [
+  [1, "Pötty", 7, "black", "yarn"],
+  [2, "Zokni", 3, "white", "boxes"],
+  [3, "Bors", 2, "black", "birds"],
+  [4, "Mogyoró", 8, "ginger", "sleeping"],
+  [5, "Csoki", 4, "grey", "boxes"],
+  [6, "Bolha", 3, "black", "sleeping"],
+  [7, "Tigris", 10, "tabby", "birds"]
+];
+function q(v){ return typeof v === "number" ? String(v) : "'" + String(v).replace(/'/g, "''") + "'"; }
+function seedSql(rows){
+  return "CREATE TABLE cats (id INTEGER PRIMARY KEY, name TEXT, age INTEGER, color TEXT, hobby TEXT);\n" +
+    "INSERT INTO cats VALUES " + rows.map(function(r){ return "(" + r.map(q).join(", ") + ")"; }).join(", ") + ";";
+}
+var VALUES = {};
+CATS.concat(OTHER).forEach(function(r){ r.forEach(function(v){ if (typeof v === "string") VALUES[v.toLowerCase()] = true; }); });
+
+var SQL = null;
+// Run a query on a fresh copy of the table. Returns { cols, rows, n } for the last statement that gives columns,
+// or { error }. n = how many statements gave columns.
+function runSql(sql, rows){
+  var db = new SQL.Database();
+  try {
+    db.run(seedSql(rows || CATS));
+    var last = null, n = 0, it = db.iterateStatements(sql);
+    for (var st of it) {
+      var cols = st.getColumnNames(), out = [];
+      while (st.step()) out.push(st.get());
+      if (cols.length) { last = { cols: cols, rows: out }; n++; }
+    }
+    if (!last) return { none: true };
+    last.n = n;
+    return last;
+  } catch (e) {
+    return { error: String(e && e.message || e) };
+  } finally { db.close(); }
+}
+
+// The query without comments and without what's inside quotes: for looking at the shape of it.
+function bare(sql){ return String(sql).replace(/--[^\n]*/g, " ").replace(/'[^']*'?/g, "''").replace(/"[^"]*"?/g, '""'); }
+
+// A SQLite error, in plain words.
+function sqlWhy(err, sql){
+  var m, b = bare(sql);
+  if ((m = /no such column: (\S+)/.exec(err))) {
+    var w = m[1];
+    if (VALUES[w.toLowerCase()] || !/^(id|name|age|color|hobby)$/i.test(w) && /^[a-záéíóöőúüű]+$/i.test(w) && !/colou?r|nam|ag|hob/i.test(w))
+      return "SQL read <code>" + esc(w) + "</code> as the name of a column. Text you compare with goes in quotes, like in JavaScript: <code>'" + esc(w) + "'</code>.";
+    return "There's no column called <code>" + esc(w) + "</code>. The columns are at the top of the table on the left: <code>" + COLS.join("</code>, <code>") + "</code>. (If you meant text, put it in quotes.)";
+  }
+  if ((m = /no such table: (\S+)/.exec(err))) return "There's no table called <code>" + esc(m[1]) + "</code>. This one is called <code>cats</code>: it's written above the table on the left.";
+  if (/;\s*(WHERE|ORDER|AND|LIMIT)\b/i.test(b)) return "The <code>;</code> ends the query. Everything after it is a new query, and a query can't start with " + esc(/;\s*(\w+)/.exec(b)[1].toUpperCase()) + ". Put the <code>;</code> at the very end.";
+  if (/,\s*FROM\b/i.test(b)) return "A comma right before <code>FROM</code>: commas go <b>between</b> columns, not after the last one.";
+  if ((m = /near "(\w+)": syntax error/.exec(err))) {
+    var w2 = m[1].toUpperCase();
+    if (w2 === "WHERE" && /ORDER\s+BY[\s\S]*WHERE/i.test(b)) return "<code>ORDER BY</code> came before <code>WHERE</code>. The parts always go in this order: SELECT, FROM, WHERE, ORDER BY.";
+    if (/\bWHERE\b[\s\S]*\bWHERE\b/i.test(b)) return "Two <code>WHERE</code>s: a query has one. Join the two conditions with <code>AND</code>.";
+    if (/^(SELEC|SELCT|SLECT|SELET|FORM|FRO|WERE|WHER|ODER|ORDERBY)$/.test(w2)) return "<code>" + esc(m[1]) + "</code>: a typo. SQL only knows its own words: SELECT, FROM, WHERE, ORDER BY.";
+    if (/\bORDER\s+(?!BY\b)/i.test(b)) return "<code>ORDER</code> on its own: it's <code>ORDER BY</code>, two words.";
+    if (w2 === "BY") return "<code>BY</code> on its own: it's <code>ORDER BY</code>, two words, with a space between.";
+    return "SQL got lost just before <code>" + esc(m[1]) + "</code>. Check the order (SELECT, FROM, WHERE, ORDER BY), the commas between columns, and the spelling of each word.";
+  }
+  if (/unrecognized token: "'/.test(err)) return "A quote opens but never closes. Text needs a quote on both sides: <code>'black'</code>.";
+  if (/incomplete input/.test(err)) return "The query stops in the middle: something is missing at the end. A value after <code>=</code>? A column after <code>ORDER BY</code>? A closing quote?";
+  if (/near "\W/.test(err)) return "SQL got lost at a sign it didn't expect. Look for a stray character, or a quote that doesn't match.";
+  return "";
+}
+
+/* ====================================================================
+   Drawings for the slides
+   ==================================================================== */
+
+var A = "#2f6fde", INK = "#1c2430", MUT = "#6b7280", LINE = "#e3e6ea", RED = "#b91c1c", GRN = "#15803d", AMB = "#b45309", HI = "#fef3c7";
+function T(x, y, s, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" font-size="' + (o.size || 12) + '"' + (o.bold ? ' font-weight="700"' : "") + (o.mono ? ' font-family="ui-monospace,Consolas,monospace"' : "") + ' fill="' + (o.fill || INK) + '"' + (o.anchor ? ' text-anchor="' + o.anchor + '"' : "") + ' xml:space="preserve">' + s + '</text>'; }
+function R(x, y, w, h, o){ o = o || {}; return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (o.rx === undefined ? 8 : o.rx) + '" fill="' + (o.fill || "#fff") + '" stroke="' + (o.stroke || LINE) + '"' + (o.sw ? ' stroke-width="' + o.sw + '"' : "") + (o.dash ? ' stroke-dasharray="5 4"' : "") + '/>'; }
+function ARROW(x1, y1, x2, y2, c){ c = c || "#9aa0a6"; var a = Math.atan2(y2 - y1, x2 - x1), hx = x2 - 9 * Math.cos(a), hy = y2 - 9 * Math.sin(a);
+  return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + hx + '" y2="' + hy + '" stroke="' + c + '" stroke-width="2"/>' +
+    '<path d="M ' + x2 + ' ' + y2 + ' L ' + (hx + 5 * Math.sin(a)) + ' ' + (hy - 5 * Math.cos(a)) + ' L ' + (hx - 5 * Math.sin(a)) + ' ' + (hy + 5 * Math.cos(a)) + ' z" fill="' + c + '"/>'; }
+function svg(h, label, inner){ return '<svg viewBox="0 0 640 ' + h + '" role="img" aria-label="' + esc(label) + '">' + inner + '</svg>'; }
+// SQL text with the keywords in blue.
+function SQLT(x, y, s, size){
+  var parts = s.split(/(\b(?:SELECT|FROM|WHERE|ORDER BY|AND|DESC)\b)/);
+  return '<text x="' + x + '" y="' + y + '" font-size="' + (size || 15) + '" font-family="ui-monospace,Consolas,monospace" xml:space="preserve">' + parts.map(function(p){ return /^(SELECT|FROM|WHERE|ORDER BY|AND|DESC)$/.test(p) ? '<tspan fill="' + A + '" font-weight="700">' + esc(p) + '</tspan>' : '<tspan fill="' + INK + '">' + esc(p) + '</tspan>'; }).join("") + '</text>';
+}
+// A small table: cols = [[title, width]], rows = arrays, o.lit = row indexes to light up, o.litCols = column indexes.
+function TBL(x, y, cols, rows, o){
+  o = o || {}; var s = "", rh = o.rh || 22, w = 0;
+  cols.forEach(function(c){ w += c[1]; });
+  if (o.title) s += T(x, y - 8, o.title, { size: 12.5, bold: true, mono: true, fill: MUT });
+  var cx = x;
+  cols.forEach(function(c, ci){
+    var lc = o.litCols && o.litCols.indexOf(ci) >= 0;
+    s += R(cx, y, c[1], rh, { rx: 0, fill: lc ? "#dbe7fb" : "#f3f4f6", stroke: "#d6dbe1" }) + T(cx + 6, y + 15, esc(c[0]), { size: 12, bold: true, mono: true, fill: lc ? A : INK });
+    cx += c[1];
+  });
+  rows.forEach(function(r, ri){
+    var ry = y + rh * (ri + 1), lit = o.lit && o.lit.indexOf(ri) >= 0, dim = o.dim && !lit; cx = x;
+    r.forEach(function(v, ci){
+      var lc = o.litCols && o.litCols.indexOf(ci) >= 0;
+      s += R(cx, ry, cols[ci][1], rh, { rx: 0, fill: lit ? HI : lc ? "#eef3fc" : "#fff", stroke: "#e2e5e9" }) + T(cx + 6, ry + 15, esc(v), { size: 12, mono: true, fill: dim ? "#b4b9c0" : INK });
+      cx += cols[ci][1];
+    });
+  });
+  return s;
+}
+var MINI = [["Cirmi", 3, "tabby"], ["Mázli", 2, "black"], ["Bajusz", 7, "grey"], ["Füge", 5, "black"], ["Szotyi", 9, "black"]];
+var MCOLS = [["name", 74], ["age", 44], ["color", 64]];
+
+var ART = {
+  why: function(){
+    var s = "";
+    s += R(8, 8, 250, 196, { rx: 12, fill: "#fff", stroke: "#cfd6df", sw: 2 }) + T(22, 32, "Cat shelter: adopt a cat", { size: 13, bold: true });
+    s += T(22, 58, "Color", { size: 12, fill: MUT }) + R(22, 64, 104, 26, { rx: 6, fill: "#eef3fc", stroke: A }) + T(32, 82, "black  ▾", { size: 13, bold: true, fill: A });
+    s += T(140, 58, "Sort", { size: 12, fill: MUT }) + R(140, 64, 104, 26, { rx: 6, fill: "#eef3fc", stroke: A }) + T(148, 82, "oldest first ▾", { size: 12, bold: true, fill: A });
+    [["Szotyi", "9"], ["Füge", "5"], ["Mázli", "2"]].forEach(function(c, i){ var y = 104 + i * 32; s += R(22, y, 222, 26, { rx: 6, fill: "#fbfcfd" }) + T(32, y + 18, c[0], { size: 13, bold: true }) + T(232, y + 18, c[1] + " years", { size: 12, fill: MUT, anchor: "end" }); });
+    s += ARROW(266, 106, 316, 106, A);
+    s += R(322, 44, 310, 120, { rx: 10, fill: "#fbfcfd", stroke: "#cfd6df" }) + T(336, 66, "what the page asks the database:", { size: 12, fill: MUT });
+    s += SQLT(336, 94, "SELECT name, age FROM cats", 14) + SQLT(336, 118, "WHERE color = 'black'", 14) + SQLT(336, 142, "ORDER BY age DESC;", 14);
+    s += T(476, 192, "Every filter and every sort is one sentence like this.", { anchor: "middle", bold: true, size: 13 });
+    return svg(212, "A cat shelter website with two dropdowns: color black, sort oldest first. It lists Szotyi 9 years, Füge 5, Mázli 2. An arrow points to what the page asks the database: SELECT name, age FROM cats WHERE color = 'black' ORDER BY age DESC. Every filter and every sort is one sentence like this", s);
+  },
+  map: function(){
+    var steps = [["database", "the cats table"], ["SQL", "asks the table"], ["server", "sends JSON"], ["page", "fetch, then a table"]], s = "";
+    steps.forEach(function(st, i){
+      var x = 10 + i * 158, today = i <= 1;
+      s += R(x, 40, 136, 70, { rx: 12, fill: i === 1 ? HI : "#fff", stroke: i === 1 ? AMB : "#cfd6df", sw: 2 });
+      s += T(x + 68, 70, st[0], { anchor: "middle", bold: true, size: 15, fill: i === 1 ? AMB : INK }) + T(x + 68, 94, st[1], { anchor: "middle", size: 12, fill: MUT });
+      if (i < 3) s += ARROW(x + 138, 75, x + 156, 75, "#9aa0a6");
+    });
+    s += R(10, 130, 294, 54, { rx: 10, fill: "#fffbeb", stroke: AMB, dash: true }) + T(157, 152, "today: these two", { anchor: "middle", bold: true, size: 13, fill: AMB }) + T(157, 172, "the database lives inside this page", { anchor: "middle", size: 12, fill: AMB });
+    s += R(326, 130, 294, 54, { rx: 10, fill: "#fff", stroke: "#cfd6df", dash: true }) + T(473, 152, "this part you know", { anchor: "middle", bold: true, size: 13, fill: MUT }) + T(473, 172, "a route, res.json, fetch, rows", { anchor: "middle", size: 12, fill: MUT });
+    return svg(196, "Four boxes in a row: database (the cats table), SQL (asks the table, highlighted), server (sends JSON), page (fetch, then a table). Under the first two: today, the database lives inside this page. Under the last two: this part you know, a route, res.json, fetch, rows", s);
+  },
+  select: function(){
+    var s = "";
+    s += SQLT(14, 26, "SELECT name, age FROM cats;", 16);
+    s += TBL(14, 58, MCOLS, MINI, { title: "cats", litCols: [0, 1] });
+    s += ARROW(206, 120, 266, 120, A);
+    s += TBL(274, 58, [["name", 74], ["age", 44]], MINI.map(function(r){ return [r[0], r[1]]; }), { title: "the result" });
+    s += T(420, 92, "SELECT: which columns", { size: 13, bold: true, fill: A }) + T(420, 114, "FROM: which table", { size: 13, bold: true, fill: A });
+    s += T(420, 146, "a comma between columns", { size: 12.5 }) + T(420, 168, "* means every column", { size: 12.5 });
+    return svg(200, "SELECT name, age FROM cats. The cats table has the columns name, age and color; name and age are highlighted. An arrow goes to the result: a new table with only name and age, every row. SELECT says which columns, FROM which table. A comma between columns, and star means every column", s);
+  },
+  where: function(){
+    var s = "";
+    s += SQLT(14, 26, "SELECT * FROM cats WHERE color = 'black';", 16);
+    s += TBL(14, 58, MCOLS, MINI, { title: "cats", lit: [1, 3, 4], dim: true });
+    [117, 161, 183].forEach(function(y){ s += T(204, y, "◀ kept", { size: 12.5, bold: true, fill: AMB }); });
+    s += R(300, 52, 332, 136, { rx: 10, fill: "#fbfcfd", stroke: "#cfd6df" });
+    s += SQLT(314, 78, "WHERE age > 3", 14) + T(470, 78, "a number: as it is", { size: 12, fill: MUT });
+    s += SQLT(314, 108, "WHERE color = 'black'", 14) + T(314, 126, "text: in quotes", { size: 12, fill: AMB, bold: true });
+    s += SQLT(314, 160, "WHERE color = 'black' AND age > 3", 13) + T(314, 178, "both must be true", { size: 12, fill: MUT });
+    return svg(200, "SELECT star FROM cats WHERE color = 'black'. In the cats table the three black cats are highlighted as kept, the others are grey. Beside it: WHERE age > 3, a number as it is. WHERE color = 'black', text in quotes. WHERE color = 'black' AND age > 3: both must be true", s);
+  },
+  order: function(){
+    var s = "";
+    s += SQLT(14, 26, "... ORDER BY age;", 15);
+    s += TBL(14, 40, [["name", 74], ["age", 44]], [["Mázli", 2], ["Cirmi", 3], ["Füge", 5], ["Bajusz", 7], ["Szotyi", 9]], { litCols: [1] });
+    s += T(150, 90, "small", { size: 12, fill: MUT }) + T(150, 170, "big", { size: 12, fill: MUT }) + ARROW(166, 96, 166, 156, MUT);
+    s += SQLT(230, 26, "... ORDER BY age DESC;", 15);
+    s += TBL(230, 40, [["name", 74], ["age", 44]], [["Szotyi", 9], ["Bajusz", 7], ["Füge", 5], ["Cirmi", 3], ["Mázli", 2]], { litCols: [1] });
+    s += T(366, 90, "big", { size: 12, fill: MUT }) + T(366, 170, "small", { size: 12, fill: MUT }) + ARROW(382, 96, 382, 156, MUT);
+    s += T(440, 52, "always in this order:", { size: 12.5, bold: true });
+    ["SELECT …", "FROM …", "WHERE …", "ORDER BY …"].forEach(function(w, i){ var y = 64 + i * 30; s += R(440, y, 150, 24, { rx: 6, fill: "#eef3fc", stroke: A }) + T(450, y + 17, w, { size: 13, bold: true, mono: true, fill: A }); });
+    return svg(196, "Left: ORDER BY age lists the cats from the smallest age to the biggest. Middle: ORDER BY age DESC lists them from the biggest to the smallest. Right: the parts always come in this order: SELECT, FROM, WHERE, ORDER BY", s);
+  },
+  loop: function(){
+    var steps = [["Start wide", "SELECT *"], ["Add one part", "WHERE …"], ["Run", "Ctrl+Enter"], ["Compare", "with the table"]], s = "";
+    steps.forEach(function(st, i){
+      var x = 14 + i * 158, nw = i === 0;
+      s += R(x, 30, 136, 62, { rx: 12, fill: nw ? HI : "#fff", stroke: nw ? AMB : "#cfd6df", sw: 2 });
+      s += T(x + 68, 56, st[0], { anchor: "middle", bold: true, size: 13.5, fill: nw ? AMB : INK }) + T(x + 68, 77, st[1], { anchor: "middle", mono: true, size: 12, fill: MUT });
+      if (i < 3) s += ARROW(x + 138, 61, x + 156, 61, "#9aa0a6");
+    });
+    s += T(320, 124, "Wrong result? Which rows are missing, which are extra?", { anchor: "middle", size: 13, bold: true });
+    s += T(320, 146, "The rows of your result light up in the table on the left.", { anchor: "middle", size: 12.5, fill: MUT });
+    return svg(160, "The loop: Start wide with SELECT star, highlighted as new. Add one part, like WHERE. Run with Ctrl+Enter. Compare with the table. Wrong result? Which rows are missing, which are extra? The rows of your result light up in the table on the left", s);
+  }
+};
+
+var PRIMER = [
+  { title: "Every filter is a question", art: "why",
+    body: "Open a webshop and click a filter: only black, oldest first. The list changes at once. The page doesn't sort through every product by itself: it asks the database a question, in a language called <b>SQL</b>.<br><br>Today you write those questions.",
+    say: "Ask: what did you filter or sort today? A webshop, Spotify, KRÉTA's grades by subject. Each click sends one SQL sentence somewhere. Read the sentence on the right out loud: it's almost English." },
+  { title: "Where SQL sits", art: "map",
+    body: "A page fetches JSON from a server and shows it. But where does the server get the data? From a <b>database</b>: tables, like the ones you've drawn. The server asks them in SQL.<br><br>Today the database is a small one inside this page (it's called SQLite), so there's nothing to install, at school or at home. Later it sits behind a server. The SQL you write today stays the same.",
+    say: "This is the whole map. Point at the right half: that's what the server and fetch lessons built, with the list typed into server.js. Today only the first arrow. Next, the server asks this same question instead of using a typed-in list. Why SQLite: it runs inside the page, so the lab PCs and their own laptops behave the same. Big apps use a database server such as MySQL; for SELECT, WHERE and ORDER BY the sentences are identical." },
+  { title: "SELECT … FROM: which columns", art: "select",
+    body: "<code>SELECT</code> says which columns you want, <code>FROM</code> says which table. Commas between the columns. <code>*</code> means every column.<br><br>The answer is a new table. The real table doesn't change: you only asked.",
+    say: "Type SELECT * FROM cats; in task 1 live and run it. Then name, age. Ask: what happens to the color column? Nothing, it's just not in the answer." },
+  { title: "WHERE: only some rows", art: "where",
+    body: "<code>WHERE</code> keeps the rows that match and drops the rest. A number goes in as it is: <code>age &gt; 3</code>. Text goes in quotes: <code>color = 'black'</code>. One <code>=</code> sign, not two.<br><br>Two conditions? <code>AND</code> between them: both must be true.",
+    say: "Quotes are the trap: without them SQL thinks black is a column. Let them find it in task 2. One = sign: JavaScript's === habit will show up." },
+  { title: "ORDER BY: in which order", art: "order",
+    body: "<code>ORDER BY age</code> sorts small to big (and text A to Z). <code>DESC</code> after it turns it round: big first.<br><br>The parts always come in the same order: SELECT, FROM, WHERE, ORDER BY. Swap two, and SQL doesn't understand the sentence.",
+    say: "Ask: Cirmi and Morzsa are both 3. Which comes first? Either: SQL doesn't promise. If it matters, sort by two columns (that's for later)." },
+  { title: "Start wide", art: "loop",
+    body: "The new habit: <b>start wide</b>. <code>SELECT * FROM cats</code> first, look at the whole table, then add one part at a time and run after each. Wrong result? Compare it with the table: which rows are missing, which are extra?<br><br><kbd>Ctrl</kbd>+<kbd>Enter</kbd> runs the query, like in most SQL tools. <kbd>Ctrl</kbd>+<kbd>/</kbd> turns a line into a comment (<code>--</code>): it stays there, but doesn't run.",
+    say: "Same loop as before, the first step is new. When a query gives nothing back, the fix is almost never 'rewrite it': go back to SELECT * and add the parts one by one." }
+];
+
+/* ====================================================================
+   Tasks. Each one has a model answer (sol). A query passes when it gives
+   the same columns and the same rows as the model answer, on this table
+   and on another cats table; order matters only where the task says so.
+   ==================================================================== */
+
+function P(qq){ return '<span class="predict">Predict first: ' + qq + '</span> '; }
+
+var LESSONS = [
+  { title: "Pick the columns", start: "SELECT * FROM cats;",
+    do: P("how many rows will come back, and how many columns?") + "Run the query as it is (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>). Then change it so it shows only each cat's <b>name</b> and <b>age</b>.",
+    sub: "The column names are at the top of the cats table. The rows of your result light up there.",
+    sol: "SELECT name, age FROM cats;",
+    hints: ["Write the two columns you want instead of <code>*</code>. Their names are at the top of the table.", "A comma between them: <code>name, age</code>."],
+    after: function(){ return "8 rows, 5 columns first: no WHERE means every row, and <code>*</code> means every column. Now 2 columns, because you named them. The table itself didn't change."; } },
+
+  { title: "Only the black ones", start: "SELECT * FROM cats;",
+    do: P("how many black cats are there? Count them in the table.") + "Show only the <b>black</b> cats, with every column.",
+    sub: "<code>WHERE</code> goes after <code>FROM cats</code>, before the <code>;</code>.",
+    sol: "SELECT * FROM cats WHERE color = 'black';",
+    hints: ["After <code>WHERE</code>: the column, <code>=</code>, then the value you're looking for. Which column says black?", "The value is text, so it goes in quotes: <code>'black'</code>."],
+    after: function(){ return "3: Mázli, Füge and Szotyi. Text goes in quotes. Without them, SQL reads <code>black</code> as the name of a column (try it: it says <code>no such column</code>)."; } },
+
+  { title: "Oldest first", start: "SELECT * FROM cats;", order: { col: "age", desc: true },
+    do: P("with ORDER BY age, which cat comes first?") + "Show every cat's <b>name</b> and <b>age</b>, the <b>oldest first</b>.",
+    sub: "<code>ORDER BY</code> goes at the end, before the <code>;</code>.",
+    sol: "SELECT name, age FROM cats ORDER BY age DESC;",
+    hints: ["<code>ORDER BY age</code> at the end. Run it and look at who's first.", "Small first is what ORDER BY does by itself. Big first: <code>DESC</code> after the column."],
+    after: function(){ return "<code>ORDER BY age</code> on its own puts the youngest first (small to big). <code>DESC</code> turns it round, so Szotyi (9) comes first."; } },
+
+  { title: "Black and older than 2", start: "-- the black cats older than 2, oldest first: name and age\n", boss: true, alsoDone: [0, 1, 2], order: { col: "age", desc: true }, edge: { col: "age", val: 2, op: ">" },
+    do: "Show the <b>name</b> and <b>age</b> of the <b>black</b> cats that are <b>older than 2</b>, the <b>oldest first</b>.",
+    sub: "Start wide: <code>SELECT * FROM cats</code>, run, then add one part at a time.",
+    sol: "SELECT name, age FROM cats WHERE color = 'black' AND age > 2 ORDER BY age DESC;",
+    hints: ["Two conditions in one <code>WHERE</code>: join them with <code>AND</code>.", "The order of the parts: SELECT … FROM … WHERE … AND … ORDER BY …"],
+    after: function(){ return "<code>WHERE</code> picks the rows, <code>ORDER BY</code> sorts what's left. Mázli is black but exactly 2, and 2 isn't older than 2."; } },
+
+  { title: "A teammate's query", start: "SELECT name age FROM cats WHERE age > 3;", detective: true,
+    do: "Your teammate wanted the <b>name</b> and <b>age</b> of every cat older than 3. Run their query: no red error, but the result is wrong. Find it and fix it.",
+    sub: "Read the result's column header. What is it called, and what's in it?",
+    sol: "SELECT name, age FROM cats WHERE age > 3;",
+    hints: ["One column, called <code>age</code>, full of names. Where did the names come from?", "Between two columns there's always a comma. Without it, <code>name age</code> means: show name, and call the column age."],
+    after: function(){ return "<code>name age</code> means \"show name, and call the column age\". No error, wrong answer. Read the column headers of every result, not just whether it's red."; } },
+
+  { title: "Extra A: the two oldest", start: "", extra: true, order: { col: "age", desc: true },
+    do: "Show the <b>name</b> and <b>age</b> of the <b>two oldest</b> cats.",
+    sub: "No hints. The word you need: <code>LIMIT</code>, at the very end.",
+    sol: "SELECT name, age FROM cats ORDER BY age DESC LIMIT 2;",
+    hints: [],
+    after: function(){ return "Sort first, then <code>LIMIT 2</code> keeps the top two. A \"top 10\" list in any app is this same sentence."; } },
+
+  { title: "Extra B: starts with B", start: "", extra: true, last: true,
+    do: "Show every cat whose name <b>starts with B</b>, with every column.",
+    sub: "No hints. The word you need: <code>LIKE</code>. In its text, <code>%</code> means \"anything\".",
+    sol: "SELECT * FROM cats WHERE name LIKE 'B%';",
+    hints: [],
+    after: function(){ return "<code>LIKE 'B%'</code>: B, then anything. A search box does the same with every letter you type."; } }
+];
+
+/* ====================================================================
+   Checking a query
+   ==================================================================== */
+
+function lc(a){ return a.map(function(c){ return String(c).toLowerCase(); }); }
+function sameSet(a, b){ return a.length === b.length && a.slice().sort().join("|") === b.slice().sort().join("|"); }
+function rowKey(r){ return JSON.stringify(r.map(function(v){ return v === null ? null : String(v); })); }
+// Rows of r, with its columns in the order of the model answer's columns.
+function project(r, ecols){ var rc = lc(r.cols), idx = ecols.map(function(c){ return rc.indexOf(c); }); return r.rows.map(function(row){ return idx.map(function(i){ return row[i]; }); }); }
+function nameOf(row, cols){ var i = cols.indexOf("name"); return i >= 0 ? row[i] : null; }
+
+// "" = the same answer. Otherwise what's wrong, in words.
+function compare(les, r, e, other){
+  var rc = lc(r.cols), ec = lc(e.cols);
+  if (!sameSet(rc, ec)) {
+    var all = sameSet(ec, COLS);
+    if (sameSet(rc, COLS)) return "That's every column (<code>*</code>). The task asks only for <code>" + ec.join("</code>, <code>") + "</code>: write them after SELECT instead of <code>*</code>.";
+    if (all) return "The task asks for every column: <code>SELECT *</code>. Your result has only <code>" + esc(rc.join(", ")) + "</code>.";
+    var extra = rc.filter(function(c){ return ec.indexOf(c) < 0; });
+    if (extra.length && extra.every(function(c){ return COLS.indexOf(c) < 0; })) return "Your result has a column called <code>" + esc(extra[0]) + "</code>, and the table has no column like that. Look at what's in it, and at the commas in your SELECT.";
+    return "Your columns: <code>" + esc(rc.join(", ")) + "</code>. The task asks for <code>" + ec.join("</code>, <code>") + "</code>.";
+  }
+  var got = project(r, ec), want = e.rows;
+  var g = got.map(rowKey), w = want.map(rowKey);
+  var missing = [], extraR = [], gl = g.slice();
+  w.forEach(function(k, i){ var j = gl.indexOf(k); if (j >= 0) gl[j] = null; else missing.push(want[i]); });
+  gl.forEach(function(k, i){ if (k !== null) extraR.push(got[i]); });
+  if (missing.length || extraR.length) {
+    if (other) return null;
+    if (!got.length) return "0 rows: your WHERE matched nothing. Look at how the value is written in the table: spelling, small or capital letters.";
+    if (les.edge && !missing.length) {
+      var ci = ec.indexOf(les.edge.col);
+      if (ci >= 0 && extraR.every(function(row){ return Number(row[ci]) === les.edge.val; }))
+        return names(extraR, ec) + (extraR.length === 1 ? " is" : " are") + " exactly " + les.edge.val + ". Is " + les.edge.val + " older than " + les.edge.val + "? <code>&gt;</code> or <code>&gt;=</code>?";
+    }
+    var parts = [];
+    if (missing.length) parts.push("missing: " + names(missing, ec));
+    if (extraR.length) parts.push("shouldn't be there: " + names(extraR, ec));
+    return got.length + " row" + (got.length === 1 ? "" : "s") + " came back, the task wants " + want.length + ". Compare with the table: " + parts.join("; ") + ".";
+  }
+  if (les.order) {
+    var oi = ec.indexOf(les.order.col);
+    var seq = function(rows){ return rows.map(function(row){ return Number(row[oi]); }).join(","); };
+    if (seq(got) !== seq(want)) {
+      if (other) return null;
+      var rev = got.map(function(row){ return Number(row[oi]); }).reverse().join(",");
+      if (rev === seq(want)) return "The right rows, upside down: the youngest comes first. <code>DESC</code> turns it round.";
+      return "The right rows, but not oldest first. <code>ORDER BY</code> at the end sorts them.";
+    }
+  }
+  return "";
+}
+function names(rows, cols){ var ns = rows.map(function(row){ return nameOf(row, cols); }); return ns.every(function(n){ return n !== null && n !== undefined; }) ? ns.join(", ") : rows.length + " row" + (rows.length === 1 ? "" : "s"); }
+
+function checkSql(i, sql){
+  var les = LESSONS[i];
+  if (!String(sql).replace(/--[^\n]*/g, "").trim()) return "Nothing to run yet. Write a query, then <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.";
+  var r = runSql(sql);
+  if (r.error) return "<code>" + esc(r.error) + "</code>. " + (sqlWhy(r.error, sql) || "Read the error under the query.");
+  if (r.none) return "Nothing came back: the query needs a <code>SELECT</code>.";
+  if (/(^|[^=!<>])==($|[^=])/.test(bare(sql))) return "<code>==</code>: in SQL it's one <code>=</code>. This page lets it slip, MySQL doesn't.";
+  var b = bare(sql), m = /\bSELECT\s+(\w+)\s+(\w+)\s+FROM\b/i.exec(b);
+  if (m && !/^(AS|DISTINCT|ALL)$/i.test(m[1]) && !/^(AS)$/i.test(m[2])) {
+    var msg0 = compare(les, r, runSql(les.sol));
+    if (msg0) return "Look at the column header of the result: one column called <code>" + esc(m[2]) + "</code>, full of " + esc(m[1]) + "s. " + (les.detective ? "Where did they come from?" : "Is something missing between <code>" + esc(m[1]) + "</code> and <code>" + esc(m[2]) + "</code>?");
+  }
+  var e = runSql(les.sol), msg = compare(les, r, e);
+  if (msg) return msg;
+  var r2 = runSql(sql, OTHER), e2 = runSql(les.sol, OTHER);
+  if (r2.error || r2.none || compare(les, r2, e2, true) !== "") return "Right on this table. But the check runs your query on another cats table too, and there it gives the wrong rows. Did you type names, ids or a number you read off the table? Ask the column instead.";
+  return "";
+}
+
+/* ====================================================================
+   State
+   ==================================================================== */
+
+var KEY = "sql-ask-the-table-v1";
+var TRIES_PER_HINT = 2;
+var N = LESSONS.length;
+function fresh(){ return { i: 0, done: [], primerDone: false, wrapSeen: false, tries: {}, lastTried: {}, hints: {}, sol: {}, usedSol: {}, work: {}, msg: {}, checked: {} }; }
+function normalizeS(s){
+  var f = fresh();
+  if (!s || typeof s !== "object") return f;
+  for (var k in f) if (s[k] === undefined || typeof s[k] !== typeof f[k]) s[k] = f[k];
+  if (!Array.isArray(s.done)) s.done = [];
+  s.i = Math.max(0, Math.min(N - 1, Number(s.i) || 0));
+  return s;
+}
+var S = normalizeS((function(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } })());
+if (PREP) { S = fresh(); S.primerDone = true; }
+function save(){ if (PREP) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+var UI = { note: "", prepView: "solution", last: null };
+var primerIdx = 0, showSay = PREP;
+function L(){ return LESSONS[S.i]; }
+function W(){ if (!S.work[S.i]) S.work[S.i] = { sql: L().start, ran: false }; return S.work[S.i]; }
+
+/* ====================================================================
+   The work area
+   ==================================================================== */
+
+function cell(v){ return '<td' + (typeof v === "number" ? ' class="num"' : "") + '>' + (v === null ? '<span style="color:#9aa0a6">NULL</span>' : esc(v)) + '</td>'; }
+function tableHtml(cols, rows, lit){
+  return '<table class="dbt"><thead><tr>' + cols.map(function(c){ return "<th>" + esc(c) + "</th>"; }).join("") + '</tr></thead><tbody>' +
+    rows.map(function(r, i){ return '<tr' + (lit && lit[i] ? ' class="lit"' : "") + '>' + r.map(cell).join("") + '</tr>'; }).join("") + '</tbody></table>';
+}
+// Which rows of the real table are in the result: every column they share must match.
+function litRows(res){
+  if (!res || !res.cols) return null;
+  var rc = lc(res.cols), shared = rc.map(function(c, i){ return [COLS.indexOf(c), i]; }).filter(function(p){ return p[0] >= 0; });
+  if (!shared.length) return null;
+  return CATS.map(function(row){ return res.rows.some(function(rr){ return shared.every(function(p){ return String(row[p[0]]) === String(rr[p[1]]); }); }); });
+}
+function renderTable(){
+  var res = UI.last && !UI.last.error && !UI.last.none ? UI.last : null;
+  $("tablepane").innerHTML = '<div class="pane-h">Table <b>cats</b></div>' + tableHtml(COLS, CATS, litRows(res)) +
+    '<div class="pane-n">' + CATS.length + ' rows · ' + (res ? "the rows in your result are lit" : "read-only: queries only ask, they don't change it") + '</div>';
+}
+function renderRes(){
+  var r = UI.last, h = "";
+  if (!r) h = '<div class="wait">Press <b>▶ Run</b> or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>. The result shows here.</div>';
+  else if (r.error) { var w = sqlWhy(r.error, UI.lastSql); h = '<div class="err">Error: ' + esc(r.error) + '</div>' + (w ? '<div class="errwhy">' + w + '</div>' : ""); }
+  else if (r.none) h = '<div class="wait">The query ran, but there is nothing to show: only a <code>SELECT</code> gives back rows.</div>';
+  else h = '<div class="pane-h">Result</div>' + tableHtml(r.cols, r.rows) + '<div class="rmeta">' + r.rows.length + ' row' + (r.rows.length === 1 ? "" : "s") + ' · ' + r.cols.length + ' column' + (r.cols.length === 1 ? "" : "s") + (r.n > 1 ? " · " + r.n + " queries ran, this is the last one" : "") + '</div>';
+  $("res").innerHTML = h;
+}
+function renderSol(){
+  var box = $("solbox"), les = L();
+  if (!(S.sol[S.i] && !S.done[S.i])) { box.classList.add("hidden"); return; }
+  box.classList.remove("hidden");
+  box.innerHTML = '<h4>Solution: type it yourself (paste is off)</h4><pre>' + esc(les.sol) + '</pre>';
+}
+function renderWork(focus){
+  var ta = $("sql"), st = W();
+  if (ta.value !== st.sql) ta.value = st.sql;
+  ta.readOnly = PREP;
+  renderSol(); renderTable(); renderRes();
+  if (focus !== false && !PREP && $("primer").classList.contains("hidden")) ta.focus({ preventScroll: true });
+}
+
+function run(){
+  if (PREP) return;
+  var idx = S.i, les = LESSONS[idx], st = W();
+  st.sql = $("sql").value; st.ran = true;
+  UI.last = runSql(st.sql); UI.lastSql = st.sql; UI.note = "";
+  var msg = checkSql(idx, st.sql);
+  S.checked[idx] = true; S.msg[idx] = msg;
+  if (!msg) markDone(idx);
+  else if (!S.done[idx]) { var k = st.sql.replace(/\s+/g, " ").trim(); if (S.lastTried[idx] !== k) { S.lastTried[idx] = k; S.tries[idx] = (S.tries[idx] || 0) + 1; } }
+  save(); renderDots(); renderStrip(); renderWork(false);
+}
+function markDone(idx){
+  var les = LESSONS[idx];
+  if (!S.done[idx] && S.sol[idx]) S.usedSol[idx] = true;
+  S.done[idx] = true; S.msg[idx] = ""; S.checked[idx] = true;
+  S.sol[idx] = false;
+  (les.alsoDone || []).forEach(function(j){ S.done[j] = true; });
+}
+
+$("run").onclick = function(){ run(); $("sql").focus(); };
+$("sql").addEventListener("input", function(e){ W().sql = e.target.value; save(); });
+$("sql").addEventListener("paste", function(e){
+  if (S.sol[S.i] && !S.done[S.i]) { e.preventDefault(); UI.note = "Paste is off while the solution is open. Type it: that is how it sticks."; renderStripNote(); }
+});
+$("sql").addEventListener("keydown", function(e){
+  var ta = e.target;
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); return; }
+  if (ta.readOnly) return;
+  if (e.key === "Tab") {
+    e.preventDefault();
+    var s0 = ta.selectionStart, e0 = ta.selectionEnd;
+    ta.value = ta.value.slice(0, s0) + "  " + ta.value.slice(e0); ta.selectionStart = ta.selectionEnd = s0 + 2;
+    W().sql = ta.value; save(); return;
+  }
+  if ((e.ctrlKey || e.metaKey) && (e.key === "/" || e.code === "Slash" || e.key === "7" && e.shiftKey)) {
+    e.preventDefault();
+    var v = ta.value, a = v.lastIndexOf("\n", ta.selectionStart - 1) + 1, bEnd = v.indexOf("\n", Math.max(ta.selectionEnd - (ta.selectionEnd > ta.selectionStart && v[ta.selectionEnd - 1] === "\n" ? 1 : 0), a));
+    if (bEnd < 0) bEnd = v.length;
+    var lines = v.slice(a, bEnd).split("\n"), allC = lines.every(function(l){ return /^\s*--/.test(l) || !l.trim(); });
+    var nl = lines.map(function(l){ if (!l.trim()) return l; return allC ? l.replace(/^(\s*)-- ?/, "$1") : "-- " + l; }).join("\n");
+    ta.value = v.slice(0, a) + nl + v.slice(bEnd);
+    ta.selectionStart = a; ta.selectionEnd = a + nl.length;
+    W().sql = ta.value; save(); return;
+  }
+});
+
+/* ====================================================================
+   Task strip
+   ==================================================================== */
+
+function renderDots(){
+  var h = "";
+  for (var i = 0; i < N; i++) h += '<button class="dot' + (S.done[i] ? (S.usedSol[i] ? " used" : " done") : "") + (i === S.i ? " cur" : "") + '" data-i="' + i + '" title="Task ' + (i + 1) + ": " + esc(LESSONS[i].title) + (S.usedSol[i] ? " (solved with the solution)" : "") + '"></button>';
+  $("dots").innerHTML = h;
+}
+$("dots").addEventListener("click", function(e){ var d = e.target.closest("[data-i]"); if (d) gotoTask(Number(d.dataset.i)); });
+
+function hintState(){
+  var les = L(), shown = S.hints[S.i] || 0, tries = S.tries[S.i] || 0, len = les.hints.length;
+  var nextAt = len === 0 ? 6 : (shown + 1) * TRIES_PER_HINT;
+  return { shown: shown, tries: tries, len: len, need: Math.max(0, nextAt - tries), solutionNext: shown >= len };
+}
+function button(label, cls, fn){ var b = document.createElement("button"); b.className = cls; b.textContent = label; b.onclick = fn; return b; }
+
+function renderStrip(){
+  var les = L(), done = !!S.done[S.i], msg = S.msg[S.i], r = "";
+  $("t-kicker").textContent = SHORT + " · Task " + (S.i + 1) + " of " + N + (les.boss ? " · Confident? Start here" : les.detective ? " · Detective" : les.extra ? " · Extra" : "") + (PREP ? (UI.prepView === "task" ? " · Prep: task" : " · Prep: solution") : "");
+  $("t-title").textContent = les.title;
+  $("t-do").innerHTML = les.do;
+  $("t-sub").innerHTML = S.sol[S.i] && !done ? "The solution is above the editor. Type it in yourself." : les.sub;
+  if (!S.checked[S.i] && !done) r = '<span class="dim">Write the query, then <b>▶ Run</b> or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>. It ticks itself when the result is right.</span>';
+  else if (S.checked[S.i] && msg && !done) r = '<span class="no">✗ Not yet.</span> ' + msg;
+  else if (done) r = '<span class="yes">✓ Done.</span> ' + les.after();
+  $("t-result").innerHTML = r;
+  var hs = hintState();
+  if (hs.shown && les.hints.length) { $("t-hints").classList.remove("hidden"); $("t-hints").innerHTML = les.hints.slice(0, hs.shown).map(function(h, i){ return "<div><b>Hint " + (i + 1) + ":</b> " + h + "</div>"; }).join(""); }
+  else $("t-hints").classList.add("hidden");
+  $("l-wrap").classList.toggle("hidden", !(PREP || coreDone()));
+  var act = $("t-actions"); act.innerHTML = "";
+  if (PREP) {
+    act.appendChild(button("← Prev", "btn", function(){ gotoTask(S.i - 1); }));
+    act.appendChild(button(UI.prepView === "task" ? "Show solution" : "Show task", "btn", togglePrep));
+    act.appendChild(button("Next →", "btn primary", function(){ gotoTask(S.i + 1); }));
+    return renderStripNote();
+  }
+  if (done) { if (coreDone() && !S.wrapSeen) act.appendChild(button("You can do this now →", "btn primary", function(){ showWrap(true); })); else if (S.i < N - 1) act.appendChild(button("Next task →", "btn primary", function(){ gotoTask(S.i + 1); })); }
+  else if (!S.sol[S.i]) act.appendChild(button(hs.solutionNext ? "Show solution" : (hs.len ? "Stuck? Hint" : "Stuck?"), "btn", stuck));
+  renderStripNote();
+}
+function renderStripNote(){ var n = $("t-note"); n.classList.toggle("hidden", !UI.note); n.textContent = UI.note; }
+function stuck(){
+  var hs = hintState();
+  if (hs.need > 0) {
+    UI.note = "Have a go first: change the query, run it, look at the result. " + hs.need + " more different " + (hs.need === 1 ? "try" : "tries") + " and " + (hs.solutionNext ? "the solution" : "a hint") + " unlocks.";
+    renderStripNote(); return;
+  }
+  UI.note = "";
+  if (hs.solutionNext) { S.sol[S.i] = true; save(); renderAll(); return; }
+  S.hints[S.i] = hs.shown + 1; save(); renderStrip();
+}
+
+function showIn(i, sql){
+  S.work[i] = { sql: sql, ran: true };
+  UI.last = runSql(sql); UI.lastSql = sql;
+  var msg = checkSql(i, sql);
+  S.checked[i] = true; S.msg[i] = msg; S.done[i] = !msg;
+}
+function togglePrep(){
+  UI.prepView = UI.prepView === "task" ? "solution" : "task";
+  showIn(S.i, UI.prepView === "task" ? L().start : L().sol);
+  renderAll();
+}
+
+/* ====================================================================
+   Moving between tasks
+   ==================================================================== */
+
+function gotoTask(i){
+  S.i = Math.max(0, Math.min(N - 1, i)); UI.note = "";
+  if (PREP) { UI.prepView = "solution"; showIn(S.i, L().sol); renderAll(); return; }
+  var st = W();
+  if (st.ran) { UI.last = runSql(st.sql); UI.lastSql = st.sql; } else UI.last = null;
+  save(); renderAll();
+}
+function renderAll(){ renderDots(); renderStrip(); renderWork(); }
+
+/* ====================================================================
+   "You can do this now": opens from a button once every core task is done.
+   ==================================================================== */
+
+function coreDone(){ for (var i = 0; i < N; i++) if (!LESSONS[i].extra && !S.done[i]) return false; return true; }
+function keysHtml(k){ return k.map(function(x){ return x.charAt(0) === "`" ? "<code>" + esc(x.slice(1)) + "</code>" : "<kbd>" + esc(x) + "</kbd>"; }).join(" + "); }
+function showWrap(on){
+  $("wrap").classList.toggle("hidden", !on);
+  if (on) { S.wrapSeen = true; save(); renderWrap(); renderStrip(); }
+}
+function renderWrap(){
+  var ex = [], exDone = 0, used = 0;
+  LESSONS.forEach(function(l, i){ if (l.extra) { ex.push(i); if (S.done[i]) exDone++; } else if (S.usedSol[i]) used++; });
+  var nextEx = ex.filter(function(i){ return !S.done[i]; })[0];
+  $("wrap").innerHTML = '<div class="slide wrapcard" role="dialog" aria-label="You can do this now">' + '<a class="homebtn" href="../index.html">← Back to home</a>' +
+    '<div class="kicker">' + LESSON + ' · Done</div><h2>You can do this now</h2>' +
+    '<ul class="can">' + WRAP.can.map(function(c){ return "<li>" + c + "</li>"; }).join("") + '</ul>' +
+    '<h3>Shortcuts you used today</h3><div class="tips">' + WRAP.tips.map(function(t){ return '<div>' + keysHtml(t[0]) + '</div><div>' + t[1] + '</div>'; }).join("") + '</div>' +
+    '<p class="wrapstat">' + WRAP.so + (used ? " " + (used === 1 ? "One task was" : used + " tasks were") + " done with the solution open (the amber dots): do " + (used === 1 ? "it" : "them") + " again without it, that's when it sticks." : "") + '</p>' +
+    '<div class="nav">' + (nextEx !== undefined ? '<button class="btn primary" id="w-extra">Try the extras (' + exDone + ' of ' + ex.length + ' done) →</button>' : "") +
+    '<button class="btn' + (nextEx === undefined ? " primary" : "") + '" id="w-close">Back to the tasks</button></div></div>';
+  if ($("w-extra")) $("w-extra").onclick = function(){ showWrap(false); gotoTask(nextEx); };
+  $("w-close").onclick = function(){ showWrap(false); };
+}
+$("l-wrap").onclick = function(){ showWrap(true); };
+
+var WRAP = {
+  can: [
+    "Ask a table for the columns you want: <code>SELECT name, age FROM cats</code>",
+    "Keep only some rows with <code>WHERE</code>, with text in quotes",
+    "Put two conditions together with <code>AND</code>",
+    "Sort with <code>ORDER BY</code>, and big first with <code>DESC</code>",
+    "Read the column headers of a result, and catch a missing comma"
+  ],
+  tips: [
+    [["Ctrl", "Enter"], "runs the query, in most SQL tools"],
+    [["Ctrl", "/"], "turns a line into a comment (<code>--</code>): it stays there but doesn't run"],
+    [["`SELECT * FROM …"], "first: look at the whole table, then add one part at a time"]
+  ],
+  so: "Every filter and every \"sort by\" in the apps you use is a sentence like these."
+};
+$("l-again").onclick = function(){
+  if (!confirm("Start this task again? Your query for this task is cleared.")) return;
+  S.work[S.i] = { sql: L().start, ran: false }; S.checked[S.i] = false; S.msg[S.i] = ""; S.sol[S.i] = false; save(); gotoTask(S.i);
+};
+$("l-reset").onclick = function(){
+  if (!confirm("Start the whole lesson again from task 1? Your work and progress are cleared.")) return;
+  S = fresh(); S.primerDone = true; save(); gotoTask(0);
+};
+$("l-slides").onclick = function(){ primerIdx = 0; showPrimer(true); };
+
+document.addEventListener("keydown", function(e){
+  if (!$("wrap").classList.contains("hidden")) { if (e.key === "Escape") showWrap(false); return; }
+  if (!$("primer").classList.contains("hidden")) {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") { primerIdx = Math.max(0, Math.min(PRIMER.length - 1, primerIdx + (e.key === "ArrowRight" ? 1 : -1))); renderPrimer(); }
+    if (e.key === "N" && e.shiftKey) { showSay = !showSay; renderPrimer(); }
+    return;
+  }
+  if (PREP && e.altKey && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { e.preventDefault(); gotoTask(S.i + (e.key === "ArrowRight" ? 1 : -1)); }
+});
+
+/* ====================================================================
+   Slides
+   ==================================================================== */
+
+function showPrimer(on){ $("primer").classList.toggle("hidden", !on); if (on) renderPrimer(); else $("sql").focus(); }
+function renderPrimer(){
+  var Pr = PRIMER[primerIdx], lastP = primerIdx === PRIMER.length - 1, dots = "";
+  for (var i = 0; i < PRIMER.length; i++) dots += '<span class="pdot' + (i === primerIdx ? " cur" : "") + '" data-slide="' + i + '"></span>';
+  $("primer").innerHTML = '<div class="slide">' + '<a class="homebtn" href="../index.html">← Back to home</a>' +
+    '<div class="kicker">' + LESSON + ' · ' + (primerIdx + 1) + ' of ' + PRIMER.length + '</div>' +
+    '<h2>' + esc(Pr.title) + '</h2>' +
+    '<div class="art">' + ART[Pr.art]() + '</div>' +
+    '<p>' + Pr.body + '</p>' +
+    (showSay ? '<div class="say"><b>Teacher:</b> ' + esc(Pr.say) + '</div>' : "") +
+    '<div class="nav"><div class="pdots" id="pdots">' + dots + '</div>' +
+    '<button class="btn" id="p-back"' + (primerIdx === 0 ? " disabled" : "") + '>← Back</button>' +
+    '<button class="btn primary" id="p-next">' + (lastP ? "Let's go →" : "Next →") + '</button>' +
+    (S.primerDone ? '<button class="btn" id="p-close">Close</button>' : "") + '</div>' +
+    '<div class="keys">← → to move</div></div>';
+  $("p-back").onclick = function(){ if (primerIdx > 0) { primerIdx--; renderPrimer(); } };
+  $("p-next").onclick = function(){ if (!lastP) { primerIdx++; renderPrimer(); return; } S.primerDone = true; save(); showPrimer(false); };
+  if ($("p-close")) $("p-close").onclick = function(){ showPrimer(false); };
+  $("pdots").onclick = function(e){ var d = e.target.closest(".pdot"); if (d) { primerIdx = Number(d.dataset.slide); renderPrimer(); } };
+}
+
+// Test hook.
+window.__S1 = { LESSONS: LESSONS, PRIMER: PRIMER, ART: ART, PREP: PREP, showWrap: showWrap, coreDone: coreDone, gotoTask: gotoTask, state: function(){ return S; },
+  run: function(sql, other){ return runSql(sql, other ? OTHER : CATS); }, check: checkSql, why: sqlWhy, ready: false };
+
+document.title = LESSON;
+$("res").innerHTML = '<div class="loading">Loading the database…</div>';
+initSqlJs({ locateFile: function(f){ return "lib/" + f; } }).then(function(lib){
+  SQL = lib;
+  window.__S1.ready = true;
+  showPrimer(!S.primerDone);
+  gotoTask(S.i);
+}).catch(function(err){
+  $("res").innerHTML = '<div class="err">The database didn\'t load: ' + esc(err && err.message || err) + '</div><div class="errwhy">Open the page from its web address (not as a downloaded file), and refresh. Still nothing? Tell the teacher which PC you\'re on.</div>';
+  showPrimer(!S.primerDone);
+});
+})();
+</script>
+</body>
+</html>
