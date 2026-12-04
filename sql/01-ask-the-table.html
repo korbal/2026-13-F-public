@@ -114,6 +114,13 @@ table.dbt td.litc{background:#eef3fc}
 .dots{display:flex;gap:5px;flex-wrap:wrap}
 .dot{width:10px;height:10px;border-radius:50%;background:#dfe3e8;cursor:pointer;border:0;padding:0}
 .dot.done{background:var(--accent)} .dot.used{background:var(--amber)} .dot.cur{outline:2px solid var(--accent);outline-offset:2px}
+.modes{display:inline-flex;margin-top:8px;border:1px solid #cfd6df;border-radius:8px;overflow:hidden;font-size:12.5px}
+.modes a{padding:4px 10px;color:var(--ink);text-decoration:none;background:#fff;white-space:nowrap}
+.modes a+a{border-left:1px solid #cfd6df}
+.modes a.cur{background:var(--ink);color:#fff;font-weight:700;cursor:default}
+.modes a:not(.cur):hover{background:#eef3fc}
+.modes span{color:inherit;opacity:.75;font-weight:400;margin-left:4px}
+.hardcard p{font-size:16px;line-height:1.55;margin:10px 0 0}
 .links{font-size:12px;color:var(--muted);margin-top:8px;display:flex;gap:10px;flex-wrap:wrap}
 .links a{color:var(--muted);cursor:pointer;text-decoration:underline}
 .homebtn{display:inline-block;margin:0 0 10px;padding:6px 14px;border:2px solid var(--accent);border-radius:8px;background:#fff;color:var(--accent);font-size:14px;font-weight:700;text-decoration:none;line-height:1.3}
@@ -197,7 +204,8 @@ table.dbt tr.lit td{background:#fef3c7}
       <div class="kicker" id="t-kicker"></div>
       <div class="ltitle" id="t-title"></div>
       <div class="dots" id="dots"></div>
-      <div class="links"><a id="l-slides">Slides</a><a id="l-again">Start task again</a><a id="l-wrap" class="hidden">What you can do now</a><a id="l-reset">Reset all</a><a id="l-mode"></a></div>
+      <div class="links"><a id="l-slides">Slides</a><a id="l-again">Start task again</a><a id="l-wrap" class="hidden">What you can do now</a><a id="l-reset">Reset all</a></div>
+      <div class="modes" id="modes" role="navigation" aria-label="Normal or hardcore"></div>
     </div>
     <div class="do">
       <div class="sentence" id="t-do"></div>
@@ -516,7 +524,7 @@ var PRIMER = [
     say: "Predict who's first each time. The last Try has the parts in the wrong order on purpose: syntax error near WHERE. That's the next slide." },
   { title: "The recipe", art: "recipe",
     body: "The parts always go in this order. Only SELECT and FROM are a must.<br>The habit for today: <b>start wide</b>. Write <code>SELECT * FROM cats</code>, run it, then add one part at a time and run after each. Wrong answer? Compare it with the table: which rows are missing, which are extra?<br><kbd>Ctrl</kbd>+<kbd>/</kbd> turns a line into a comment (<code>--</code>): it stays there but doesn't run.<br>The last task is on your own computer, in VS Code: the same SQL, in a file.",
-    say: "Now the tasks. The 'On your machine' task needs Node in VS Code's terminal: walk round for that one, that's where the computer problems show up. Anyone who's bored: the Hardcore button on slide 1 (or Hardcore in the task strip). Task 1 is the same as the first-question and columns slides, so nobody is lost at the start. The slides stay open from the Slides link: the Try boxes work there too." }
+    say: "Now the tasks. The 'On your machine' task needs Node in VS Code's terminal: walk round for that one, that's where the computer problems show up. Anyone who's bored: Hardcore (button on slide 1, or Normal | Hardcore top left). It replaces the normal tasks for them, same cats, no hints; either one finished counts as done, and switching keeps both progresses. Task 1 is the same as the first-question and columns slides, so nobody is lost at the start. The slides stay open from the Slides link: the Try boxes work there too." }
 ];
 
 /* ====================================================================
@@ -788,7 +796,7 @@ function checkMachine(les, text){
 var KEY = HARD ? "sql-ask-the-table-hard-v1" : "sql-ask-the-table-v2";
 var TRIES_PER_HINT = 2;
 var N = LESSONS.length;
-function fresh(){ return { i: 0, done: [], primerDone: HARD, wrapSeen: false, tries: {}, lastTried: {}, hints: {}, sol: {}, usedSol: {}, work: {}, msg: {}, checked: {} }; }
+function fresh(){ return { i: 0, done: [], primerDone: HARD, introSeen: false, wrapSeen: false, tries: {}, lastTried: {}, hints: {}, sol: {}, usedSol: {}, work: {}, msg: {}, checked: {} }; }
 function normalizeS(s){
   var f = fresh();
   if (!s || typeof s !== "object") return f;
@@ -872,7 +880,7 @@ function run(){
   S.checked[idx] = true; S.msg[idx] = msg;
   if (!msg) markDone(idx);
   else if (!S.done[idx]) { var k = st.sql.replace(/\s+/g, " ").trim(); if (S.lastTried[idx] !== k) { S.lastTried[idx] = k; S.tries[idx] = (S.tries[idx] || 0) + 1; } }
-  save(); renderDots(); renderStrip(); renderWork(false);
+  save(); renderDots(); renderStrip(); renderWork(false); renderModes();
 }
 function markDone(idx){
   var les = LESSONS[idx];
@@ -988,7 +996,7 @@ function gotoTask(i){
   if (st.ran) { var lf = lastFor(L(), st.sql); UI.last = lf.last; UI.lastSql = lf.sql; } else UI.last = null;
   save(); renderAll();
 }
-function renderAll(){ renderDots(); renderStrip(); renderWork(); }
+function renderAll(){ renderDots(); renderStrip(); renderWork(); renderModes(); }
 
 /* ====================================================================
    "You can do this now": opens from a button once every core task is done.
@@ -1010,6 +1018,7 @@ function renderWrap(){
     '<h3>Shortcuts you used today</h3><div class="tips">' + WRAP.tips.map(function(t){ return '<div>' + keysHtml(t[0]) + '</div><div>' + t[1] + '</div>'; }).join("") + '</div>' +
     '<p class="wrapstat">' + WRAP.so + (used ? " " + (used === 1 ? "One task was" : used + " tasks were") + " done with the solution open (the amber dots): do " + (used === 1 ? "it" : "them") + " again without it, that's when it sticks." : "") + '</p>' +
     '<div class="nav">' + (nextEx !== undefined ? '<button class="btn primary" id="w-extra">Try the extras (' + exDone + ' of ' + ex.length + ' done) →</button>' : "") +
+    (HARD ? "" : '<a class="btn hardbtn" href="' + modeUrl("hard") + '">Want it harder? Hardcore →</a>') +
     '<button class="btn' + (nextEx === undefined ? " primary" : "") + '" id="w-close">Back to the tasks</button></div></div>';
   if ($("w-extra")) $("w-extra").onclick = function(){ showWrap(false); gotoTask(nextEx); };
   $("w-close").onclick = function(){ showWrap(false); };
@@ -1089,7 +1098,7 @@ function renderPrimer(){
     '<div class="nav"><div class="pdots" id="pdots">' + dots + '</div>' +
     '<button class="btn" id="p-back"' + (primerIdx === 0 ? " disabled" : "") + '>← Back</button>' +
     '<button class="btn primary" id="p-next">' + (lastP ? "Let's go →" : "Next →") + '</button>' +
-    (primerIdx === 0 && !HARD ? '<a class="btn hardbtn" href="?hard">Already know SELECT? Hardcore →</a>' : "") +
+    (primerIdx === 0 && !HARD ? '<a class="btn hardbtn" href="?hard" title="The same lesson with harder tasks and no hints, instead of the normal tasks">Already know SELECT? Hardcore →</a>' : "") +
     (S.primerDone ? '<button class="btn" id="p-close">Close</button>' : "") + '</div>' +
     '<div class="keys">← → to move</div></div>';
   $("p-back").onclick = function(){ if (primerIdx > 0) { primerIdx--; renderPrimer(); } };
@@ -1124,8 +1133,41 @@ function mountDemo(idx, d){
   show();
 }
 
-$("l-mode").textContent = HARD ? "Normal lesson" : "Hardcore";
-$("l-mode").href = HARD ? location.pathname : "?hard";
+/* Normal and hardcore: one lesson, two sets of tasks. Each keeps its own progress in this browser;
+   switching never loses anything. Either one finished counts as the lesson done on the home page. */
+var KEYS = { normal: "sql-ask-the-table-v2", hard: "sql-ask-the-table-hard-v1" };
+function progressOf(mode){
+  var list = mode === "hard" ? HARDL : BASIC, st = null;
+  try { st = JSON.parse(localStorage.getItem(KEYS[mode])); } catch (e) {}
+  var core = list.filter(function(l){ return !l.extra; }).length, n = 0;
+  if (st && Array.isArray(st.done)) list.forEach(function(l, i){ if (!l.extra && st.done[i]) n++; });
+  return { n: n, of: core };
+}
+function modeUrl(mode){ return location.pathname + (mode === "hard" ? "?hard" : "") + (PREP ? (mode === "hard" ? "&" : "?") + "prep" : ""); }
+function renderModes(){
+  var h = "";
+  ["normal", "hard"].forEach(function(m){
+    var cur = (m === "hard") === HARD, pr = PREP ? null : (cur ? { n: LESSONS.filter(function(l, i){ return !l.extra && S.done[i]; }).length, of: LESSONS.filter(function(l){ return !l.extra; }).length } : progressOf(m));
+    h += '<a' + (cur ? ' class="cur" aria-current="page"' : ' href="' + modeUrl(m) + '"') + ' title="' + (m === "hard" ? "Harder tasks, no hints, same cats" : "The lesson with hints") + '">' + (m === "hard" ? "Hardcore" : "Normal") + (pr ? '<span>' + (pr.n === pr.of ? "✓" : pr.n + "/" + pr.of) + '</span>' : "") + '</a>';
+  });
+  $("modes").innerHTML = h;
+}
+
+// The first time in hardcore: what it is, and how it relates to the normal lesson.
+function showHardIntro(){
+  $("wrap").classList.remove("hidden");
+  $("wrap").innerHTML = '<div class="slide wrapcard hardcard" role="dialog" aria-label="Hardcore">' +
+    '<div class="kicker">' + LESSON + '</div><h2>Hardcore: the same lesson, harder</h2>' +
+    '<ul class="can">' +
+    '<li>The <b>same cats table</b> and the same start: <code>SELECT</code>, <code>WHERE</code>, <code>ORDER BY</code>. The tasks go further.</li>' +
+    '<li><b>No hints.</b> Each task names the SQL words you may need. Finding out how they work is part of the task.</li>' +
+    '<li><b>Instead of</b> the normal tasks, not after them. Finish either one and the lesson counts as done on the home page.</li>' +
+    '<li><b>Switch any time</b> with <b>Normal | Hardcore</b> at the top left. Each keeps its own progress, so nothing is lost.</li>' +
+    '<li>The slides are still there: <b>Slides</b>, top left.</li></ul>' +
+    '<p>Not sure the normal tasks are easy for you? Do those first. Their last screen brings you back here.</p>' +
+    '<div class="nav"><button class="btn primary" id="h-go">Start hardcore →</button><a class="btn" href="' + modeUrl("normal") + '">Back to the normal lesson</a></div></div>';
+  $("h-go").onclick = function(){ S.introSeen = true; save(); $("wrap").classList.add("hidden"); $("sql").focus(); };
+}
 
 // Test hook.
 window.__S1 = { LESSONS: LESSONS, PRIMER: PRIMER, ART: ART, PREP: PREP, showWrap: showWrap, coreDone: coreDone, gotoTask: gotoTask, state: function(){ return S; },
@@ -1138,6 +1180,7 @@ initSqlJs({ locateFile: function(f){ return "lib/" + f; } }).then(function(lib){
   window.__S1.ready = true;
   showPrimer(!S.primerDone);
   gotoTask(S.i);
+  if (HARD && !S.introSeen && !PREP) showHardIntro();
 }).catch(function(err){
   $("res").innerHTML = '<div class="err">The database didn\'t load: ' + esc(err && err.message || err) + '</div><div class="errwhy">Open the page from its web address (not as a downloaded file), and refresh. Still nothing? Tell the teacher which PC you\'re on.</div>';
   showPrimer(!S.primerDone);

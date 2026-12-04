@@ -123,7 +123,7 @@
   <details class="unit" id="u-sql" open>
     <summary><span class="uname">Database: SQL <span class="now">now</span></span><span class="uline">Ask the database for data, then show it on your page.</span><span class="ucount">1 lesson</span></summary>
     <ul>
-      <li class="row" data-key="sql-ask-the-table-v2" data-n="8" data-x="6,7"><span class="num">11</span><span class="main"><a class="title" href="sql/01-ask-the-table.html">Ask the table</a> <a class="zip" href="sql/lesson11-starter.zip" download>starter.zip</a> <a class="zip" href="sql/01-ask-the-table.html?hard">hardcore</a><span class="prog" aria-live="polite"></span><span class="desc"><code>SELECT</code>, <code>WHERE</code> and <code>ORDER BY</code> on a table of cats, right in the browser.</span></span></li>
+      <li class="row" data-key="sql-ask-the-table-v2" data-n="8" data-x="6,7" data-hard-key="sql-ask-the-table-hard-v1" data-hard-n="7"><span class="num">11</span><span class="main"><a class="title" href="sql/01-ask-the-table.html">Ask the table</a> <a class="zip" href="sql/lesson11-starter.zip" download>starter.zip</a> <a class="zip" href="sql/01-ask-the-table.html?hard" title="The same lesson with harder tasks and no hints, instead of the normal tasks">hardcore</a><span class="prog" aria-live="polite"></span><span class="desc"><code>SELECT</code>, <code>WHERE</code> and <code>ORDER BY</code> on a table of cats, right in the browser.</span></span></li>
     </ul>
   </details>
 
@@ -167,13 +167,16 @@
     var lessons = u.querySelectorAll("li[data-key]"), done = 0;
     lessons.forEach(function(li){
       var s = read(li.dataset.key), n = Number(li.dataset.n), x = li.dataset.x ? li.dataset.x.split(",").map(Number) : [];
-      if (!s || !Array.isArray(s.done)) return;
+      // Hardcore (data-hard-key): the same lesson with other tasks. Either one finished = the lesson is done.
+      var hs = li.dataset.hardKey ? read(li.dataset.hardKey) : null, hn = Number(li.dataset.hardN || 0), hd = 0;
+      if (hs && Array.isArray(hs.done)) for (var j = 0; j < hn; j++) if (hs.done[j]) hd++;
       var all = 0, core = 0, coreN = 0;
-      for (var i = 0; i < n; i++) { if (s.done[i]) all++; if (x.indexOf(i) < 0) { coreN++; if (s.done[i]) core++; } }
-      if (!all) return;
-      var p = li.querySelector(".prog");
-      if (core === coreN) { p.textContent = "✓ done" + (all > core ? " + " + (all - core) + " extra" + (all - core > 1 ? "s" : "") : ""); p.classList.add("done"); done++; }
-      else { p.textContent = all + " of " + coreN + " tasks"; last = li; }
+      if (s && Array.isArray(s.done)) for (var i = 0; i < n; i++) { if (s.done[i]) all++; if (x.indexOf(i) < 0) { coreN++; if (s.done[i]) core++; } }
+      else for (var i2 = 0; i2 < n; i2++) if (x.indexOf(i2) < 0) coreN++;
+      if (!all && !hd) return;
+      var p = li.querySelector(".prog"), hardTxt = hd ? (hd === hn ? "hardcore ✓" : "hardcore " + hd + " of " + hn) : "";
+      if (core === coreN || (hn && hd === hn)) { p.textContent = "✓ done" + (core === coreN && all > core ? " + " + (all - core) + " extra" + (all - core > 1 ? "s" : "") : "") + (hardTxt ? " · " + hardTxt : ""); p.classList.add("done"); done++; }
+      else { p.textContent = [all ? all + " of " + coreN + " tasks" : "", hardTxt].filter(Boolean).join(" · "); last = li; }
     });
     if (done) u.querySelector(".ucount").textContent = done + " of " + lessons.length + " done";
   });
