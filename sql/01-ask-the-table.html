@@ -237,10 +237,10 @@ table.dbt tr.lit td{background:#fef3c7}
 
 var $ = function(id){ return document.getElementById(id); };
 var PREP = /[?&]prep(=|&|$)/.test(location.search);
-// ?hard: the hardcore version. Same slides, same cats, harder tasks, no hints, its own progress.
+// ?hard: the hardcore version, called Bonuscript (named by a student, 2026-12-07). Same slides, same cats, harder tasks, no hints, its own progress.
 var HARD = /[?&]hard(=|&|$)/.test(location.search);
-var LESSON = "Lesson 11 · Ask the table" + (HARD ? " · Hardcore" : "");
-var SHORT = "Lesson 11" + (HARD ? " · Hardcore" : "");
+var LESSON = "Lesson 11 · Ask the table" + (HARD ? " · Bonuscript" : "");
+var SHORT = "Lesson 11" + (HARD ? " · Bonuscript" : "");
 
 function esc(s){ return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
@@ -1156,8 +1156,8 @@ function renderModes(){
 // The first time in hardcore: what it is, and how it relates to the normal lesson.
 function showHardIntro(){
   $("wrap").classList.remove("hidden");
-  $("wrap").innerHTML = '<div class="slide wrapcard hardcard" role="dialog" aria-label="Hardcore">' +
-    '<div class="kicker">' + LESSON + '</div><h2>Hardcore: the same lesson, harder</h2>' +
+  $("wrap").innerHTML = '<div class="slide wrapcard hardcard" role="dialog" aria-label="Bonuscript">' +
+    '<div class="kicker">' + LESSON + '</div><h2>Bonuscript: the hardcore tasks</h2><p>Same lesson, harder tasks. Bonus + script: a bonus round, in code.</p>' +
     '<ul class="can">' +
     '<li>The <b>same cats table</b> and the same start: <code>SELECT</code>, <code>WHERE</code>, <code>ORDER BY</code>. The tasks go further.</li>' +
     '<li><b>No hints.</b> Each task names the SQL words you may need. Finding out how they work is part of the task.</li>' +
@@ -1165,7 +1165,7 @@ function showHardIntro(){
     '<li><b>Switch any time</b> with <b>Normal | Hardcore</b> at the top left. Each keeps its own progress, so nothing is lost.</li>' +
     '<li>The slides are still there: <b>Slides</b>, top left.</li></ul>' +
     '<p>Not sure the normal tasks are easy for you? Do those first. Their last screen brings you back here.</p>' +
-    '<div class="nav"><button class="btn primary" id="h-go">Start hardcore →</button><a class="btn" href="' + modeUrl("normal") + '">Back to the normal lesson</a></div></div>';
+    '<div class="nav"><button class="btn primary" id="h-go">Start Bonuscript →</button><a class="btn" href="' + modeUrl("normal") + '">Back to the normal lesson</a></div></div>';
   $("h-go").onclick = function(){ S.introSeen = true; save(); $("wrap").classList.add("hidden"); $("sql").focus(); };
 }
 
