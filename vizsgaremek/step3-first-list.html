@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vizsgaremek step 3: your first list, for real</title>
+<style>
+  :root { --bg: #fafaf8; --fg: #1d1d1b; --muted: #6b6b66; --line: #e2e2dc; --link: #1a5fb4; --box: #f0f0ec; --warn: #fff4d6; --warn-line: #e0c36a; --code: #ecece6; --now: #e6f0fb; --now-line: #9dbfe6; --later: #eef6ea; --later-line: #a9cf98; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #18181a; --fg: #ececea; --muted: #9a9a95; --line: #2e2e31; --link: #78aeed; --box: #232326; --warn: #2e2a1c; --warn-line: #7a6a35; --code: #2a2a2e; --now: #1c2836; --now-line: #3d5f86; --later: #1e2a1c; --later-line: #4c6e40; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.55 system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  h2 { font-size: 1.25rem; margin: 40px 0 6px; padding-top: 14px; border-top: 2px solid var(--line); }
+  h3 { font-size: 1.05rem; margin: 26px 0 4px; }
+  .num { display: inline-block; min-width: 2em; color: var(--muted); }
+  a { color: var(--link); }
+  .homebtn { display: inline-block; margin: 0 0 10px; padding: 5px 13px; border: 2px solid var(--link); border-radius: 8px; color: var(--link); font-size: 15px; font-weight: 700; text-decoration: none; }
+  .homebtn:hover { background: var(--box); }
+  ol, ul { padding-left: 22px; margin: 6px 0; }
+  li { margin: 4px 0; }
+  .eg { color: var(--muted); }
+  code { background: var(--code); border-radius: 4px; padding: 1px 5px; font-size: 0.92em; }
+  pre { background: var(--code); border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px; overflow-x: auto; font-size: 14px; line-height: 1.5; margin: 8px 0; }
+  pre .c { color: var(--muted); }
+  .file { font-size: 14px; font-weight: 700; margin: 14px 0 0; }
+  .box { background: var(--box); border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px; margin: 12px 0; }
+  .box p { margin: 0; }
+  .box p + p { margin-top: 8px; }
+  .warn { background: var(--warn); border: 1px solid var(--warn-line); border-radius: 6px; padding: 10px 14px; margin: 16px 0 10px; }
+  .warn p { margin: 0; }
+  .warn p + p { margin-top: 8px; }
+  .warn ul { margin-bottom: 0; }
+  .btn { font: inherit; font-size: 15px; padding: 6px 12px; border: 1px solid var(--line); background: var(--box); color: var(--fg); border-radius: 6px; cursor: pointer; }
+  .done li { list-style: none; margin-left: -22px; }
+  .done li::before { content: "☐ "; }
+  .flow { border-radius: 8px; padding: 10px 12px; margin: 10px 0; }
+  .flow.now { background: var(--now); border: 1px solid var(--now-line); }
+  .flow.later { background: var(--later); border: 1px solid var(--later-line); }
+  .flow .when { font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+  .chain { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .node { background: var(--bg); border: 1.5px solid var(--fg); border-radius: 6px; padding: 4px 9px; font-size: 14px; }
+  .arr { color: var(--muted); font-size: 14px; white-space: nowrap; }
+  details.ex { border: 1px solid var(--line); border-radius: 6px; padding: 8px 14px; margin: 14px 0; }
+  details.ex summary { cursor: pointer; font-weight: 700; }
+  @media print { .homebtn, .btn { display: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <a class="homebtn" href="../index.html" data-hu="← Vissza a főoldalra">← Back to home</a>
+      <h1 data-hu="Vizsgaremek, 3. lépés: az első listátok, élesben">Vizsgaremek step 3: your first list, for real</h1>
+      <p class="sub" data-hu="Határidő: kedd, december 15., az óra eleje. Előtte: <a href=&quot;step2-your-screen-live.html&quot;>2. lépés</a>">Due: Tuesday 15 December, start of the lesson. Before this: <a href="step2-your-screen-live.html">Step 2</a></p>
+    </div>
+    <button class="btn" id="btn-lang" lang="hu" title="Magyarra vált">Magyarul</button>
+  </header>
+
+  <div class="box">
+    <p data-hu="<b>A cél, csapatonként egy:</b> a papír-appotok első listája egy oldalon, és az adatai a saját adatbázisotokból jönnek, a saját repótokban. Csak a lista: nincs hozzáadás, nincs törlés, nincs bejelentkezés.">
+      <b>The goal, one per team:</b> the first list from your paper app, on a page, with its data coming from your own database, in your own repo. Only the list: no adding, no deleting, no login.</p>
+    <p data-hu="Az Ollókából annyit másoltok, amennyit akartok: arra van. Hogy a csapaton belül ki mit csinál, a ti dolgotok.">
+      Copy as much from Ollóka as you like: that's what it's for. Who does what inside the team is up to you.</p>
+  </div>
+
+  <h2 data-hu="Hol tartunk">Where this sits</h2>
+  <p data-hu="A 2. lépésben egy JSON-fájl játszotta az adatbázist és a szervert. Most jön az igazi, egy listára.">In step 2 a JSON file played the database and the server. Now the real thing, for one list.</p>
+  <div class="flow now">
+    <div class="when" data-hu="2. lépés (ideiglenes)">Step 2 (temporary)</div>
+    <div class="chain">
+      <span class="node"><code>data/valami.json</code></span>
+      <span class="arr">— fetch →</span>
+      <span class="node" data-hu="az oldal">the page</span>
+    </div>
+  </div>
+  <div class="flow later">
+    <div class="when" data-hu="3. lépés (az igazi)">Step 3 (the real thing)</div>
+    <div class="chain">
+      <span class="node" data-hu="adatbázis (SQLite)">database (SQLite)</span>
+      <span class="arr">→</span>
+      <span class="node" data-hu="szerver (Express)">server (Express)</span>
+      <span class="arr">— JSON →</span>
+      <span class="node" data-hu="<b>az oldal</b>"><b>the page</b></span>
+    </div>
+  </div>
+  <p data-hu="<b>Már van saját szerveretek és adatbázisotok?</b> Használjátok azt. Ugyanaz a „kész, ha”; az Ollóka csak arra van, hogy onnan másoljatok.">
+    <b>Already have a server and database of your own?</b> Use that. Same “done means”; Ollóka is only there to copy from.</p>
+
+  <!-- ================= 1 ================= -->
+  <h2><span class="num">1</span><span data-hu="Futtassátok az Ollókát a gépeteken">Run Ollóka on your computer</span></h2>
+  <ol>
+    <li data-hu="Nyisd meg: <a href=&quot;https://github.com/korbal/vizsgaremek-starter&quot;>github.com/korbal/vizsgaremek-starter</a> → a zöld <b>Code</b> gomb → <b>Download ZIP</b>.">
+      Open <a href="https://github.com/korbal/vizsgaremek-starter">github.com/korbal/vizsgaremek-starter</a> → the green <b>Code</b> button → <b>Download ZIP</b>.</li>
+    <li data-hu="Csomagold ki (jobb klikk → <b>Összes kibontása</b>). Az iskolában a <code>H:</code> meghajtóra. <b>Ne</b> a <code>vizsgaremek</code> mappátokba: ez egy külön mappa, csak nézegetni.">
+      Unzip it (right click → <b>Extract All</b>). At school, onto <code>H:</code>. <b>Not</b> into your <code>vizsgaremek</code> folder: this is a separate folder, just to look at.</li>
+    <li data-hu="VS Code: <b>File → Open Folder</b> → az a mappa, amiben a <code>server.js</code> van. (A neve <code>vizsgaremek-starter-main</code>; néha van benne még egy ugyanilyen nevű mappa, akkor az a belső.)">
+      VS Code: <b>File → Open Folder</b> → the folder that has <code>server.js</code> in it. (It's called <code>vizsgaremek-starter-main</code>; sometimes there's another folder of the same name inside, then it's the inner one.)</li>
+    <li data-hu="<b>Terminal → New Terminal</b>, és:"><b>Terminal → New Terminal</b>, and:</li>
+  </ol>
+<pre>node --watch server.js</pre>
+  <ol start="5">
+    <li data-hu="Böngésző: <a href=&quot;http://localhost:3000&quot;>http://localhost:3000</a>. Nincs <code>npm install</code>: minden benne van.">
+      Browser: <a href="http://localhost:3000">http://localhost:3000</a>. No <code>npm install</code>: everything is in it.</li>
+    <li data-hu="Játsszatok vele: nyissátok meg mindkét oldalt, adjatok hozzá egy foglalást, töröljétek. Közben nézzétek a terminált: minden SQL ott van, amit a szerver lefuttat. Leállítás: <b>Ctrl+C</b> a terminálban.">
+      Play with it: open both pages, add a booking, delete it. Watch the terminal meanwhile: every SQL query the server runs is there. Stop it: <b>Ctrl+C</b> in the terminal.</li>
+  </ol>
+  <p data-hu="<b>Egy lista útja, ebben a sorrendben nézzétek meg:</b>"><b>The trip of one list, look at it in this order:</b></p>
+  <ul>
+    <li data-hu="<code>public/szolgaltatasok.js</code>: az oldal <code>fetch</code>-csel elkéri a listát.">
+      <code>public/szolgaltatasok.js</code>: the page asks for the list with <code>fetch</code>.</li>
+    <li data-hu="<a href=&quot;http://localhost:3000/api/szolgaltatasok&quot;>localhost:3000/api/szolgaltatasok</a>: ezt kapja vissza, JSON. Nyissátok meg a böngészőben is.">
+      <a href="http://localhost:3000/api/szolgaltatasok">localhost:3000/api/szolgaltatasok</a>: this is what it gets back, JSON. Open it in the browser too.</li>
+    <li data-hu="<code>routes/szolgaltatasok.js</code>: a szerver itt kapja meg a kérést, és lefuttatja az SQL-t.">
+      <code>routes/szolgaltatasok.js</code>: the server gets the request here and runs the SQL.</li>
+    <li data-hu="<code>db/schema.sql</code> és <code>db/seed.sql</code>: a tábla és a sorai.">
+      <code>db/schema.sql</code> and <code>db/seed.sql</code>: the table and its rows.</li>
+  </ul>
+
+  <!-- ================= 2 ================= -->
+  <h2><span class="num">2</span><span data-hu="Együtt: válasszátok ki a listát">Together: pick your list</span></h2>
+  <p data-hu="Vegyétek elő a papír-appot. Keressétek meg az első képernyőt, amin egy lista van: amit a felhasználótok először lát vagy a legtöbbet néz (termékek, fuvarok, gyakorlatok, események…).">
+    Take your paper app. Find the first screen that has a list on it: the one your user sees first or looks at most (products, trips, exercises, events…).</p>
+  <ul>
+    <li data-hu="<b>A lista = egy tábla.</b>"><b>The list = one table.</b></li>
+    <li data-hu="<b>Ami egy sorban a papíron látszik = az oszlopok</b>, plusz egy <code>id</code>.">
+      <b>What one row on the paper shows = the columns</b>, plus an <code>id</code>.</li>
+    <li data-hu="<b>A sorok:</b> 4–8 hihető sor a történetetekből. Lehet, hogy már megvannak a 2. lépés JSON-fájljában.">
+      <b>The rows:</b> 4–8 believable rows from your story. You may already have them in your step 2 JSON file.</li>
+  </ul>
+
+  <!-- ================= 3 ================= -->
+  <h2><span class="num">3</span><span data-hu="Hozzátok be az Ollókát a repótokba">Bring Ollóka into your repo</span></h2>
+  <ol>
+    <li data-hu="Nyissátok meg a saját <code>vizsgaremek</code> mappátokat (a 2. lépés klónját), és hozzátok le a legfrissebbet: <code>git pull</code>.">
+      Open your own <code>vizsgaremek</code> folder (the clone from step 2) and get the latest: <code>git pull</code>.</li>
+    <li data-hu="Csináljatok benne egy új mappát: <code>app</code>.">Make a new folder in it: <code>app</code>.</li>
+    <li data-hu="Az Ollóka mappájából <b>mindent</b> másoljatok be az <code>app</code>-ba: benne Ctrl+A, Ctrl+C, aztán az <code>app</code>-ban Ctrl+V.">
+      Copy <b>everything</b> from the Ollóka folder into <code>app</code>: inside it Ctrl+A, Ctrl+C, then Ctrl+V in <code>app</code>.</li>
+  </ol>
+  <p data-hu="Így néz ki utána:">It looks like this afterwards:</p>
+<pre>vizsgaremek/
+  README.md
+  members/ ...
+  data/ ...          <span class="c" data-hu="← 2. lépés, marad">← step 2, stays</span>
+  pages/ ...         <span class="c" data-hu="← 2. lépés, marad">← step 2, stays</span>
+  screens/ ...       <span class="c" data-hu="← a papír-app fotói">← photos of your paper app</span>
+  app/               <span class="c" data-hu="← új: az Ollóka, hamarosan a tiétek">← new: Ollóka, soon yours</span>
+    server.js
+    db.js
+    db/  routes/  public/  lib/  node_modules/ ...</pre>
+  <ol start="4">
+    <li data-hu="Fut még? A VS Code termináljában:">Does it still run? In VS Code's terminal:</li>
+  </ol>
+<pre>cd app
+node --watch server.js</pre>
+  <p class="eg" data-hu="A <a href=&quot;http://localhost:3000&quot;>localhost:3000</a> most az Ollókát mutatja, a ti repótokból.">
+    <a href="http://localhost:3000">localhost:3000</a> now shows Ollóka, from your repo.</p>
+  <ol start="5">
+    <li data-hu="Pusholjátok így, ahogy van: ez a biztos pont, ide mindig vissza tudtok jönni. Egy második terminálban (a <b>+</b> gomb):">
+      Push it as it is: this is your safe point, you can always come back to it. In a second terminal (the <b>+</b> button):</li>
+  </ol>
+<pre>cd app
+git add .
+git commit -m "Ollóka as our starting point"
+git pull --rebase
+git push</pre>
+  <div class="warn">
+    <p data-hu="<b>Download ZIP, ne <code>git clone</code>.</b> Egy klónozott mappában benne van a saját <code>.git</code>-je, és egy repó a repóban nagy kavarodás. A ZIP-ben nincs ilyen.">
+      <b>Download ZIP, not <code>git clone</code>.</b> A cloned folder has its own <code>.git</code> inside, and a repo inside your repo is a big mess. The ZIP has none.</p>
+    <p data-hu="Az adatbázisfájl (<code>app/db/olloka.sqlite</code>) nem kerül a repóba, és ez így jó: minden gép a <code>.sql</code>-fájlokból építi fel a sajátját, az első indításkor.">
+      The database file (<code>app/db/olloka.sqlite</code>) doesn't go into the repo, and that's right: every computer builds its own from the <code>.sql</code> files on the first start.</p>
+  </div>
+
+  <!-- ================= 4 ================= -->
+  <h2><span class="num">4</span><span data-hu="Csináljátok a saját listátokká">Make it your list</span></h2>
+  <p data-hu="Ebben a sorrendben, és mindegyik után nézzétek meg a böngészőben. Minden az <code>app</code> mappában van.">In this order, and check in the browser after each one. Everything is in the <code>app</code> folder.</p>
+
+  <h3><span class="num">4a</span><span data-hu="A tábla">The table</span></h3>
+  <ul>
+    <li data-hu="<code>db/schema.sql</code>: a két Ollóka-tábla helyére a ti egy táblátok.">
+      <code>db/schema.sql</code>: your one table in place of Ollóka's two.</li>
+    <li data-hu="<code>db/seed.sql</code>: a ti soraitok.">
+      <code>db/seed.sql</code>: your rows.</li>
+    <li data-hu="Aztán egy második terminálban: <code>npm run reset</code>. Ez újraépíti az adatbázist a két fájlból. Ha valamelyik fájlban hiba van, a hibaüzenet megmondja, melyikben.">
+      Then in a second terminal: <code>npm run reset</code>. It builds the database again from the two files. If one of the files has a mistake, the error says which one.</li>
+  </ul>
+
+  <h3><span class="num">4b</span><span data-hu="Ami most nem kell">What you don't need now</span></h3>
+  <ul>
+    <li data-hu="Töröljétek a foglalásokat: <code>routes/foglalasok.js</code>, <code>public/foglalasok.html</code>, <code>public/foglalasok.js</code>. A második listátokhoz később újra elővehetitek az Ollókából.">
+      Delete the bookings: <code>routes/foglalasok.js</code>, <code>public/foglalasok.html</code>, <code>public/foglalasok.js</code>. For your second list you can take them from Ollóka again later.</li>
+    <li data-hu="Töröljétek a <code>tests</code> mappát is: az Ollóka címeit ellenőrzi.">
+      Delete the <code>tests</code> folder too: it checks Ollóka's addresses.</li>
+  </ul>
+
+  <h3><span class="num">4c</span><span data-hu="Az útvonal (route)">The route</span></h3>
+  <ul>
+    <li data-hu="Nevezzétek át a <code>routes/szolgaltatasok.js</code>-t a ti listátok nevére (pl. <code>routes/termekek.js</code>).">
+      Rename <code>routes/szolgaltatasok.js</code> to your list's name (e.g. <code>routes/termekek.js</code>).</li>
+    <li data-hu="Csak az első route maradjon, ami az összes sort adja. Benne írjátok át: a <code>/api/</code> címet, a tábla nevét, és amit az <code>ORDER BY</code> után írtok.">
+      Keep only the first route, the one that gives every row. In it, change the <code>/api/</code> address, the table name and what comes after <code>ORDER BY</code>.</li>
+    <li data-hu="Indítsátok újra a szervert (Ctrl+C, aztán megint <code>node --watch server.js</code>): egy új route-fájlt csak induláskor tölt be.">
+      Restart the server (Ctrl+C, then <code>node --watch server.js</code> again): it only loads a new route file when it starts.</li>
+    <li data-hu="Nyissátok meg a címet, pl. <code>localhost:3000/api/termekek</code>: ott vannak a soraitok JSON-ban? <b>Akkor félúton vagytok.</b>">
+      Open the address, e.g. <code>localhost:3000/api/termekek</code>: are your rows there as JSON? <b>Then you're halfway.</b></li>
+  </ul>
+
+  <h3><span class="num">4d</span><span data-hu="Az oldal: két út, válasszatok">The page: two ways, pick one</span></h3>
+  <ul>
+    <li data-hu="<b>Az Ollóka oldala:</b> nevezzétek át a <code>public/szolgaltatasok.html</code>-t és <code>.js</code>-t. Töröljétek belőlük az űrlapot, az üzenetet, a törlés oszlopot és az <code>add</code>, <code>remove</code>, <code>show</code> függvényeket. Írjátok át a <code>fetch</code> címét, a címet, a fejlécet és a cellákat.">
+      <b>Ollóka's page:</b> rename <code>public/szolgaltatasok.html</code> and <code>.js</code>. Delete the form, the message, the delete column and the <code>add</code>, <code>remove</code> and <code>show</code> functions. Change the address in <code>fetch</code>, the title, the header and the cells.</li>
+    <li data-hu="<b>Vagy a ti 2. lépéses oldalatok:</b> másoljátok be az <code>app/public/</code>-ba, és a <code>fetch</code>-ben írjátok át a címet <code>/api/termekek</code>-re. Ezt ígérte a 2. lépés: ugyanaz az oldal, csak a cím változik.">
+      <b>Or your page from step 2:</b> copy it into <code>app/public/</code> and change the address in <code>fetch</code> to <code>/api/termekek</code>. That's what step 2 promised: the same page, only the address changes.</li>
+  </ul>
+
+  <h3><span class="num">4e</span><span data-hu="A főoldal">The home page</span></h3>
+  <p data-hu="<code>public/index.html</code>: az appotok neve, és a link a listátokra. A foglalások linkjét töröljétek.">
+    <code>public/index.html</code>: your app's name, and the link to your list. Delete the bookings link.</p>
+
+  <details class="ex">
+    <summary data-hu="Példa: egy kitalált iskolai könyvtár (nem a tiétek)">Example: a made-up school library (not yours)</summary>
+    <p data-hu="Az első képernyő a könyvek listája: cím, szerző, év. Ennyi változott az Ollókához képest (és a foglalások törölve):">The first screen is the list of books: title, author, year. This is all that changed from Ollóka (plus the bookings deleted):</p>
+    <p class="file">db/schema.sql</p>
+<pre>-- One row per book in the school library.
+CREATE TABLE konyv (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  cim TEXT NOT NULL,
+  szerzo TEXT NOT NULL,
+  ev INTEGER NOT NULL
+);</pre>
+    <p class="file">db/seed.sql</p>
+<pre>INSERT INTO konyv (id, cim, szerzo, ev) VALUES
+  (1, 'A Pál utcai fiúk', 'Molnár Ferenc', 1906),
+  (2, 'Egri csillagok', 'Gárdonyi Géza', 1899),
+  (3, 'Légy jó mindhalálig', 'Móricz Zsigmond', 1920),
+  (4, 'Abigél', 'Szabó Magda', 1970);</pre>
+    <p class="file">routes/konyvek.js</p>
+<pre>const express = require("express");
+const ask = require("../db");
+const router = express.Router();
+
+// Every book, by title.
+router.get("/api/konyvek", (req, res) => {
+  const rows = ask("SELECT * FROM konyv ORDER BY cim");
+  res.json(rows);
+});
+
+module.exports = router;</pre>
+    <p class="file">public/konyvek.js</p>
+<pre>async function load() {
+  const response = await fetch("/api/konyvek");
+  const list = await response.json();
+  const tbody = document.getElementById("rows");
+
+  for (let i = 0; i &lt; list.length; i++) {
+    const row = document.createElement("tr");
+
+    const cell1 = document.createElement("td");
+    cell1.textContent = list[i].cim;
+    row.appendChild(cell1);
+
+    const cell2 = document.createElement("td");
+    cell2.textContent = list[i].szerzo;
+    row.appendChild(cell2);
+
+    const cell3 = document.createElement("td");
+    cell3.textContent = list[i].ev;
+    row.appendChild(cell3);
+
+    tbody.appendChild(row);
+  }
+}
+
+load();</pre>
+    <p data-hu="A <code>public/konyvek.html</code> a <code>szolgaltatasok.html</code>, űrlap és üzenet nélkül, három oszlopfejléccel (Cím, Szerző, Év), a végén <code>&amp;lt;script src=&amp;quot;konyvek.js&amp;quot;&amp;gt;</code>.">
+      <code>public/konyvek.html</code> is <code>szolgaltatasok.html</code> without the form and the message, with three column headers (Cím, Szerző, Év) and <code>&lt;script src="konyvek.js"&gt;</code> at the end.</p>
+  </details>
+
+  <!-- ================= 5 ================= -->
+  <h2><span class="num">5</span><span data-hu="Írjátok le, hogyan kell elindítani, és pusholjátok">Write down how to start it, and push</span></h2>
+  <p data-hu="A README-be:">In the README:</p>
+<pre>## Run the app
+
+cd app
+node --watch server.js
+
+Then open http://localhost:3000/termekek.html</pre>
+  <p data-hu="Aztán, ugyanúgy, mint a 3. pontban: <code>git add .</code>, <code>git commit</code>, <code>git pull --rebase</code>, <code>git push</code>. Közben bármikor pusholhattok, minél többször, annál jobb.">
+    Then, the same as in part 3: <code>git add .</code>, <code>git commit</code>, <code>git pull --rebase</code>, <code>git push</code>. Push as often as you like on the way; the more often, the better.</p>
+
+  <h2 data-hu="Kész, ha">Done means</h2>
+  <ul class="done">
+    <li data-hu="Az <code>app</code> mappa a repótokban van, pusholva.">The <code>app</code> folder is in your repo, pushed.</li>
+    <li data-hu="A README leírja, hogyan kell elindítani, és melyik oldalt kell megnyitni.">The README says how to start it and which page to open.</li>
+    <li data-hu="Az oldalon a papír-appotok listája látszik, hihető adatokkal a történetetekből.">The page shows the list from your paper app, with believable data from your story.</li>
+    <li data-hu="Az adat az adatbázisból jön: a <code>/api/...</code> cím ugyanazokat a sorokat mutatja.">The data comes from the database: the <code>/api/...</code> address shows the same rows.</li>
+    <li data-hu="A papír-app fotói a repóban vannak (<code>screens/</code>).">The photos of your paper app are in the repo (<code>screens/</code>).</li>
+  </ul>
+  <p data-hu="<b>Így ellenőrzöm:</b> leklónozom a repótokat, és azt csinálom, amit a README-ben írtok.">
+    <b>How I check:</b> I clone your repo and do what your README says.</p>
+  <p data-hu="<b>A félút is számít.</b> Ha a <code>/api/...</code> működik, de az oldal nem, pusholjátok így, és írjátok a README-be, hol akadtatok el.">
+    <b>Halfway counts.</b> If <code>/api/...</code> works but the page doesn't, push it like that and write in the README where you got stuck.</p>
+  <div class="warn">
+    <b data-hu="Nem fogadom el, ha:">Not accepted if:</b>
+    <ul>
+      <li data-hu="a sorok kézzel vannak beírva a HTML-be, nem az adatbázisból jönnek,">the rows are typed into the HTML instead of coming from the database,</li>
+      <li data-hu="az adat <code>asdf</code>, <code>teszt1</code>, vagy az Ollóka adatai.">the data is <code>asdf</code>, <code>test1</code>, or Ollóka's.</li>
+    </ul>
+  </div>
+
+  <h2 data-hu="AI">AI</h2>
+  <p data-hu="Használhattok AI-t. Ha használtok, az <code>app</code> mappában indítsátok: ott van az <code>AGENTS.md</code>, amit magától elolvas. Ebben vannak a szabályok, hogy úgy írja a kódot, ahogy órán, és magyarul magyarázza el. Jó kérések:">
+    You may use AI. If you do, start it in the <code>app</code> folder: <code>AGENTS.md</code> is there, and it reads it by itself. It has the rules that make it write code the way we do in class and explain it in Hungarian. Good requests:</p>
+  <ul>
+    <li data-hu="„Magyarázd el a <code>routes/szolgaltatasok.js</code>-t soronként, egyszerűen.”">“Explain <code>routes/szolgaltatasok.js</code> line by line, simply, in Hungarian.”</li>
+    <li data-hu="„Csinálj INSERT sorokat a <code>seed.sql</code>-be ebből a JSON-ból: …”">“Turn this JSON into INSERT lines for <code>seed.sql</code>: …”</li>
+    <li data-hu="„Itt a hiba és a fájl. Mi a baj? Csak a legkisebb javítást.”">“Here is the error and the file. What's wrong? Smallest fix only.”</li>
+  </ul>
+  <p data-hu="Amit leadtok, azt a csapatból valaki el tudja magyarázni. Meg fogom kérdezni.">Whatever you hand in, someone in the team can explain. I'll ask.</p>
+
+  <h2 data-hu="Elakadtatok?">Stuck?</h2>
+  <ul>
+    <li data-hu="<b>Üres az oldal:</b> nyissátok meg a <code>/api/...</code> címet. Ott vannak a sorok? Akkor az oldalban van a hiba: F12 → Console. Nincsenek? Akkor a route-ban vagy az SQL-ben: olvassátok el a terminált.">
+      <b>The page is empty:</b> open the <code>/api/...</code> address. Are the rows there? Then the problem is in the page: F12 → Console. They aren't? Then it's in the route or the SQL: read the terminal.</li>
+    <li data-hu="<b><code>Cannot find module 'express'</code>:</b> nem az <code>app</code> mappában vagytok (<code>cd app</code>), vagy a <code>node_modules</code> nem jött át a másolással.">
+      <b><code>Cannot find module 'express'</code>:</b> you're not in the <code>app</code> folder (<code>cd app</code>), or <code>node_modules</code> didn't come along with the copy.</li>
+    <li data-hu="<b><code>EADDRINUSE</code>:</b> már fut egy szerver a 3000-es porton, pl. a külön Ollóka-mappából. Abban a terminálban Ctrl+C.">
+      <b><code>EADDRINUSE</code>:</b> a server is already running on port 3000, e.g. from the separate Ollóka folder. Ctrl+C in that terminal.</li>
+    <li data-hu="<b><code>db/schema.sql: …</code> vagy <code>db/seed.sql: …</code>:</b> abban a fájlban van a hiba. Gyakran: vessző az utolsó oszlop után, hiányzó vessző két sor között, szöveg <code>'…'</code> nélkül.">
+      <b><code>db/schema.sql: …</code> or <code>db/seed.sql: …</code>:</b> the mistake is in that file. Often: a comma after the last column, a missing comma between two rows, text without <code>'…'</code>.</li>
+    <li data-hu="<b>Átírtam a <code>seed.sql</code>-t, és nem változott semmi,</b> vagy <b><code>no such table</code>:</b> <code>npm run reset</code>. Az adatbázis csak egyszer épül fel magától.">
+      <b>I changed <code>seed.sql</code> and nothing changed,</b> or <b><code>no such table</code>:</b> <code>npm run reset</code>. The database only builds itself once.</li>
+    <li data-hu="<b><code>Cannot GET /api/…</code>:</b> a cím nem pontosan az, ami a route-ban van, vagy nem indítottátok újra a szervert az új route-fájl után.">
+      <b><code>Cannot GET /api/…</code>:</b> the address isn't exactly the one in the route, or you didn't restart the server after the new route file.</li>
+    <li data-hu="<b><code>undefined</code> a cellákban:</b> a kulcs a kódban nem pontosan az oszlop neve.">
+      <b><code>undefined</code> in the cells:</b> the key in your code isn't exactly the column's name.</li>
+  </ul>
+</main>
+<script>
+(function () {
+  var KEY = "vizsgaremek-concept-lang";
+  var nodes = document.querySelectorAll("[data-hu]");
+  for (var i = 0; i < nodes.length; i++) nodes[i].setAttribute("data-en", nodes[i].innerHTML);
+  var btn = document.getElementById("btn-lang");
+
+  function apply(lang) {
+    var hu = lang === "hu";
+    for (var i = 0; i < nodes.length; i++) nodes[i].innerHTML = nodes[i].getAttribute(hu ? "data-hu" : "data-en");
+    document.documentElement.lang = hu ? "hu" : "en";
+    btn.textContent = hu ? "In English" : "Magyarul";
+    btn.lang = hu ? "en" : "hu";
+    btn.title = hu ? "Switch to English" : "Magyarra vált";
+    try { localStorage.setItem(KEY, lang); } catch (e) {}
+    try {
+      var u = new URL(window.location.href);
+      if (hu) u.searchParams.set("lang", "hu"); else u.searchParams.delete("lang");
+      window.history.replaceState(null, "", u.toString());
+    } catch (e) {}
+  }
+
+  var start = "en";
+  var q = new URLSearchParams(window.location.search).get("lang");
+  if (q === "hu" || q === "en") start = q;
+  else { try { if (localStorage.getItem(KEY) === "hu") start = "hu"; } catch (e) {} }
+  if (start === "hu") apply("hu");
+  btn.addEventListener("click", function () { apply(document.documentElement.lang === "hu" ? "en" : "hu"); });
+})();
+</script>
+</body>
+</html>
