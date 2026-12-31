@@ -76,11 +76,11 @@
     <div class="mgrid">
       <a class="mpart" href="#u-frontend"><span class="mtag">✓ done</span><b>1 · The page</b><span class="md">shows the data: fetch, JSON, cards, tables</span><span class="mu">Frontend 1–7</span></a>
       <span class="marr">→</span>
-      <a class="mpart" href="#u-backend"><span class="mtag">started</span><b>2 · The server</b><span class="md">sends the data: <code>node server.js</code>, routes</span><span class="mu">Terminal T1–T2 · Backend 8–10</span></a>
+      <a class="mpart here" href="#u-send"><span class="mtag">● now</span><b>2 · The server</b><span class="md">sends the data, and takes new data in</span><span class="mu">Terminal T1–T2 · Backend 8–10, 13–14</span></a>
       <span class="marr">→</span>
-      <a class="mpart here" href="#u-sql"><span class="mtag">● now</span><b>3 · The database</b><span class="md">keeps the data: tables you ask in SQL</span><span class="mu">Database thinking D1–D4 · SQL 11–12</span></a>
+      <a class="mpart" href="#u-sql"><span class="mtag">started</span><b>3 · The database</b><span class="md">keeps the data: tables you ask in SQL</span><span class="mu">Database thinking D1–D4 · SQL 11–12</span></a>
     </div>
-    <p class="mnext">Lesson 12 joins all three: the page asks the server, the server asks the database, the answer comes back to the screen. Next: add a cat from the page.</p>
+    <p class="mnext">Lesson 12 joined all three parts: the page asks, the server asks the database, the answer comes back. Lessons 13 and 14 go the other way: the page sends, and the server adds and deletes. Next: change one.</p>
   </section>
 
   <details class="unit" id="u-frontend">
@@ -120,11 +120,18 @@
     </ul>
   </details>
 
-  <details class="unit" id="u-sql" open>
-    <summary><span class="uname">Database: SQL <span class="now">now</span></span><span class="uline">Ask the database for data, then show it on your page.</span><span class="ucount">2 lessons</span></summary>
+  <details class="unit" id="u-sql">
+    <summary><span class="uname">Database: SQL</span><span class="uline">Ask the database for data, then show it on your page.</span><span class="ucount">2 lessons</span></summary>
     <ul>
       <li class="row" data-key="sql-ask-the-table-v2" data-n="8" data-x="6,7" data-hard-key="sql-ask-the-table-hard-v1" data-hard-n="7"><span class="num">11</span><span class="main"><a class="title" href="sql/01-ask-the-table.html">Ask the table</a> <a class="zip" href="sql/lesson11-starter.zip" download>starter.zip</a> <a class="zip" href="sql/01-ask-the-table.html?hard" title="The same lesson with harder tasks and no hints, instead of the normal tasks">hardcore</a><span class="prog" aria-live="polite"></span><span class="desc"><code>SELECT</code>, <code>WHERE</code> and <code>ORDER BY</code> on a table of cats, right in the browser.</span></span></li>
       <li class="row" data-key="sql-whole-trip-v1" data-n="7" data-x="5,6" data-hard-key="sql-whole-trip-hard-v1" data-hard-n="5"><span class="num">12</span><span class="main"><a class="title" href="sql/02-the-whole-trip.html">The whole trip</a> <a class="zip" href="sql/02-the-whole-trip.html?hard" title="The same lesson with harder tasks and no hints, instead of the normal tasks">hardcore</a><span class="prog" aria-live="polite"></span><span class="desc">Page, server and database in one app: follow one click all the way, and find the part that broke. Nothing to install.</span></span></li>
+    </ul>
+  </details>
+  <details class="unit" id="u-send" open>
+    <summary><span class="uname">Backend: sending data <span class="now">now</span></span><span class="uline">Add and delete things from your page.</span><span class="ucount">2 lessons</span></summary>
+    <ul>
+      <li class="row" data-key="backend-add-one-v2" data-n="7" data-x="4,5,6" data-hard-key="backend-add-one-hard-v1" data-hard-n="5"><span class="num">13</span><span class="main"><a class="title" href="backend/04-add-one.html">Add one</a> <a class="zip" href="backend/04-add-one.html?hard" title="The same lesson with harder tasks and no hints, instead of the normal tasks">hardcore</a><span class="prog" aria-live="polite"></span><span class="desc">Your page sends a new cat, and the server keeps it: <code>POST</code> and <code>req.body</code>. Nothing to install.</span></span></li>
+      <li class="row" data-key="backend-delete-one-v1" data-n="6" data-x="4,5" data-hard-key="backend-delete-one-hard-v1" data-hard-n="4"><span class="num">14</span><span class="main"><a class="title" href="backend/05-delete-one.html">Delete one</a> <a class="zip" href="backend/05-delete-one.html?hard" title="The same lesson with harder tasks and no hints, instead of the normal tasks">hardcore</a><span class="prog" aria-live="polite"></span><span class="desc">Your page says which cat, and the server removes it: <code>DELETE</code> and the id. Nothing to install.</span></span></li>
     </ul>
   </details>
 
@@ -150,8 +157,9 @@
   </details>
 
   <details class="unit" id="u-vizsgaremek">
-    <summary><span class="uname">Vizsgaremek</span><span class="uline">The concept, then the steps from the concept to the finished app.</span><span class="ucount">5 pages</span></summary>
+    <summary><span class="uname">Vizsgaremek</span><span class="uline">The concept, then the steps from the concept to the finished app.</span><span class="ucount">6 pages</span></summary>
   <ul class="more">
+    <li><span class="k">Step 4</span><span class="links"><a href="vizsgaremek/step4-one-step-a-week.html">One step a week, and STATUS.md</a></span></li>
     <li><span class="k">Step 3</span><span class="links"><a href="vizsgaremek/step3-first-list.html">Your main screen, from your own server (holiday)</a></span></li>
     <li><span class="k">Step 2</span><span class="links"><a href="vizsgaremek/step2-your-screen-live.html">Your first screen, live</a></span></li>
     <li><span class="k">Step 1</span><span class="links"><a href="vizsgaremek/step1-team-repo.html">Your team's repo</a></span></li>
